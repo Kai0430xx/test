@@ -2493,6 +2493,8 @@
         .sort((a,b) => a.datetime.localeCompare(b.datetime));
       const inside = new Map(), last = new Map(), apps = new Map();
       const repeatSeconds = 5;
+      const exitRuns = [];
+      const activeExit = new Map();
       const time = r => Date.parse(r.datetime.replaceAll('/','-').replace(' ','T') + '+08:00');
       function missing(r, next) {
         const other = rows.find(x => x.gate === r.gate && x.dept.split('-')[0] === r.dept.split('-')[0]
@@ -2526,6 +2528,20 @@
         } else {
           last.set(key,r);
         }
+        // Keep every swipe, but review a short sequence of exit attempts together.
+        const run = activeExit.get(key);
+        if (!app && r.dept.endsWith('-出')) {
+          if (run && prior.day === r.day && prior.dept === r.dept &&
+              prior.cardNo === r.cardNo && time(r)-time(run[0]) <= 600000) {
+            run.push(r);
+            continue;
+          }
+          const start = [r];
+          activeExit.set(key,start);
+          exitRuns.push(start);
+        } else {
+          activeExit.delete(key);
+        }
         if (duplicate) {
           r.issues.push([app ? '疑似 App 連按' : '疑似重複刷卡',
             `與上一筆 ${prior.datetime.slice(11)} 僅隔 ${gap} 秒。請確認是否因開門延遲而${app ? '多次按下開門' : '再次感應卡片'}。`]);
@@ -2547,6 +2563,19 @@
             r.issues.push([repeat ? '連續離場' : '缺少進場紀錄', '請回看入口影像，確認是否跟隨他人進場或門未關，並核對前一天紀錄、出口重刷及設備同步狀況。']);
           }
         }
+      }
+      for (const run of exitRuns) {
+        if (run.length < 2) continue;
+        const first = run[0], end = run.at(-1);
+        const seconds = (time(end)-time(run.at(-2)))/1000;
+        const interval = seconds < 60 ? seconds + ' 秒' : Math.floor(seconds/60) + ' 分 ' + seconds%60 + ' 秒';
+        const times = run.map(x=>x.datetime.slice(11)).join('、');
+        const advice = seconds <= 60 ? '可能是重複感應。' : '';
+        const check = run.length > 2 || seconds > 60
+          ? '客人也可能先刷卡但未立即離開，準備離場時才再次刷卡。請回看這段出口影像，確認實際離場時間。'
+          : '請查看出口影像，確認是否只離場一次。';
+        const title = run.length === 2 && seconds <= repeatSeconds ? '疑似重複刷卡' : '出口連續刷卡';
+        end.issues.push([title, `${times} 共刷卡 ${run.length} 次，最後兩次相隔 ${interval}。${advice}${check}`]);
       }
       for (const group of apps.values()) {
         if (group.count % 2) {
@@ -2575,7 +2604,7 @@
             <button type="button" id="gate-day" class="text-sky-300">只查單日</button>
             <button type="reset" class="text-slate-400">重設</button>
           </div>
-          <p class="text-slate-400 leading-relaxed">可查 2026/12/09 至 12/15 的虛擬紀錄。App 依每日同一門口的開門次數判斷。奇數、5 秒內連按或同方向重複刷卡會提示查核。</p>
+          <p class="text-slate-400 leading-relaxed">可查 2026/12/09 至 12/15 的虛擬紀錄。App 依每日同一門口的開門次數判斷。奇數、5 秒內連按或同方向重複刷卡會提示查核。同卡在同一出口 10 分鐘內的連續刷卡合併提示。</p>
         </form>
         <div id="gate-results" class="space-y-3 mt-4 text-xs"></div>`);
       const form = document.getElementById('gate-query');
