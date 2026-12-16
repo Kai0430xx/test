@@ -140,6 +140,20 @@
       .annual { font-size: 12px; }
       .annual th, .annual td { padding: 6px 2px; }
     }
+    .year-chart { background:#0c1628; border-radius:14px; padding:14px 8px; margin-bottom:12px; font-size:12px; }
+    .year-chart figcaption { display:flex; align-items:center; gap:12px; margin:0 6px 22px; }
+    .year-chart figcaption span::before { content:""; display:inline-block; width:9px; height:9px; margin-right:5px; border-radius:2px; background:var(--accent); }
+    .year-chart figcaption span+span::before, .year-plot i+i { background:#8496b2; }
+    .year-chart figcaption :last-child { margin-left:auto; }
+    .year-chart select { background:#203049; border-radius:6px; padding:5px; }
+    .year-grid { display:flex; height:clamp(150px,24vh,240px); margin-bottom:32px; }
+    .year-axis { display:flex; flex-direction:column; justify-content:space-between; width:38px; color:#aabbd2; font-size:11px; line-height:0; }
+    .year-plot { flex:1; display:flex; background:linear-gradient(#26354a 1px, transparent 1px) 0 0/100% 25%; border-bottom:1px solid #40516c; }
+    .year-plot button { flex:1; position:relative; display:flex; align-items:end; justify-content:center; gap:4%; }
+    .year-plot i { background:var(--accent); width:34%; max-width:19px; border-radius:3px 3px 0 0; }
+    .year-plot span { position:absolute; top:calc(100% + 4px); font-size:11px; }
+    .year-plot [aria-pressed=true] { background:#ffffff12; color:var(--accent); font-weight:bold; }
+    .year-chart output { display:block; text-align:center; color:#e2edf9; line-height:1.8; }
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-sky-500/30 selection:text-sky-200">
@@ -1650,6 +1664,14 @@
         <section class="annual ${key}">
           <p>${b.name} · 2026 年 12 月快照 ｜ ${detail}</p>
           <p class="sample">示範資料 · 歷史月份為模擬值${cash ? '，各月沿用相同總倉金額' : ''}</p>
+          <figure class="year-chart">
+            <figcaption>
+              <span>${year} 年</span><span>${year-1} 年</span>
+              ${cash ? '<select aria-label="比較項目"><option value="rate">實收率</option><option value="amount">實收金額</option></select>' : '<b>'+title+'</b>'}
+            </figcaption>
+            <div class="year-grid"><div class="year-axis"></div><div class="year-plot"></div></div>
+            <output aria-live="polite"></output>
+          </figure>
           <table>
             <thead><tr><th>月份</th><th>${year} 年</th><th>${year-1} 年</th><th>年差<br>百分點</th></tr></thead>
             <tbody>${rows.map(row => {
@@ -1662,6 +1684,41 @@
             }).join('')}</tbody>
           </table>
         </section>`);
+      const panel = document.querySelector('.annual');
+      const plot = panel.querySelector('.year-plot');
+      let active = selected;
+      function highlight(row) {
+        active = row;
+        rows.forEach((item, i) => {
+          plot.children[i].setAttribute('aria-pressed', item === row);
+          panel.querySelector('tbody').rows[i].classList.toggle('selected', item === row);
+        });
+        const delta = +(row.current.rate - row.previous.rate).toFixed(1);
+        panel.querySelector('output').textContent =
+          `${row.month} 月 ｜ ${year} 年 ${row.current.rate.toFixed(1)}% · ${year-1} 年 ${row.previous.rate.toFixed(1)}% ｜ ${delta > 0 ? '+' : ''}${delta.toFixed(1)} 百分點` +
+          (cash ? ` ｜ 實收 ${money(row.current.amount)} · 去年 ${money(row.previous.amount)}` : '');
+      }
+      function draw(amount) {
+        const field = amount ? 'amount' : 'rate';
+        const peak = Math.max(...rows.flatMap(r => [r.current.amount, r.previous.amount]));
+        const max = amount ? Math.ceil(peak / 40000) * 40000 : 100;
+        panel.querySelector('.year-axis').innerHTML = [4,3,2,1,0].map(n =>
+          `<span>${amount ? max*n/40000 + '萬' : n*25 + '%'}</span>`).join('');
+        plot.replaceChildren();
+        rows.forEach(row => {
+          const button = document.createElement('button');
+          button.setAttribute('aria-label', row.month + ' 月比較');
+          button.innerHTML = [row.current, row.previous].map(item =>
+            `<i style="height:${100 * item[field] / max}%"></i>`).join('') +
+            `<span>${row.month}</span>`;
+          button.onclick = button.onfocus = () => highlight(row);
+          button.onpointerenter = e => { if (e.pointerType === 'mouse') highlight(row); };
+          plot.append(button);
+        });
+        highlight(active);
+      }
+      if (cash) panel.querySelector('select').onchange = e => draw(e.target.value === 'amount');
+      draw(false);
       document.getElementById('modal-body').scrollTop = 0;
     }
 
