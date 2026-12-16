@@ -177,6 +177,29 @@
     .rental ol { max-height:200px; overflow:auto; }
     .rental li { padding:6px; border-bottom:1px solid #314860; }
     .rental input { max-width:100%; }
+    .report-tools, #modal-footer:has(#copy-kpi) { display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:12px; }
+    .report-tools span { color:#fcd34d; margin-left:auto; }
+    .report-tools select,.report-tools input,#modal-footer:has(#copy-kpi) button { border-radius:8px; background:#20324b; padding:8px; }
+    .report-tools input { width:95px; }
+    #modal-footer:has(#copy-kpi) #copy-kpi { background:#7dd3fc; color:#082032; font-weight:700; }
+    .report-notes { color:#adbed4; font-size:12px; line-height:1.8; }
+    .report-notes summary { color:#7dd3fc; cursor:pointer; }
+    .report-notes pre { white-space:pre-wrap; }
+    .report-scroll { overflow:auto; max-height:54vh; border:1px solid #2d425a; border-radius:12px; }
+    #monthly-report { border-collapse:separate; border-spacing:0; font-size:13px; font-variant-numeric:tabular-nums; width:100%; }
+    #monthly-report td,#monthly-report th { padding:8px 12px; text-align:right; min-width:120px; border-bottom:1px solid #253549; white-space:nowrap; }
+    #monthly-report th { font-weight:500; background:#152337; }
+    #monthly-report th:first-child { position:sticky; left:0; text-align:left; white-space:normal; width:clamp(130px,30vw,300px); }
+    #monthly-report thead th { position:sticky; top:0; z-index:2; background:#253952; }
+    #monthly-report thead th:first-child { z-index:3; }
+    #monthly-report td[colspan] { text-align:left; color:#8cdaff; background:#0c192a; }
+    #monthly-report strong { position:sticky; left:12px; display:inline-block; max-width:65vw; white-space:normal; }
+    #monthly-report .report-focus { background:#18344a; }
+    #monthly-report tr:hover td:not([colspan]) { background:#243f55; }
+    @media(max-width:600px) {
+      #modal-body:has(#monthly-report),#modal-footer:has(#copy-kpi) { padding:10px; }
+      #monthly-report td,#monthly-report th { font-size:12px; padding:7px; min-width:102px; }
+    }
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-sky-500/30 selection:text-sky-200">
@@ -581,6 +604,7 @@
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- ==================== APPLICATION LOGIC & STATE ==================== -->
+  <script src="./kpi.js"></script>
   <script>
     // ---------- STATE DATA ----------
     function buildBranches(source) {
@@ -610,16 +634,17 @@
           occRate: pct(used, total),
           occSub1: `已出租倉位數 ${used} / 總倉位數 ${total}`,
           occSub2: [`上層已出租: ${rented('upper')}/${capacity('upper')}`, `下層已出租: ${rented('lower')}/${capacity('lower')}`],
-          occTrend: '+' + (sum(b => units(b) * b.occChange) / total).toFixed(1) + ' 個百分點 比上月',
+          occChange: stores[0].occChange,
           volRate: pct(filled, volume),
           volSub: `已出租材積數 ${fmt(filled)} 才 / 總材積數 ${fmt(volume)} 才`,
-          volTrend: '+' + (sum(b => b.volume * b.volChange) / volume).toFixed(1) + ' 個百分點 比上月',
+          volChange: stores[0].volChange,
           cashVal: '$' + fmt(cash),
           cashPct: '(' + pct(cash, amount) + ')',
           cashSub: '總倉金額 $' + fmt(amount),
           cashDiff: '$' + fmt(amount - cash),
           cashTrend: '+' + pct(cash - priorCash, priorCash) + ' 比去年同月',
-          cash, amount, priorCash,
+          cash, amount, priorCash, total, volume, used, filled,
+          upper: capacity('upper'), upperVacant: capacity('upper') - rented('upper'),
           vacantTotal: total - used,
           vacantUpper: layer('upper'),
           vacantLower: layer('lower')
@@ -1636,24 +1661,24 @@
     // 3. One-Click KPI Report Modal
     // Demo history anchored to the dashboard's December 2026 snapshot.
     function monthlyMetrics(b, key) {
-      if (key === 'cash' && b === state.branches.all) {
+      const total = key === 'cash' ? b.amount : key === 'occ' ? b.total : b.volume;
+      if (b === state.branches.all) {
         const series = Object.values(state.branches).filter(store => store !== b)
           .map(store => monthlyMetrics(store, key));
         return series[0].map(({month}, i) => {
           function aggregate(period) {
             const amount = series.reduce((n, rows) => n + rows[i][period].amount, 0);
-            return {amount, rate: +(100 * amount / b.amount).toFixed(1)};
+            return {amount, rate: +(100 * amount / total).toFixed(1)};
           }
           return {month, current: aggregate('current'), previous: aggregate('previous')};
         });
       }
       const cash = key === 'cash';
-      const total = b.amount;
-      const received = b.cash;
-      const base = cash ? received / total * 100 : parseFloat(b[key + 'Rate']);
+      const received = cash ? b.cash : key === 'occ' ? b.used : b.filled;
+      const base = received / total * 100;
       const offsets = {
-        occ: [-6,-5.4,-4,-3.1,-4.2,-2.5,-3,-1.7,-2,-2.4,-parseFloat(b.occTrend),0],
-        vol: [-8,-6,-7,-5.5,-4,-4.8,-3,-2.7,-3.5,-3,-parseFloat(b.volTrend),0],
+        occ: [-6,-5.4,-4,-3.1,-4.2,-2.5,-3,-1.7,-2,-2.4,-b.occChange,0],
+        vol: [-8,-6,-7,-5.5,-4,-4.8,-3,-2.7,-3.5,-3,-b.volChange,0],
         cash: [-4,-5,-2,-3,-1.5,-3,-4,-1,-2,-3,-1,0]
       };
       const gaps = [2.4,1.1,-0.6,2,1.3,3.2,-0.4,2.5,1.2,1.7,2.1,2.8];
@@ -1664,7 +1689,7 @@
           : current - gaps[i];
         function entry(rate) {
           const amount = Math.round(total * rate / 100);
-          return { amount, rate: +(cash ? amount / total * 100 : rate).toFixed(1) };
+          return { amount, rate: +(amount / total * 100).toFixed(1) };
         }
         return { month: i + 1, current: entry(current), previous: entry(previous) };
       });
@@ -1765,25 +1790,7 @@
    - 待退款未完成：${state.refundList.filter(i => !i.completed).length} 筆 (總計 ${state.refundList.length} 筆)
    - 設備/網路異常未排除：${activeAlerts} 筆`;
 
-      const html = `
-        <div class="space-y-3">
-          <p class="text-xs text-slate-400">已自動彙整當前據點即時指標，可直接一鍵複製並貼上至店長群組或營運週報：</p>
-          <textarea id="kpi-report-textarea" rows="14" readonly
-            class="w-full bg-[#0b111e] border border-slate-700 rounded-xl p-4 text-xs sm:text-sm font-mono text-sky-200 leading-relaxed focus:outline-none">${reportText}</textarea>
-        </div>
-      `;
-      const footer = `
-        <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition">關閉</button>
-        <button onclick="copyKpiReport()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-sky-400 hover:bg-sky-300 text-slate-950 transition">複製 KPI 報告</button>
-      `;
-      openModal('一鍵生成 KPI 營運摘要報表', html, footer);
-    }
-
-    function copyKpiReport() {
-      const textarea = document.getElementById('kpi-report-textarea');
-      textarea.select();
-      document.execCommand('copy');
-      showToast('KPI 報告已複製到剪貼簿！');
+      showKpiReport(reportText);
     }
 
     // 4. Vacant Units & Pricing Modal
@@ -2483,6 +2490,13 @@
 
     // ---------- INITIALIZE ----------
     document.addEventListener('DOMContentLoaded', () => {
+      for (const store of Object.values(state.branches)) {
+        for (const metric of ['occ','vol']) {
+          const months = monthlyMetrics(store, metric);
+          const change = months[11].current.rate - months[10].current.rate;
+          store[metric+'Trend'] = '+' + change.toFixed(1) + ' 個百分點 比上月';
+        }
+      }
       handleBranchChange(state.branch, false);
       renderOverdueList();
       renderExpiringList();
