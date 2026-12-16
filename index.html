@@ -1165,47 +1165,17 @@
 
     // Aggregate 示範 Access Records into Dashboard Summary Rows
     function getAggregatedAccessSummary(dateStr) {
-      const formattedDatePrefix = dateStr.replace(/-/g, '/');
-      const dayRecords = analyseAccess(state.rawAccessRecords).filter(r => r.datetime.startsWith(formattedDatePrefix));
-
-      // Group by customer/cardholder name (excluding blank error rows)
-      const groups = {};
-      dayRecords.forEach(rec => {
-        if (!rec.name || rec.name === 'STAFF-01') return; // Skip staff and blank error card in customer summary
-        if (!groups[rec.name]) {
-          groups[rec.name] = {
-            name: rec.name,
-            unit: rec.unit || '未綁定',
-            count: 0,
-            timestamps: [],
-            hasBluetooth: false
-          };
-        }
-        if (rec.issues.length) groups[rec.name].review = true;
-        groups[rec.name].count += 1;
-        groups[rec.name].timestamps.push(new Date(rec.datetime.replaceAll('/', '-').replace(' ', 'T')));
-        if (rec.status === '藍芽開門') groups[rec.name].hasBluetooth = true;
-      });
-
-      const summaryArray = Object.values(groups).map(g => {
-        g.timestamps.sort((a, b) => a - b);
-        let duration = '—';
-        if (g.timestamps.length >= 2) {
-          const diffMs = g.timestamps[g.timestamps.length - 1] - g.timestamps[0];
-          duration = diffMs < 60000 ? `${diffMs / 1000} 秒`
-            : diffMs < 3600000 ? `${Math.round(diffMs / 60000)} 分鐘`
-            : `${(diffMs / 3600000).toFixed(1)} 小時`;
-        }
-        return {
-          name: g.name,
-          unit: g.unit,
-          count: g.count,
-          duration,
-          review: g.review, hasBluetooth: g.hasBluetooth
-        };
-      });
-
-      return summaryArray;
+      const groups = new Map();
+      for (const r of analyseAccess(state.rawAccessRecords)) {
+        if (r.day !== dateStr || !r.name || r.name === 'STAFF-01' || r.status === '遠端開門') continue;
+        const key = JSON.stringify([r.name,r.unit]);
+        const g = groups.get(key) || {name:r.name,unit:r.unit || '未綁定',count:0};
+        g.count++;
+        if (r.abnormal) g.abnormal = true;
+        if (r.issues.length) g.review = true;
+        groups.set(key,g);
+      }
+      return [...groups.values()];
     }
 
     function renderAccessLogs() {
@@ -1224,11 +1194,10 @@
             <span class="px-2 py-0.5 rounded-md text-xs font-mono bg-slate-800/90 text-slate-300 border border-slate-700/80 shrink-0">
               ${item.unit}
             </span>
-            ${item.hasBluetooth ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-sky-500/15 text-sky-300 border border-sky-400/30 shrink-0">App</span>` : ''}
           </div>
           <div class="flex items-center gap-3.5 text-xs shrink-0">
             <span class="text-slate-400">紀錄 <strong class="text-white font-semibold">${item.count} 次</strong></span>
-            <span class="text-slate-400">${item.review ? '<strong class="text-amber-300">待查核</strong>' : '首末間隔 ' + item.duration}</span>
+            ${item.abnormal ? '<strong class="text-rose-300">異常</strong>' : item.review ? '<strong class="text-amber-300">待查核</strong>' : ''}
           </div>
         </div>
       `).join('');
@@ -2496,6 +2465,26 @@
       const exitRuns = [];
       const activeExit = new Map();
       const time = r => Date.parse(r.datetime.replaceAll('/','-').replace(' ','T') + '+08:00');
+      const daily = new Map();
+      function checkStay(entry,exit,app=false) {
+        const hour = 3600000;
+        const start = time(entry), end = time(exit);
+        let outside = end-start;
+        // Taiwan local midnight. Subtract each weekday's overlap with 10:00–19:00.
+        for (let day = Date.parse(entry.day+'T00:00:00+08:00'); day < end; day += 24*hour) {
+          const weekday = new Date(day+8*hour).getUTCDay();
+          if (weekday && weekday < 6)
+            outside -= Math.max(0, Math.min(end,day+19*hour)-Math.max(start,day+10*hour));
+        }
+        if (outside <= 2*hour) return;
+        const duration = new Date(outside).toISOString().slice(14,19);
+        const issue = ['非上班時段停留超過兩小時',
+          `${entry.datetime} 至 ${exit.datetime}，${app?'依 App 開門時間推估，':''}非上班時段共 ${Math.floor(outside/hour)} 小時 ${duration.slice(0,2)} 分 ${duration.slice(3)} 秒。請核對該時段影像，確認實際停留情況。`];
+        for (const r of [entry,exit]) {
+          r.abnormal = true;
+          r.issues.push(issue);
+        }
+      }
       function missing(r, next) {
         const other = rows.find(x => x.gate === r.gate && x.dept.split('-')[0] === r.dept.split('-')[0]
           && x.name && x.name !== r.name && x.status !== '錯誤' && time(x)>time(r)
@@ -2513,14 +2502,18 @@
         }
         if (!r.name || r.status==='遠端開門') continue;
         const key = JSON.stringify([r.gate,r.name,r.unit || r.cardNo]);
+        const dailyKey = JSON.stringify([r.name,r.unit,r.day]);
+        if (!daily.has(dailyKey)) daily.set(dailyKey,[]);
+        daily.get(dailyKey).push(r);
         const app = r.status === '藍芽開門';
         const door = r.dept.replace(/-(進|出)$/, '');
         const appKey = JSON.stringify([key,door,r.day]);
-        const group = app ? (apps.get(appKey) || {count:0}) : null;
+        const group = app ? (apps.get(appKey) || {count:0,events:[]}) : null;
         const prior = app ? group.last : last.get(key);
         const gap = prior && (time(r)-time(prior))/1000;
         const duplicate = prior && (app || prior.dept === r.dept) && gap <= repeatSeconds;
         if (app) {
+          group.events.push(r);
           group.count++;
           group.last = r;
           group.repeated ||= duplicate;
@@ -2557,6 +2550,7 @@
           inside.set(key,r);
         } else if (r.dept.endsWith('-出')) {
           if (previous) {
+            checkStay(previous,r);
             inside.delete(key);
           } else {
             const repeat = prior?.dept.endsWith('-出');
@@ -2577,7 +2571,16 @@
         const title = run.length === 2 && seconds <= repeatSeconds ? '疑似重複刷卡' : '出口連續刷卡';
         end.issues.push([title, `${times} 共刷卡 ${run.length} 次，最後兩次相隔 ${interval}。${advice}${check}`]);
       }
+      for (const events of daily.values()) {
+        for (const r of events.slice(10)) {
+          r.abnormal = true;
+          r.issues.push(['單日進出超過 10 次',`當日共 ${events.length} 筆成功紀錄。請確認是否集中搬運或重複操作。`]);
+        }
+      }
       for (const group of apps.values()) {
+        if (!group.repeated && group.count % 2 === 0) {
+          for (let i=1;i<group.count;i+=2) checkStay(group.events[i-1],group.events[i],true);
+        }
         if (group.count % 2) {
           group.last.issues.push(['App 開門次數為奇數',
             `當天同一門口共 ${group.count} 筆。${group.repeated ? '請先排除連按，再' : '請'}核對跨日紀錄、刷卡及監視器，確認是否隨他人進出。`]);
@@ -2598,7 +2601,7 @@
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <select name="filter" aria-label="紀錄類型" class="${field}">
-              <option value="all">全部紀錄</option><option value="review">只看待查核</option>
+              <option value="all">全部紀錄</option><option value="abnormal">只看異常</option><option value="review">只看待查核</option>
               <option value="error">刷卡失敗</option><option value="bt">藍芽開門</option>
             </select>
             <button type="button" id="gate-day" class="text-sky-300">只查單日</button>
@@ -2609,6 +2612,8 @@
       const form = document.getElementById('gate-query');
       const {customer,from,until,filter} = form.elements;
       customer.value = initialSearch;
+      let exactField = initialSearch ? 'name' : '';
+      customer.oninput = () => { exactField = ''; };
       const rows = analyseAccess(state.rawAccessRecords);
       function update() {
         const output = document.getElementById('gate-results');
@@ -2619,21 +2624,18 @@
         }
         const q = customer.value.trim().toLowerCase();
         const matches = rows.filter(r => r.day>=from.value && r.day<=end &&
-          [r.name,r.unit,r.cardNo,r.gate].some(v => v?.toLowerCase().includes(q)));
-        const filteredRecords = matches.filter(r => ({all:true,review:r.issues.length,error:r.status==='錯誤',bt:r.status==='藍芽開門'})[filter.value]);
-        const alerts = filteredRecords.filter(r=>r.issues.length);
+          (exactField ? r[exactField] === customer.value :
+            [r.name,r.unit,r.cardNo,r.gate].some(v => v?.toLowerCase().includes(q))));
+        const filteredRecords = matches.filter(r => ({all:true,review:r.issues.length && !r.abnormal,abnormal:r.abnormal,error:r.status==='錯誤',bt:r.status==='藍芽開門'})[filter.value]);
+        const alerts = filteredRecords.filter(r=>r.issues.length && !r.abnormal);
+        const abnormal = filteredRecords.filter(r=>r.abnormal);
         output.innerHTML = `
           <div role="status" class="flex items-center justify-between">
             <strong>符合 ${filteredRecords.length} 筆</strong>
-            <span class="text-amber-300">待查核 ${alerts.length} 筆</span>
+            <span><span class="text-amber-300">待查核 ${alerts.length} 筆</span>　<span class="text-rose-300">異常 ${abnormal.length} 筆</span></span>
           </div>
           ${!filteredRecords.length ? '<p>查無符合條件的紀錄</p>' : ''}
-          ${alerts.length ? `<div style="max-height:32vh;overflow:auto" class="space-y-2">
-            ${alerts.map(r=>`<article class="rounded-xl bg-slate-900 p-3 leading-relaxed">
-              <div class="text-slate-300">${r.datetime} · ${r.name || r.cardNo} ${r.unit} · ${r.gate} ${r.dept}</div>
-              ${r.issues.map(([title,advice])=>`<p class="mt-2"><strong class="text-amber-300">${title}</strong>　${advice}</p>`).join('')}
-            </article>`).join('')}
-          </div>` : ''}
+          <div id="gate-note" role="status" hidden class="rounded-xl bg-slate-900 p-3 leading-relaxed"></div>
           <div class="overflow-x-auto rounded-xl border border-slate-800 max-h-[54vh]">
             <table class="w-full text-left border-collapse text-xs">
               <thead class="sticky top-0 bg-slate-900 text-slate-400 border-b border-slate-800 z-10">
@@ -2653,7 +2655,7 @@
                   const isError = rec.status === '錯誤';
                   const isBt = rec.status === '藍芽開門';
                   return `
-                    <tr class="${isError ? 'bg-rose-950/40 hover:bg-rose-950/60' : 'hover:bg-slate-800/40'}">
+                    <tr data-index="${idx}" ${rec.issues.length ? 'style="background:#652331;cursor:pointer" tabindex="0" aria-expanded="false"' : 'class="hover:bg-slate-800/40"'}>
                       <td class="py-2 px-2.5 font-mono text-slate-500">${idx + 1}</td>
                       <td class="py-2 px-2.5 text-slate-300">${rec.gate}</td>
                       <td class="py-2 px-2.5">
@@ -2668,10 +2670,10 @@
                         </span>
                       </td>
                       <td class="py-2 px-2.5 font-semibold ${isError ? 'text-rose-300' : 'text-white'}">
-                        ${rec.name || '<span class="italic text-rose-400/80">(未註冊卡片)</span>'}
+                        ${rec.name ? `<button type="button" data-field="name" style="text-decoration:underline">${rec.name}</button>` : '<span class="italic text-rose-400/80">(未註冊卡片)</span>'}
                       </td>
                       <td class="py-2 px-2.5 text-slate-300">${rec.dept}</td>
-                      <td class="py-2 px-2.5 font-mono ${isBt ? 'text-sky-300' : 'text-slate-300'}">${rec.cardNo}</td>
+                      <td class="py-2 px-2.5 font-mono ${isBt ? 'text-sky-300' : 'text-slate-300'}"><button type="button" data-field="cardNo" style="text-decoration:underline">${rec.cardNo}</button></td>
                       <td class="py-2 px-2.5 font-mono text-slate-300">${rec.datetime}</td>
                       <td class="py-2 px-2.5 font-mono font-semibold text-amber-300">${rec.unit || '-'}</td>
                     </tr>
@@ -2680,10 +2682,36 @@
               </tbody>
             </table>
           </div>`;
+        const note = output.querySelector('#gate-note');
+        for (const row of output.querySelectorAll('tr[data-index]')) {
+          const r = filteredRecords[row.dataset.index];
+          row.onclick = e => {
+            const field = e.target.closest('button')?.dataset.field;
+            if (field) {
+              exactField = field === 'cardNo' && (r.status==='藍芽開門'||r.status==='遠端開門') ? 'name' : field;
+              customer.value = r[exactField];
+              filter.value = 'all';
+              update();
+              return;
+            }
+            if (!r.issues.length) return;
+            const close = row.getAttribute('aria-expanded') === 'true';
+            output.querySelector('[aria-expanded=true]')?.setAttribute('aria-expanded','false');
+            note.hidden = close;
+            if (close) return;
+            row.setAttribute('aria-expanded','true');
+            note.innerHTML = `<strong class="text-rose-300">${r.abnormal?'異常':'待查核'} · ${r.datetime} · ${r.name || r.cardNo}</strong>
+              ${r.issues.map(([title,advice])=>`<p class="mt-2"><strong>${title}</strong>　${advice}</p>`).join('')}`;
+            note.scrollIntoView({block:'nearest'});
+          };
+          row.onkeydown = e => {
+            if (e.target===row && ['Enter',' '].includes(e.key)) { e.preventDefault(); row.click(); }
+          };
+        }
       }
       form.oninput = update;
       form.onsubmit = e => { e.preventDefault(); update(); };
-      form.onreset = () => setTimeout(update,0);
+      form.onreset = () => { exactField = ''; setTimeout(update,0); };
       document.getElementById('gate-day').onclick = () => { until.value = ''; update(); };
       update();
     }
