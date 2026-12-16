@@ -180,7 +180,7 @@
         <div class="flex items-center gap-2 text-xs sm:text-sm text-slate-300 pl-0.5">
           <span class="inline-block w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
           <p id="header-live-summary" class="leading-relaxed">
-            10 筆逾期未處理、248 筆15天內到期、1 筆退款未完成、30 格空倉可用、在租應收與實收差 $175,800
+
           </p>
         </div>
       </div>
@@ -276,17 +276,14 @@
         </div>
 
         <div class="my-3">
-          <div id="kpi-occ-rate" class="text-3xl sm:text-[34px] font-bold tracking-tight text-sky-400">90.0%</div>
-          <p id="kpi-occ-sub1" class="text-xs text-slate-300 mt-1.5">已出租倉位數 270 / 總倉位數 300</p>
-          <p id="kpi-occ-sub2" class="text-[11px] text-slate-400 mt-1 flex items-center gap-3">
-            <span>上層已出租: 125/140</span>
-            <span>下層已出租: 145/160</span>
-          </p>
+          <div id="kpi-occ-rate" class="text-3xl sm:text-[34px] font-bold tracking-tight text-sky-400">—</div>
+          <p id="kpi-occ-sub1" class="text-xs text-slate-300 mt-1.5">—</p>
+          <p id="kpi-occ-sub2" class="text-[11px] text-slate-400 mt-1 flex items-center gap-3"></p>
         </div>
 
         <div class="flex items-center gap-1.5 text-xs font-semibold text-emerald-400">
           <span>▲</span>
-          <span id="kpi-occ-trend">+1.5% 比上月</span>
+          <span id="kpi-occ-trend">—</span>
         </div>
       </div>
 
@@ -305,13 +302,13 @@
         </div>
 
         <div class="my-3">
-          <div id="kpi-vol-rate" class="text-3xl sm:text-[34px] font-bold tracking-tight text-teal-300">78.6%</div>
-          <p id="kpi-vol-sub" class="text-xs text-slate-300 mt-1.5">已出租材積數 2,418 才 / 總材積數 3,076 才</p>
+          <div id="kpi-vol-rate" class="text-3xl sm:text-[34px] font-bold tracking-tight text-teal-300">—</div>
+          <p id="kpi-vol-sub" class="text-xs text-slate-300 mt-1.5">—</p>
         </div>
 
         <div class="flex items-center gap-1.5 text-xs font-semibold text-emerald-400">
           <span>▲</span>
-          <span id="kpi-vol-trend">+2.3% 比上月</span>
+          <span id="kpi-vol-trend">—</span>
         </div>
       </div>
 
@@ -330,15 +327,15 @@
 
         <div class="my-3">
           <div class="flex items-baseline gap-2 flex-wrap">
-            <span id="kpi-cash-val" class="text-3xl sm:text-[32px] font-bold tracking-tight text-emerald-400">$1,354,200</span>
-            <span id="kpi-cash-pct" class="text-base font-semibold text-slate-300">(88.5%)</span>
+            <span id="kpi-cash-val" class="text-3xl sm:text-[32px] font-bold tracking-tight text-emerald-400">—</span>
+            <span id="kpi-cash-pct" class="text-base font-semibold text-slate-300">—</span>
           </div>
-          <p id="kpi-cash-sub" class="text-xs text-slate-300 mt-1.5">總倉金額 $1,530,000</p>
+          <p id="kpi-cash-sub" class="text-xs text-slate-300 mt-1.5">—</p>
         </div>
 
         <div class="flex items-center gap-1.5 text-xs font-semibold text-emerald-400">
           <span>▲</span>
-          <span id="kpi-cash-trend">+4.2% 比去年同月</span>
+          <span id="kpi-cash-trend">—</span>
         </div>
       </div>
 
@@ -355,44 +352,30 @@
         </div>
 
         <div class="my-2">
-          <div id="kpi-vacant-count" class="text-3xl sm:text-[34px] font-bold tracking-tight text-amber-400">30</div>
+          <div id="kpi-vacant-count" class="text-3xl sm:text-[34px] font-bold tracking-tight text-amber-400">—</div>
           <button onclick="openVacantUnitsModal()"
             class="mt-1 inline-flex items-center gap-1 text-xs font-medium text-slate-300 hover:text-amber-300 transition group">
-            <span>查看詳細尺寸及各方案價格</span>
+            <span>查看空倉分布及價格範例</span>
             <span class="group-hover:translate-x-0.5 transition-transform">→</span>
           </button>
         </div>
 
-        <div id="kpi-vacant-breakdown" class="text-[11px] text-slate-300 space-y-1 pt-1 border-t border-amber-500/15">
-          <div class="flex items-center justify-between">
-            <span>上層：100才以下: <strong class="text-white">5</strong></span>
-            <span class="text-slate-600">|</span>
-            <span>200才以下: <strong class="text-white">6</strong></span>
-            <span class="text-slate-600">|</span>
-            <span>221才以上: <strong class="text-white">4</strong></span>
-          </div>
-          <div class="flex items-center justify-between">
-            <span>下層：100才以下: <strong class="text-white">4</strong></span>
-            <span class="text-slate-600">|</span>
-            <span>200才以下: <strong class="text-white">7</strong></span>
-            <span class="text-slate-600">|</span>
-            <span>221才以上: <strong class="text-white">4</strong></span>
-          </div>
-        </div>
+        <div id="kpi-vacant-breakdown" class="text-[11px] text-slate-300 space-y-1 pt-1 border-t border-amber-500/15"></div>
       </div>
     </section>
 
+    <p class="text-xs text-slate-400">示範資料 · 2026/12/16 快照｜據點篩選適用於 KPI 與異常通知，月份用於年度比較。下方營運清單為跨店資料。</p>
     <!-- ==================== 3. MIDDLE ROW: 3 OPERATIONAL LISTS ==================== -->
     <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
 
-      <!-- Panel 1: 逾期列表 (10筆) -->
+      <!-- Panel 1: 逾期列表 -->
       <div class="panel-card rounded-2xl p-5 flex flex-col">
         <div class="flex items-center justify-between gap-2 mb-3.5">
           <div class="flex items-center gap-2.5 flex-wrap">
-            <h2 class="text-base font-bold text-white">逾期列表 (<span id="overdue-total-label">10</span>筆)</h2>
+            <h2 class="text-base font-bold text-white">逾期列表 (<span id="overdue-total-label">—</span>筆)</h2>
             <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30">
               <span>⚠</span>
-              <span><span id="overdue-uncontacted-badge">8</span> 筆待聯繫</span>
+              <span><span id="overdue-uncontacted-badge">—</span> 筆待聯繫</span>
             </span>
           </div>
           <button onclick="openAllOverdueModal()" class="text-xs font-medium text-slate-400 hover:text-sky-300 transition flex items-center gap-0.5 shrink-0">
@@ -406,10 +389,10 @@
         </div>
       </div>
 
-      <!-- Panel 2: 即將到期列表 (248筆) -->
+      <!-- Panel 2: 即將到期列表 -->
       <div class="panel-card rounded-2xl p-5 flex flex-col">
         <div class="flex items-center justify-between gap-2 mb-3.5 flex-wrap">
-          <h2 class="text-base font-bold text-white">即將到期列表 (<span id="expiring-header-count">248</span>筆)</h2>
+          <h2 class="text-base font-bold text-white">即將到期列表 (<span id="expiring-header-count">—</span>筆)</h2>
 
           <!-- Filter Tabs: 15天內 / 7天內 / 3天內 + Badge -->
           <div class="flex items-center gap-1.5">
@@ -427,7 +410,7 @@
                 3天內
               </button>
             </div>
-            <span id="expiring-badge" class="px-2 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700">248筆</span>
+            <span id="expiring-badge" class="px-2 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700">—</span>
           </div>
         </div>
 
@@ -436,13 +419,13 @@
         </div>
       </div>
 
-      <!-- Panel 3: 待退款清單 (8筆) -->
+      <!-- Panel 3: 待退款清單 -->
       <div class="panel-card rounded-2xl p-5 flex flex-col">
         <div class="flex items-center justify-between gap-2 mb-3.5">
           <div class="flex items-center gap-2">
-            <h2 class="text-base font-bold text-white">待退款清單 (<span id="refund-total-label">8</span>筆)</h2>
+            <h2 class="text-base font-bold text-white">退款清單 (<span id="refund-total-label">—</span>筆)</h2>
             <span id="refund-uncompleted-pill" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
-              2 筆未完成
+              — 筆未完成
             </span>
           </div>
           <button onclick="openAllRefundsModal()" class="text-xs font-medium text-slate-400 hover:text-sky-300 transition flex items-center gap-0.5 shrink-0">
@@ -451,7 +434,7 @@
           </button>
         </div>
 
-        <div id="refund-list-container" class="space-y-2 flex-1">
+        <div style="max-height: 305px;overflow:auto" id="refund-list-container" class="space-y-2 flex-1">
           <!-- Populated by JS -->
         </div>
       </div>
@@ -478,15 +461,15 @@
           </button>
         </div>
 
-        <div id="access-list-container" class="divide-y divide-slate-800/80 flex-1">
+        <div style="max-height: 305px;overflow:auto" id="access-list-container" class="divide-y divide-slate-800/80 flex-1">
           <!-- Populated by JS -->
         </div>
       </div>
 
-      <!-- Panel 2: 候補名單列表 (15筆) -->
+      <!-- Panel 2: 候補名單列表 -->
       <div class="panel-card rounded-2xl p-5 flex flex-col">
         <div class="flex items-center justify-between gap-2 mb-3.5 flex-wrap">
-          <h2 class="text-base font-bold text-white">候補名單列表 (<span id="waitlist-total-label">15</span>筆)</h2>
+          <h2 class="text-base font-bold text-white"><span id="lead-title">候補名單</span> (<span id="waitlist-total-label">—</span>筆)</h2>
 
           <div class="flex items-center gap-1.5">
             <div class="inline-flex rounded-lg bg-[#0d1422] p-0.5 border border-slate-700/70">
@@ -499,7 +482,7 @@
                 待追蹤
               </button>
             </div>
-            <span id="waitlist-badge" class="px-2 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700">15筆</span>
+            <span id="waitlist-badge" class="px-2 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700">—</span>
           </div>
         </div>
 
@@ -577,6 +560,51 @@
   <!-- ==================== APPLICATION LOGIC & STATE ==================== -->
   <script>
     // ---------- STATE DATA ----------
+    function buildBranches(source) {
+      const result = {};
+      for (const key of [...Object.keys(source), 'all']) {
+        const stores = key === 'all' ? Object.values(source) : [source[key]];
+        const sum = fn => stores.reduce((total, store) => total + fn(store), 0);
+        const layer = side => ({
+          u100: sum(b => b[side][1]),
+          u220: sum(b => b[side][2]),
+          o221: sum(b => b[side][3])
+        });
+        const capacity = side => sum(b => b[side][0]);
+        const rented = side => sum(b => b[side][0] - b[side][1] - b[side][2] - b[side][3]);
+        const units = b => b.upper[0] + b.lower[0];
+        const total = sum(units);
+        const used = rented('upper') + rented('lower');
+        const volume = sum(b => b.volume);
+        const filled = sum(b => b.filled);
+        const cash = sum(b => b.received);
+        const amount = sum(b => b.amount);
+        const priorCash = sum(b => Math.round(b.received / (1 + b.growth / 100)));
+        const fmt = n => n.toLocaleString('en-US');
+        const pct = (n, d) => (100 * n / d).toFixed(1) + '%';
+        result[key] = {
+          name: source[key]?.name ?? '全部據點',
+          occRate: pct(used, total),
+          occSub1: `已出租倉位數 ${used} / 總倉位數 ${total}`,
+          occSub2: [`上層已出租: ${rented('upper')}/${capacity('upper')}`, `下層已出租: ${rented('lower')}/${capacity('lower')}`],
+          occTrend: '+' + (sum(b => units(b) * b.occChange) / total).toFixed(1) + ' 個百分點 比上月',
+          volRate: pct(filled, volume),
+          volSub: `已出租材積數 ${fmt(filled)} 才 / 總材積數 ${fmt(volume)} 才`,
+          volTrend: '+' + (sum(b => b.volume * b.volChange) / volume).toFixed(1) + ' 個百分點 比上月',
+          cashVal: '$' + fmt(cash),
+          cashPct: '(' + pct(cash, amount) + ')',
+          cashSub: '總倉金額 $' + fmt(amount),
+          cashDiff: '$' + fmt(amount - cash),
+          cashTrend: '+' + pct(cash - priorCash, priorCash) + ' 比去年同月',
+          cash, amount, priorCash,
+          vacantTotal: total - used,
+          vacantUpper: layer('upper'),
+          vacantLower: layer('lower')
+        };
+      }
+      return result;
+    }
+
     const state = {
       branch: 'all',
       month: '2026-12',
@@ -590,188 +618,54 @@
       unmaskedAccounts: {},
 
       // Branch KPI Data
-      branches: {
-        all: {
-          name: '全部據點',
-          occRate: '90.0%',
-          occSub1: '已出租倉位數 270 / 總倉位數 300',
-          occSub2: ['上層已出租: 125/140', '下層已出租: 145/160'],
-          occTrend: '+1.5% 比上月',
-          volRate: '78.6%',
-          volSub: '已出租材積數 2,418 才 / 總材積數 3,076 才',
-          volTrend: '+2.3% 比上月',
-          cashVal: '$1,354,200',
-          cashPct: '(88.5%)',
-          cashSub: '總倉金額 $1,530,000',
-          cashDiff: '$175,800',
-          cashTrend: '+4.2% 比去年同月',
-          vacantTotal: 30,
-          vacantUpper: { u100: 5, u200: 6, o221: 4 },
-          vacantLower: { u100: 4, u200: 7, o221: 4 }
-        },
+      // Each layer lists capacity, then vacancies by size (≤100, 101–220, ≥221).
+      branches: buildBranches({
         tucheng: {
-          name: '土城金城店',
-          occRate: '92.5%',
-          occSub1: '已出租倉位數 111 / 總倉位數 120',
-          occSub2: ['上層已出租: 51/56', '下層已出租: 60/64'],
-          occTrend: '+2.1% 比上月',
-          volRate: '81.2%',
-          volSub: '已出租材積數 1,056 才 / 總材積數 1,300 才',
-          volTrend: '+1.9% 比上月',
-          cashVal: '$582,400',
-          cashPct: '(90.2%)',
-          cashSub: '總倉金額 $645,600',
-          cashDiff: '$63,200',
-          cashTrend: '+5.1% 比去年同月',
-          vacantTotal: 9,
-          vacantUpper: { u100: 2, u200: 2, o221: 1 },
-          vacantLower: { u100: 1, u200: 2, o221: 1 }
+          name: '土城金城店', upper: [56, 2, 2, 1], lower: [64, 1, 2, 1],
+          filled: 1056, volume: 1300, received: 582400, amount: 645600,
+          occChange: 2.1, volChange: 1.9, growth: 5.1
         },
         chongqing: {
-          name: '台北重慶店場',
-          occRate: '88.0%',
-          occSub1: '已出租倉位數 44 / 總倉位數 50',
-          occSub2: ['上層已出租: 20/24', '下層已出租: 24/26'],
-          occTrend: '+1.2% 比上月',
-          volRate: '76.4%',
-          volSub: '已出租材積數 420 才 / 總材積數 550 才',
-          volTrend: '+1.5% 比上月',
-          cashVal: '$248,000',
-          cashPct: '(87.0%)',
-          cashSub: '總倉金額 $285,000',
-          cashDiff: '$37,000',
-          cashTrend: '+3.8% 比去年同月',
-          vacantTotal: 6,
-          vacantUpper: { u100: 1, u200: 2, o221: 1 },
-          vacantLower: { u100: 1, u200: 1, o221: 0 }
+          name: '台北重慶店場', upper: [24, 1, 2, 1], lower: [26, 1, 1, 0],
+          filled: 420, volume: 550, received: 248000, amount: 285000,
+          occChange: 1.2, volChange: 1.5, growth: 3.8
         },
         zhonghe3: {
-          name: '中和三店',
-          occRate: '89.1%',
-          occSub1: '已出租倉位數 41 / 總倉位數 46',
-          occSub2: ['上層已出租: 19/22', '下層已出租: 22/24'],
-          occTrend: '+1.0% 比上月',
-          volRate: '77.5%',
-          volSub: '已出租材積數 372 才 / 總材積數 480 才',
-          volTrend: '+2.0% 比上月',
-          cashVal: '$196,800',
-          cashPct: '(88.1%)',
-          cashSub: '總倉金額 $223,400',
-          cashDiff: '$26,600',
-          cashTrend: '+4.0% 比去年同月',
-          vacantTotal: 5,
-          vacantUpper: { u100: 1, u200: 1, o221: 1 },
-          vacantLower: { u100: 1, u200: 1, o221: 0 }
+          name: '中和三店', upper: [22, 1, 1, 1], lower: [24, 1, 1, 0],
+          filled: 372, volume: 480, received: 196800, amount: 223400,
+          occChange: 1.0, volChange: 2.0, growth: 4.0
         },
         xinzhuang: {
-          name: '新莊公園店',
-          occRate: '87.5%',
-          occSub1: '已出租倉位數 35 / 總倉位數 40',
-          occSub2: ['上層已出租: 16/18', '下層已出租: 19/22'],
-          occTrend: '+0.8% 比上月',
-          volRate: '75.0%',
-          volSub: '已出租材積數 300 才 / 總材積數 400 才',
-          volTrend: '+1.1% 比上月',
-          cashVal: '$162,000',
-          cashPct: '(86.6%)',
-          cashSub: '總倉金額 $187,000',
-          cashDiff: '$25,000',
-          cashTrend: '+3.2% 比去年同月',
-          vacantTotal: 5,
-          vacantUpper: { u100: 1, u200: 1, o221: 0 },
-          vacantLower: { u100: 1, u200: 1, o221: 1 }
+          name: '新莊公園店', upper: [18, 1, 1, 0], lower: [22, 1, 1, 1],
+          filled: 300, volume: 400, received: 162000, amount: 187000,
+          occChange: 0.8, volChange: 1.1, growth: 3.2
         },
         kaohsiung: {
-          name: '高雄復興店',
-          occRate: '88.6%',
-          occSub1: '已出租倉位數 39 / 總倉位數 44',
-          occSub2: ['上層已出租: 19/20', '下層已出租: 20/24'],
-          occTrend: '+1.6% 比上月',
-          volRate: '78.0%',
-          volSub: '已出租材積數 270 才 / 總材積數 346 才',
-          volTrend: '+2.4% 比上月',
-          cashVal: '$165,000',
-          cashPct: '(87.3%)',
-          cashSub: '總倉金額 $189,000',
-          cashDiff: '$24,000',
-          cashTrend: '+4.5% 比去年同月',
-          vacantTotal: 5,
-          vacantUpper: { u100: 0, u200: 0, o221: 1 },
-          vacantLower: { u100: 0, u200: 2, o221: 2 }
+          name: '高雄復興店', upper: [20, 0, 0, 1], lower: [24, 0, 2, 2],
+          filled: 270, volume: 346, received: 165000, amount: 189000,
+          occChange: 1.6, volChange: 2.4, growth: 4.5
         },
         banqiao: {
-          name: '板橋分行',
-          occRate: '91.0%',
-          occSub1: '已出租倉位數 91 / 總倉位數 100',
-          occSub2: ['上層已出租: 42/46', '下層已出租: 49/54'],
-          occTrend: '+1.8% 比上月',
-          volRate: '80.5%',
-          volSub: '已出租材積數 805 才 / 總材積數 1,000 才',
-          volTrend: '+2.1% 比上月',
-          cashVal: '$452,000',
-          cashPct: '(89.5%)',
-          cashSub: '總倉金額 $505,000',
-          cashDiff: '$53,000',
-          cashTrend: '+4.6% 比去年同月',
-          vacantTotal: 9,
-          vacantUpper: { u100: 1, u200: 2, o221: 1 },
-          vacantLower: { u100: 2, u200: 2, o221: 1 }
+          name: '板橋分行', upper: [46, 1, 2, 1], lower: [54, 2, 2, 1],
+          filled: 805, volume: 1000, received: 452000, amount: 505000,
+          occChange: 1.8, volChange: 2.1, growth: 4.6
         },
         zhongxiao: {
-          name: '忠孝分行',
-          occRate: '93.3%',
-          occSub1: '已出租倉位數 84 / 總倉位數 90',
-          occSub2: ['上層已出租: 38/42', '下層已出租: 46/48'],
-          occTrend: '+2.0% 比上月',
-          volRate: '82.1%',
-          volSub: '已出租材積數 739 才 / 總材積數 900 才',
-          volTrend: '+2.5% 比上月',
-          cashVal: '$498,000',
-          cashPct: '(91.0%)',
-          cashSub: '總倉金額 $547,200',
-          cashDiff: '$49,200',
-          cashTrend: '+5.4% 比去年同月',
-          vacantTotal: 6,
-          vacantUpper: { u100: 1, u200: 2, o221: 1 },
-          vacantLower: { u100: 1, u200: 1, o221: 0 }
+          name: '忠孝分行', upper: [42, 1, 2, 1], lower: [48, 1, 1, 0],
+          filled: 739, volume: 900, received: 498000, amount: 547200,
+          occChange: 2.0, volChange: 2.5, growth: 5.4
         },
         museum: {
-          name: '科博館分行',
-          occRate: '87.5%',
-          occSub1: '已出租倉位數 70 / 總倉位數 80',
-          occSub2: ['上層已出租: 32/38', '下層已出租: 38/42'],
-          occTrend: '+1.1% 比上月',
-          volRate: '76.0%',
-          volSub: '已出租材積數 608 才 / 總材積數 800 才',
-          volTrend: '+1.4% 比上月',
-          cashVal: '$312,000',
-          cashPct: '(86.8%)',
-          cashSub: '總倉金額 $359,400',
-          cashDiff: '$47,400',
-          cashTrend: '+3.1% 比去年同月',
-          vacantTotal: 10,
-          vacantUpper: { u100: 2, u200: 3, o221: 1 },
-          vacantLower: { u100: 1, u200: 2, o221: 1 }
+          name: '科博館分行', upper: [38, 2, 3, 1], lower: [42, 1, 2, 1],
+          filled: 608, volume: 800, received: 312000, amount: 359400,
+          occChange: 1.1, volChange: 1.4, growth: 3.1
         },
         hsinchu: {
-          name: '新竹西大',
-          occRate: '89.0%',
-          occSub1: '已出租倉位數 89 / 總倉位數 100',
-          occSub2: ['上層已出租: 41/46', '下層已出租: 48/54'],
-          occTrend: '+1.7% 比上月',
-          volRate: '79.2%',
-          volSub: '已出租材積數 792 才 / 總材積數 1,000 才',
-          volTrend: '+2.0% 比上月',
-          cashVal: '$410,500',
-          cashPct: '(88.8%)',
-          cashSub: '總倉金額 $462,200',
-          cashDiff: '$51,700',
-          cashTrend: '+4.3% 比去年同月',
-          vacantTotal: 11,
-          vacantUpper: { u100: 2, u200: 2, o221: 1 },
-          vacantLower: { u100: 2, u200: 3, o221: 1 }
-        }
-      },
+          name: '新竹西大', upper: [46, 2, 2, 1], lower: [54, 2, 3, 1],
+          filled: 792, volume: 1000, received: 410500, amount: 462200,
+          occChange: 1.7, volChange: 2.0, growth: 4.3
+        },
+      }),
 
       // Emergency Bot Alerts
       emergencies: [
@@ -839,20 +733,20 @@
 
       // Overdue List (Anonymized Mock Data)
       overdueList: [
-        { id: 'ov-1', name: '余一銘', unit: 'TD171A', days: 1, unpaid: 0, checked: true, phone: '0918-234-511', idNo: 'F128****92', lease: '2026/06/15 ~ 2026/12/15', note: '已簡訊通知，客戶回覆今日下班後轉帳續約。' },
-        { id: 'ov-2', name: '陳美鳳', unit: 'TU011', days: 1, unpaid: 0, checked: true, phone: '0922-819-042', idNo: 'A225****18', lease: '2026/09/15 ~ 2026/12/15', note: '電話聯繫確認續約季繳，系統帳單產生中。' },
-        { id: 'ov-3', name: '趙光明', unit: 'TU056', days: 1, unpaid: 0, checked: false, phone: '0935-601-778', idNo: 'H121****40', lease: '2026/03/15 ~ 2026/12/15', note: '尚未聯繫，請於今日 17:00 前去電確認是否續租或退倉。' },
-        { id: 'ov-4', name: '蔡百珠', unit: 'JD571', days: 1, unpaid: 0, checked: false, phone: '0910-445-920', idNo: 'B220****73', lease: '2026/11/15 ~ 2026/12/15', note: '月繳客戶，尚未回覆 LINE 官方帳號訊息。' },
-        { id: 'ov-5', name: '吳又承', unit: 'CU765', days: 43, unpaid: 6320, checked: false, phone: '0925-096-130', idNo: 'C120****55', lease: '2025/11/01 ~ 2026/11/01', note: '已寄發存證信函通知，門禁權限已暫停鎖倉，需店長專案追蹤。' }
+        { id: 'ov-1', name: '余一銘', unit: 'TD171A', unpaid: 0, checked: true, phone: '0918-234-511', idNo: 'F128****92', lease: '2026/06/15 ~ 2026/12/15', note: '已簡訊通知，客戶回覆今日下班後轉帳續約。' },
+        { id: 'ov-2', name: '陳美鳳', unit: 'TU011', unpaid: 0, checked: true, phone: '0922-819-042', idNo: 'A225****18', lease: '2026/09/15 ~ 2026/12/15', note: '電話聯繫確認續約季繳，系統帳單產生中。' },
+        { id: 'ov-3', name: '趙光明', unit: 'TU056', unpaid: 0, checked: false, phone: '0935-601-778', idNo: 'H121****40', lease: '2026/03/15 ~ 2026/12/15', note: '尚未聯繫，請於今日 17:00 前去電確認是否續租或退倉。' },
+        { id: 'ov-4', name: '蔡百珠', unit: 'JD571', unpaid: 0, checked: false, phone: '0910-445-920', idNo: 'B220****73', lease: '2026/11/15 ~ 2026/12/15', note: '月繳客戶，尚未回覆 LINE 官方帳號訊息。' },
+        { id: 'ov-5', name: '吳又承', unit: 'CU765', unpaid: 6320, checked: false, phone: '0925-096-130', idNo: 'C120****55', lease: '2025/11/01 ~ 2026/11/01', note: '已寄發存證信函通知，門禁權限已暫停鎖倉，需店長專案追蹤。' }
       ],
 
       // Expiring List (Anonymized Mock Data)
       expiringList: [
-        { id: 'ex-1', name: '林家豪', unit: 'TD102B', dueDate: '2026/12/18', daysLeft: 2, checked: true, phone: '0911-302-884', plan: '半年繳 ($2,450/月)', note: '已致電確認，預計 12/17 至現場辦理續約半年。' },
-        { id: 'ex-2', name: '張美華', unit: 'TB084', dueDate: '2026/12/20', daysLeft: 4, checked: false, phone: '0932-551-903', plan: '季繳 ($1,850/月)', note: '尚未聯繫，可推薦年繳 85 折優惠方案。' },
-        { id: 'ex-3', name: '陳建宏', unit: 'TC145', dueDate: '2026/12/22', daysLeft: 6, checked: false, phone: '0958-112-409', plan: '年繳 ($3,400/月)', note: '公司行號存放文件，需提前開立三聯式發票。' },
-        { id: 'ex-4', name: '李佩珊', unit: 'TD088', dueDate: '2026/12/25', daysLeft: 9, checked: false, phone: '0972-884-120', plan: '月繳 ($1,450/月)', note: '15天內到期名單，待發送續約提醒簡訊。' },
-        { id: 'ex-5', name: '黃國棟', unit: 'TU092', dueDate: '2026/12/29', daysLeft: 13, checked: false, phone: '0919-773-615', plan: '半年繳 ($2,680/月)', note: '預計年末搬家整理，可能轉租更大材積倉位。' }
+        { id: 'ex-1', name: '林家豪', unit: 'TD102B', dueDate: '2026/12/18', checked: true, phone: '0911-302-884', plan: '半年繳 ($2,450/月)', note: '已致電確認，預計 12/17 至現場辦理續約半年。' },
+        { id: 'ex-2', name: '張美華', unit: 'TB084', dueDate: '2026/12/20', checked: false, phone: '0932-551-903', plan: '季繳 ($1,850/月)', note: '尚未聯繫，可推薦年繳 85 折優惠方案。' },
+        { id: 'ex-3', name: '陳建宏', unit: 'TC145', dueDate: '2026/12/22', checked: false, phone: '0958-112-409', plan: '年繳 ($3,400/月)', note: '公司行號存放文件，需提前開立三聯式發票。' },
+        { id: 'ex-4', name: '李佩珊', unit: 'TD088', dueDate: '2026/12/25', checked: false, phone: '0972-884-120', plan: '月繳 ($1,450/月)', note: '15天內到期名單，待發送續約提醒簡訊。' },
+        { id: 'ex-5', name: '黃國棟', unit: 'TU092', dueDate: '2026/12/29', checked: false, phone: '0919-773-615', plan: '半年繳 ($2,680/月)', note: '預計年末搬家整理，可能轉租更大材積倉位。' }
       ],
 
       // 3. Pending Refunds List (Anonymized Mock ERP Data)
@@ -1031,7 +925,7 @@
         { id: 'td-1', category: '預約', text: '14:00 預約帶看 - 倉位 TD124 (林先生)', completed: false },
         { id: 'td-2', category: '預約', text: '16:30 簽約入倉 - 倉位 TU088 (周小姐)', completed: false },
         { id: 'td-3', category: '日常', text: '每日倉區安全巡檢、門禁系統檢查', completed: false },
-        { id: 'td-4', category: '日常', text: '逾期客戶電話催收追蹤 (10筆)', completed: false },
+        { id: 'td-4', category: '日常', text: '逾期客戶電話催收追蹤', completed: false },
         { id: 'td-5', category: '日常', text: '清潔與環境消毒維護', completed: false },
         { id: 'td-6', category: '其他', text: '盤點 12 月份紙箱與鎖頭耗材庫存', completed: false },
         { id: 'td-7', category: '其他', text: '核對消防安檢年度申報文件', completed: false }
@@ -1047,6 +941,14 @@
         { unit: 'TU135', layer: '上層', volume: '260 才', dim: '180 x 220 x 190 cm', m1: '$5,100', m3: '$14,535', m6: '$27,540', m12: '$52,020' }
       ]
     };
+
+    // Use one reporting date for the entire demo portfolio.
+    function contractDay(date) {
+      return Date.parse(date.replaceAll('/', '-') + 'T00:00:00Z') / 86400000;
+    }
+    const snapshotDay = contractDay('2026/12/16');
+    state.overdueList.forEach(i => { i.days = snapshotDay - contractDay(i.lease.split(' ~ ')[1]); });
+    state.expiringList.forEach(i => { i.daysLeft = contractDay(i.dueDate) - snapshotDay; });
 
     // ---------- HELPER FUNCTIONS ----------
 
@@ -1078,13 +980,17 @@
       }
     }
 
+    const pendingContacts = () => state.overdueList.filter(i => !i.checked).length;
+    const expiringWithin = days => state.expiringList.filter(i => i.daysLeft >= 0 && i.daysLeft <= days);
+
     function updateHeaderSummary() {
       const b = state.branches[state.branch];
-      const uncheckedOverdue = 10 - state.overdueList.filter(i => i.checked).length;
+      const uncheckedOverdue = pendingContacts();
+      document.getElementById('overdue-total-label').textContent = state.overdueList.length;
       const uncompletedRefunds = state.refundList.filter(i => !i.completed).length;
 
       document.getElementById('header-live-summary').textContent =
-        `${uncheckedOverdue} 筆逾期未處理、248 筆15天內到期、${uncompletedRefunds} 筆退款未完成、${b.vacantTotal} 格空倉可用、在租應收與實收差 ${b.cashDiff}`;
+        `${uncheckedOverdue} 筆逾期待聯繫、15 天內到期 ${expiringWithin(15).length} 筆、${uncompletedRefunds} 筆退款未完成、${b.vacantTotal} 格空倉可用、總倉金額與實收差 ${b.cashDiff}`;
 
       document.getElementById('overdue-uncontacted-badge').textContent = uncheckedOverdue;
     }
@@ -1120,11 +1026,9 @@
 
     function renderExpiringList() {
       const container = document.getElementById('expiring-list-container');
-      const maxDays = parseInt(state.expiringFilter, 10);
-      const filtered = state.expiringList.filter(i => i.daysLeft <= maxDays);
 
-      const countMap = { '15': 248, '7': 86, '3': 24 };
-      const displayCount = countMap[state.expiringFilter] || filtered.length;
+      const filtered = expiringWithin(Number(state.expiringFilter));
+      const displayCount = filtered.length;
       document.getElementById('expiring-header-count').textContent = displayCount;
       document.getElementById('expiring-badge').textContent = `${displayCount}筆`;
 
@@ -1133,7 +1037,7 @@
         return;
       }
 
-      container.innerHTML = filtered.slice(0, 4).map(item => `
+      container.innerHTML = filtered.map(item => `
         <div onclick="openCustomerDetail('expiring', '${item.id}')"
           class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border transition cursor-pointer ${
             item.checked
@@ -1162,10 +1066,10 @@
       document.getElementById('refund-total-label').textContent = state.refundList.length;
       document.getElementById('refund-uncompleted-pill').textContent = `${uncompletedCount} 筆未完成`;
 
-      // Show top 5 rows on dashboard card (prioritizing uncompleted first)
+      // Show all rows on dashboard card (prioritizing uncompleted first)
       const sorted = [...state.refundList].sort((a, b) => Number(a.completed) - Number(b.completed));
 
-      container.innerHTML = sorted.slice(0, 5).map(item => `
+      container.innerHTML = sorted.map(item => `
         <div onclick="openRefundDetailModal('${item.id}')"
           class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border transition cursor-pointer ${
             item.completed
@@ -1216,42 +1120,38 @@
           };
         }
         groups[rec.name].count += 1;
-        groups[rec.name].timestamps.push(new Date(rec.datetime));
+        groups[rec.name].timestamps.push(new Date(rec.datetime.replaceAll('/', '-').replace(' ', 'T')));
         if (rec.status === '藍芽開門') groups[rec.name].hasBluetooth = true;
       });
 
       const summaryArray = Object.values(groups).map(g => {
         g.timestamps.sort((a, b) => a - b);
-        let durationHrs = 0.2;
+        let duration = '—';
         if (g.timestamps.length >= 2) {
           const diffMs = g.timestamps[g.timestamps.length - 1] - g.timestamps[0];
-          durationHrs = Math.max(0.1, +(diffMs / (1000 * 60 * 60)).toFixed(1));
+          duration = diffMs < 60000 ? `${diffMs / 1000} 秒`
+            : diffMs < 3600000 ? `${Math.round(diffMs / 60000)} 分鐘`
+            : `${(diffMs / 3600000).toFixed(1)} 小時`;
         }
         return {
           name: g.name,
           unit: g.unit,
           count: g.count,
-          duration: `${durationHrs} 小時`,
+          duration,
           hasBluetooth: g.hasBluetooth
         };
       });
 
-      // Fallback if user picks another date
-      if (summaryArray.length === 0) {
-        return [
-          { name: '周志明', unit: 'TD019', count: 6, duration: '2.1 小時', hasBluetooth: false },
-          { name: '鄭雅婷', unit: 'TU077', count: 9, duration: '3.8 小時', hasBluetooth: true },
-          { name: '許家豪', unit: 'TB104', count: 3, duration: '0.8 小時', hasBluetooth: false },
-          { name: '王大明', unit: 'TD112A', count: 4, duration: '1.4 小時', hasBluetooth: false }
-        ];
-      }
-
-      return summaryArray.slice(0, 4);
+      return summaryArray;
     }
 
     function renderAccessLogs() {
       const container = document.getElementById('access-list-container');
       const summaryRows = getAggregatedAccessSummary(state.accessDate);
+      if (!summaryRows.length) {
+        container.textContent = '當日無客戶進出紀錄';
+        return;
+      }
 
       container.innerHTML = summaryRows.map(item => `
         <div onclick="openAccessDetailModal('${item.name}')"
@@ -1265,7 +1165,7 @@
           </div>
           <div class="flex items-center gap-3.5 text-xs shrink-0">
             <span class="text-slate-400">總進出 <strong class="text-white font-semibold">${item.count} 次</strong></span>
-            <span class="text-slate-400">時長 <strong class="text-sky-300 font-semibold">${item.duration}</strong></span>
+            <span class="text-slate-400">首末間隔 <strong class="text-sky-300 font-semibold">${item.duration}</strong></span>
           </div>
         </div>
       `).join('');
@@ -1274,7 +1174,8 @@
     function renderWaitlist() {
       const container = document.getElementById('waitlist-container');
       const filtered = state.leadsList.filter(i => i.category === state.waitlistFilter);
-      const countLabel = state.waitlistFilter === 'waitlist' ? '15' : '6';
+      const countLabel = filtered.length;
+      document.getElementById('lead-title').textContent = state.waitlistFilter === 'waitlist' ? '候補名單' : '待追蹤名單';
       document.getElementById('waitlist-total-label').textContent = countLabel;
       document.getElementById('waitlist-badge').textContent = `${countLabel}筆`;
 
@@ -1329,7 +1230,7 @@
 
     // ---------- INTERACTIVE HANDLERS ----------
 
-    function handleBranchChange(branchKey) {
+    function handleBranchChange(branchKey, notify = true) {
       state.branch = branchKey;
       const b = state.branches[branchKey] || state.branches.all;
 
@@ -1352,14 +1253,14 @@
         <div class="flex items-center justify-between">
           <span>上層：100才以下: <strong class="text-white">${b.vacantUpper.u100}</strong></span>
           <span class="text-slate-600">|</span>
-          <span>200才以下: <strong class="text-white">${b.vacantUpper.u200}</strong></span>
+          <span>101–220才: <strong class="text-white">${b.vacantUpper.u220}</strong></span>
           <span class="text-slate-600">|</span>
           <span>221才以上: <strong class="text-white">${b.vacantUpper.o221}</strong></span>
         </div>
         <div class="flex items-center justify-between">
           <span>下層：100才以下: <strong class="text-white">${b.vacantLower.u100}</strong></span>
           <span class="text-slate-600">|</span>
-          <span>200才以下: <strong class="text-white">${b.vacantLower.u200}</strong></span>
+          <span>101–220才: <strong class="text-white">${b.vacantLower.u220}</strong></span>
           <span class="text-slate-600">|</span>
           <span>221才以上: <strong class="text-white">${b.vacantLower.o221}</strong></span>
         </div>
@@ -1367,12 +1268,12 @@
 
       updateEmergencyBadgeUI();
       updateHeaderSummary();
-      showToast(`已切換據點：${b.name}`);
+      if (notify) showToast(`已切換據點：${b.name}`);
     }
 
     function handleMonthChange(val) {
       state.month = val;
-      showToast(`已載入 ${val.replace('-', '年')}月 營運數據`);
+      showToast(`年度圖表已選取 ${val.replace('-', '年')}月`);
     }
 
     function toggleOverdueCheck(id) {
@@ -1623,10 +1524,20 @@
     // 3. One-Click KPI Report Modal
     // Demo history anchored to the dashboard's December 2026 snapshot.
     function monthlyMetrics(b, key) {
+      if (key === 'cash' && b === state.branches.all) {
+        const series = Object.values(state.branches).filter(store => store !== b)
+          .map(store => monthlyMetrics(store, key));
+        return series[0].map(({month}, i) => {
+          function aggregate(period) {
+            const amount = series.reduce((n, rows) => n + rows[i][period].amount, 0);
+            return {amount, rate: +(100 * amount / b.amount).toFixed(1)};
+          }
+          return {month, current: aggregate('current'), previous: aggregate('previous')};
+        });
+      }
       const cash = key === 'cash';
-      const number = text => Number(text.replace(/[^0-9.]/g, ''));
-      const total = number(b.cashSub);
-      const received = number(b.cashVal);
+      const total = b.amount;
+      const received = b.cash;
       const base = cash ? received / total * 100 : parseFloat(b[key + 'Rate']);
       const offsets = {
         occ: [-6,-5.4,-4,-3.1,-4.2,-2.5,-3,-1.7,-2,-2.4,-parseFloat(b.occTrend),0],
@@ -1637,7 +1548,7 @@
       return offsets[key].map((offset, i) => {
         const current = base + offset;
         const previous = cash && i === 11
-          ? base / (1 + parseFloat(b.cashTrend) / 100)
+          ? 100 * b.priorCash / total
           : current - gaps[i];
         function entry(rate) {
           const amount = Math.round(total * rate / 100);
@@ -1726,19 +1637,19 @@
       const b = state.branches[state.branch];
       const activeAlerts = getActiveEmergenciesForBranch().length;
       const reportText = `【收多易迷你倉庫營運 KPI 戰情日報】
-據點範圍：${b.name} | 統計月份：${state.month.replace('-', '年')}月
+據點範圍：${b.name} | 即時快照：2026年12月16日（示範）
 ----------------------------------------
 1. 即時出租率：${b.occRate} (${b.occSub1})
    - ${b.occSub2[0]} / ${b.occSub2[1]} (${b.occTrend})
 2. 即時材積率：${b.volRate} (${b.volSub}，${b.volTrend})
 3. 現金實收租金：${b.cashVal} ${b.cashPct}
-   - ${b.cashSub}，應收與實收差額 ${b.cashDiff} (${b.cashTrend})
+   - ${b.cashSub}，總倉金額與實收差額 ${b.cashDiff} (${b.cashTrend})
 4. 空倉可用數：共 ${b.vacantTotal} 格
-   - 上層：100才以下 ${b.vacantUpper.u100} / 200才以下 ${b.vacantUpper.u200} / 221才以上 ${b.vacantUpper.o221}
-   - 下層：100才以下 ${b.vacantLower.u100} / 200才以下 ${b.vacantLower.u200} / 221才以上 ${b.vacantLower.o221}
-5. 營運與異常追蹤：
-   - 逾期未聯繫：${10 - state.overdueList.filter(i => i.checked).length} 筆
-   - 15天內即將到期：248 筆
+   - 上層：100才以下 ${b.vacantUpper.u100} / 101–220才 ${b.vacantUpper.u220} / 221才以上 ${b.vacantUpper.o221}
+   - 下層：100才以下 ${b.vacantLower.u100} / 101–220才 ${b.vacantLower.u220} / 221才以上 ${b.vacantLower.o221}
+5. 營運清單（跨店）與異常追蹤（所選據點）：
+   - 逾期共 ${state.overdueList.length} 筆，待聯繫 ${pendingContacts()} 筆
+   - 15天內即將到期：${expiringWithin(15).length} 筆
    - 待退款未完成：${state.refundList.filter(i => !i.completed).length} 筆 (總計 ${state.refundList.length} 筆)
    - 設備/網路異常未排除：${activeAlerts} 筆`;
 
@@ -1765,9 +1676,19 @@
 
     // 4. Vacant Units & Pricing Modal
     function openVacantUnitsModal() {
+      const stores = Object.entries(state.branches)
+        .filter(([key]) => state.branch === 'all' ? key !== 'all' : key === state.branch);
+      const count = layer => layer.u100 + layer.u220 + layer.o221;
       const html = `
         <div class="space-y-3">
-          <p class="text-xs text-slate-400">以下為目前可用空倉明細與各繳費週期方案價格（季繳 95 折、半年繳 9 折、年繳 85 折）：</p>
+          <div class="annual">
+            <table>
+              <thead><tr><th>據點</th><th>上層</th><th>下層</th><th>可用空倉</th></tr></thead>
+              <tbody>${stores.map(([, b]) => `<tr><th>${b.name}</th><td>${count(b.vacantUpper)}</td><td>${count(b.vacantLower)}</td><td>${b.vacantTotal} 格</td></tr>`).join('')}</tbody>
+            </table>
+            <p class="mt-3">${state.branches[state.branch].name}合計 ${state.branches[state.branch].vacantTotal} 格</p>
+          </div>
+          <p class="text-xs text-slate-400">下列 ${state.vacantUnits.length} 筆為跨店價格範例，非即時庫存。</p>
           <div class="overflow-x-auto rounded-xl border border-slate-800">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
@@ -1800,7 +1721,7 @@
           </div>
         </div>
       `;
-      openModal('空倉詳細尺寸及各方案價格表', html);
+      openModal('空倉分布及價格範例', html);
     }
 
     // 5. Overdue & Expiring Customer Detail Modal
@@ -1867,14 +1788,14 @@
                 <span class="text-xs text-slate-400">${i.phone}</span>
               </div>
               <div class="flex items-center gap-3 text-xs">
-                <span class="text-rose-400 font-semibold">逾期 ${i.days} 天</span>
+                <span class="text-rose-400 font-semibold">${i.checked ? "已聯繫" : "待聯繫"} · 逾期 ${i.days} 天</span>
                 <span class="text-slate-200">未繳 $${i.unpaid.toLocaleString()}</span>
               </div>
             </div>
           `).join('')}
         </div>
       `;
-      openModal('逾期客戶完整明細列表', html);
+      openModal(`逾期共 ${state.overdueList.length} 筆 · 待聯繫 ${pendingContacts()} 筆`, html);
     }
 
     // 6. ERP Refund Detail & Attachment Inspection Modal (Screenshot 3)
@@ -2064,18 +1985,14 @@
       }
 
       const q = state.accessSearchQuery.trim().toLowerCase();
-      const filteredRecords = state.rawAccessRecords.filter(rec => {
-        if (state.accessStatusFilter === 'error' && rec.status !== '錯誤') return false;
-        if (state.accessStatusFilter === 'bluetooth' && rec.status !== '藍芽開門') return false;
-        if (q) {
-          const hay = `${rec.name} ${rec.unit} ${rec.cardNo} ${rec.gate}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      });
-
-      const errorCount = state.rawAccessRecords.filter(r => r.status === '錯誤').length;
-      const btCount = state.rawAccessRecords.filter(r => r.status === '藍芽開門').length;
+      const matches = state.rawAccessRecords.filter(rec =>
+        rec.datetime.startsWith(state.accessDate.replaceAll('-', '/')) &&
+        `${rec.name} ${rec.unit} ${rec.cardNo} ${rec.gate}`.toLowerCase().includes(q));
+      const errors = matches.filter(r => r.status === '錯誤');
+      const bluetooth = matches.filter(r => r.status === '藍芽開門');
+      const filteredRecords = { all: matches, error: errors, bluetooth }[state.accessStatusFilter];
+      const errorCount = errors.length;
+      const btCount = bluetooth.length;
 
       const html = `
         <div class="space-y-3">
@@ -2083,7 +2000,7 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div class="inline-flex rounded-lg bg-[#0d1422] p-0.5 border border-slate-700/80 text-xs">
               <button onclick="setAccessModalStatusFilter('all')" class="px-2.5 py-1 rounded-md font-semibold transition ${state.accessStatusFilter === 'all' ? 'bg-sky-500/20 text-sky-300 border border-sky-400/40' : 'text-slate-400 hover:text-white'}">
-                全部 (${state.rawAccessRecords.length})
+                全部 (${matches.length})
               </button>
               <button onclick="setAccessModalStatusFilter('error')" class="px-2.5 py-1 rounded-md font-semibold transition ${state.accessStatusFilter === 'error' ? 'bg-rose-500/25 text-rose-200 border border-rose-500/40' : 'text-slate-400 hover:text-white'}">
                 僅看錯誤異常 (${errorCount})
@@ -2261,7 +2178,7 @@
 
     // ---------- INITIALIZE ----------
     document.addEventListener('DOMContentLoaded', () => {
-      updateEmergencyBadgeUI();
+      handleBranchChange(state.branch, false);
       renderOverdueList();
       renderExpiringList();
       renderRefundList();
