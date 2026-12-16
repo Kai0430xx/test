@@ -163,6 +163,15 @@
     }
     button[form=reminder]:disabled { opacity:.45; cursor:not-allowed; }
     #modal-footer:has([form=reminder]) { flex-wrap:wrap; }
+    .follow-card { background:#142136; border:1px solid #293951; border-radius:12px; padding:12px; font-size:12px; cursor:pointer; }
+    .follow-card:hover { border-color:#4794bf; }
+    .follow-line,.follow-line label,.follow-tip { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .follow-line strong { color:white; font-size:14px; }
+    .follow-line b { margin-left:auto; color:#fcd34d; }
+    .late .follow-line b { color:#fda4af; }
+    .follow-card p { color:#c2cede; margin-top:5px; line-height:1.55; }
+    .follow-tip { margin-top:9px; justify-content:space-between; color:#7dd3fc; font-weight:600; }
+    .follow-tip button+button { padding:4px 8px; border-radius:7px; background:#153e56; }
     .rental { background:#10243a; border:1px solid #265471; padding:16px; border-radius:14px; line-height:1.65; overflow-wrap:anywhere; }
     .rental > * + * { margin-top:9px; }
     .rental details { border-top:1px solid #314860; padding-top:8px; font-size:13px; }
@@ -380,7 +389,7 @@
       </div>
     </section>
 
-    <p class="text-xs text-slate-400">示範資料 · 2026/12/16 快照｜據點篩選適用於 KPI 與異常通知，月份用於年度比較。下方營運清單為跨店資料。</p>
+    <p class="text-xs text-slate-400">全站虛擬資料 · 未連接 ERP · 2026/12/16 快照｜據點篩選適用於 KPI 與異常通知，月份用於年度比較。下方營運清單為跨店資料。</p>
     <!-- ==================== 3. MIDDLE ROW: 3 OPERATIONAL LISTS ==================== -->
     <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
 
@@ -749,23 +758,23 @@
 
       // Overdue List (Anonymized Mock Data)
       overdueList: [
-        { id: 'ov-1', email: 'customer-ov-1@example.com', name: '余一銘', unit: 'TD171A', unpaid: 0, checked: true, phone: '0918-234-511', idNo: 'F128****92', lease: '2026/06/15 ~ 2026/12/15', note: '已簡訊通知，客戶回覆今日下班後轉帳續約。' },
-        { id: 'ov-2', email: 'customer-ov-2@example.com', name: '陳美鳳', unit: 'TU011', unpaid: 0, checked: true, phone: '0922-819-042', idNo: 'A225****18', lease: '2026/09/15 ~ 2026/12/15', note: '電話聯繫確認續約季繳，系統帳單產生中。' },
-        { id: 'ov-3', email: 'customer-ov-3@example.com', name: '趙光明', unit: 'TU056', unpaid: 0, checked: false, phone: '0935-601-778', idNo: 'H121****40', lease: '2026/03/15 ~ 2026/12/15', note: '尚未聯繫，請於今日 17:00 前去電確認是否續租或退倉。' },
-        { id: 'ov-4', email: 'customer-ov-4@example.com', name: '蔡百珠', unit: 'JD571', unpaid: 0, checked: false, phone: '0910-445-920', idNo: 'B220****73', lease: '2026/11/15 ~ 2026/12/15', note: '月繳客戶，尚未回覆 LINE 官方帳號訊息。' },
-        { id: 'ov-5', email: 'customer-ov-5@example.com', name: '吳又承', unit: 'CU765', unpaid: 6320, checked: false, phone: '0925-096-130', idNo: 'C120****55', lease: '2025/11/01 ~ 2026/11/01', note: '已寄發存證信函通知，門禁權限已暫停鎖倉，需店長專案追蹤。' }
+        { id: 'ov-1', outcome: 'transfer', email: 'customer-ov-1@example.com', name: '客戶01', unit: 'TD171A', unpaid: 0, checked: true, phone: '0000-000-001', idNo: 'TEST****01', lease: '2026/06/15 ~ 2026/12/15', note: '已簡訊通知，客戶回覆今日下班後轉帳續約。' },
+        { id: 'ov-2', outcome: 'invoice', email: 'customer-ov-2@example.com', name: '客戶02', unit: 'TU011', unpaid: 0, checked: true, phone: '0000-000-002', idNo: 'TEST****02', lease: '2026/09/15 ~ 2026/12/15', note: '電話聯繫確認續約季繳，系統帳單產生中。' },
+        { id: 'ov-3', email: 'customer-ov-3@example.com', name: '客戶03', unit: 'TU056', unpaid: 0, checked: false, phone: '0000-000-003', idNo: 'TEST****03', lease: '2026/03/15 ~ 2026/12/15', note: '尚未聯繫，請於今日 17:00 前去電確認是否續租或退倉。' },
+        { id: 'ov-4', email: 'customer-ov-4@example.com', name: '客戶04', unit: 'JD571', unpaid: 0, checked: false, phone: '0000-000-004', idNo: 'TEST****04', lease: '2026/11/15 ~ 2026/12/15', note: '月繳客戶，尚未回覆 LINE 官方帳號訊息。' },
+        { id: 'ov-5', email: 'customer-ov-5@example.com', name: '客戶05', unit: 'CU765', unpaid: 6320, checked: false, phone: '0000-000-005', idNo: 'TEST****05', lease: '2025/11/01 ~ 2026/11/01', note: '已寄發存證信函通知，門禁權限已暫停鎖倉，需店長專案追蹤。' }
       ],
 
       // Expiring List (Anonymized Mock Data)
       expiringList: [
-        { id: 'ex-1', email: 'customer-ex-1@example.com', name: '林家豪', unit: 'TD102B', dueDate: '2026/12/18', checked: true, phone: '0911-302-884', plan: '半年繳 ($2,450/月)', note: '已致電確認，預計 12/17 至現場辦理續約半年。' },
-        { id: 'ex-2', email: 'customer-ex-2@example.com', name: '張美華', unit: 'TB084', dueDate: '2026/12/20', checked: false, phone: '0932-551-903', plan: '季繳 ($1,850/月)', note: '尚未聯繫，可推薦年繳 85 折優惠方案。' },
-        { id: 'ex-3', email: 'customer-ex-3@example.com', name: '陳建宏', unit: 'TC145', dueDate: '2026/12/22', checked: false, phone: '0958-112-409', plan: '年繳 ($3,400/月)', note: '公司行號存放文件，需提前開立三聯式發票。' },
-        { id: 'ex-4', email: 'customer-ex-4@example.com', name: '李佩珊', unit: 'TD088', dueDate: '2026/12/25', checked: false, phone: '0972-884-120', plan: '月繳 ($1,450/月)', note: '15天內到期名單，待發送續約提醒簡訊。' },
-        { id: 'ex-5', email: 'customer-ex-5@example.com', name: '黃國棟', unit: 'TU092', dueDate: '2026/12/29', checked: false, phone: '0919-773-615', plan: '半年繳 ($2,680/月)', note: '預計年末搬家整理，可能轉租更大材積倉位。' }
+        { id: 'ex-1', outcome: 'visit', email: 'customer-ex-1@example.com', name: '客戶06', unit: 'TD102B', dueDate: '2026/12/18', checked: true, phone: '0000-000-006', plan: '半年繳 ($2,450/月)', note: '已致電確認，預計 12/17 至現場辦理續約半年。' },
+        { id: 'ex-2', email: 'customer-ex-2@example.com', name: '客戶07', unit: 'TB084', dueDate: '2026/12/20', checked: false, phone: '0000-000-007', plan: '季繳 ($1,850/月)', note: '尚未聯繫，可推薦年繳 85 折優惠方案。' },
+        { id: 'ex-3', need: 'receipt', email: 'customer-ex-3@example.com', name: '客戶08', unit: 'TC145', dueDate: '2026/12/22', checked: false, phone: '0000-000-008', plan: '年繳 ($3,400/月)', note: '公司行號存放文件，需提前開立三聯式發票。' },
+        { id: 'ex-4', email: 'customer-ex-4@example.com', name: '客戶09', unit: 'TD088', dueDate: '2026/12/25', checked: false, phone: '0000-000-009', plan: '月繳 ($1,450/月)', note: '15天內到期名單，待發送續約提醒簡訊。' },
+        { id: 'ex-5', need: 'upgrade', email: 'customer-ex-5@example.com', name: '客戶10', unit: 'TU092', dueDate: '2026/12/29', checked: false, phone: '0000-000-010', plan: '半年繳 ($2,680/月)', note: '預計年末搬家整理，可能轉租更大材積倉位。' }
       ],
 
-      // 3. Pending Refunds List (Anonymized Mock ERP Data)
+      // 3. Pending Refunds List (Anonymized Mock 示範 Data)
       refundList: [
         {
           id: 'rf-1',
@@ -774,8 +783,8 @@
           bankCode: '700',
           branchName: '新竹西大',
           branchKey: 'hsinchu',
-          accountName: '陳雅雯',
-          accountNo: '00611500012345',
+          accountName: '客戶11',
+          accountNo: 'DEMO00000001',
           depositAmount: '$2,900',
           hasEmptyPhoto: true,
           hasBankbookCopy: true,
@@ -789,8 +798,8 @@
           bankCode: '822',
           branchName: '中山分行',
           branchKey: 'all',
-          accountName: '林志明',
-          accountNo: '14153700067890',
+          accountName: '客戶12',
+          accountNo: 'DEMO00000002',
           depositAmount: '$3,700',
           hasEmptyPhoto: true,
           hasBankbookCopy: false, // 帳戶影本：不提供
@@ -804,8 +813,8 @@
           bankCode: '822',
           branchName: '板橋分行',
           branchKey: 'banqiao',
-          accountName: '張家豪',
-          accountNo: '17454000011223',
+          accountName: '客戶13',
+          accountNo: 'DEMO00000003',
           depositAmount: '$4,200',
           hasEmptyPhoto: true,
           hasBankbookCopy: true,
@@ -819,8 +828,8 @@
           bankCode: '013',
           branchName: '忠孝分行',
           branchKey: 'zhongxiao',
-          accountName: '黃建華',
-          accountNo: '01153000044556',
+          accountName: '客戶14',
+          accountNo: 'DEMO00000004',
           depositAmount: '$3,100',
           hasEmptyPhoto: true,
           hasBankbookCopy: true,
@@ -834,8 +843,8 @@
           bankCode: '822',
           branchName: '土城分行',
           branchKey: 'tucheng',
-          accountName: '李宗翰',
-          accountNo: '36951300077889',
+          accountName: '客戶15',
+          accountNo: 'DEMO00000005',
           depositAmount: '$2,680',
           hasEmptyPhoto: true,
           hasBankbookCopy: true,
@@ -849,8 +858,8 @@
           bankCode: '822',
           branchName: '科博館分行',
           branchKey: 'museum',
-          accountName: '吳佳蓉',
-          accountNo: '15954000099001',
+          accountName: '客戶16',
+          accountNo: 'DEMO00000006',
           depositAmount: '$3,400',
           hasEmptyPhoto: true,
           hasBankbookCopy: true,
@@ -864,8 +873,8 @@
           bankCode: '700',
           branchName: '桃園水汴頭郵局',
           branchKey: 'all',
-          accountName: '蔡宇軒',
-          accountNo: '01211300033445',
+          accountName: '客戶17',
+          accountNo: 'DEMO00000007',
           depositAmount: '$2,450',
           hasEmptyPhoto: true,
           hasBankbookCopy: true,
@@ -879,8 +888,8 @@
           bankCode: '808',
           branchName: '南勢角分行',
           branchKey: 'zhonghe3',
-          accountName: '宏達實業有限公司',
-          accountNo: '05219400055667',
+          accountName: '客戶18',
+          accountNo: 'DEMO00000008',
           depositAmount: '$6,800',
           hasEmptyPhoto: true,
           hasBankbookCopy: true,
@@ -889,51 +898,51 @@
         }
       ],
 
-      // 1. Raw ERP Access Control Logs (Anonymized Mock Data)
+      // 1. Raw 示範 Access Control Logs (Anonymized Mock Data)
       rawAccessRecords: [
-        { seq: 1, gate: '土城金城店', status: '卡號正確', name: '王小明', dept: '大門-進', cardNo: '0409100001', datetime: '2026/12/15 23:50:29', unit: 'QD360' },
-        { seq: 2, gate: '土城金城店', status: '卡號正確', name: '永興貿易有限公司', dept: '大門-出', cardNo: '0815700002', datetime: '2026/12/15 22:25:07', unit: 'QD392' },
-        { seq: 3, gate: '土城金城店', status: '卡號正確', name: '永興貿易有限公司', dept: '大門-出', cardNo: '0815700002', datetime: '2026/12/15 22:20:05', unit: 'QD392' },
-        { seq: 4, gate: '土城金城店', status: '藍芽開門', name: '陳大文', dept: '大門', cardNo: '收多易App', datetime: '2026/12/15 21:42:22', unit: 'QD418' },
-        { seq: 5, gate: '土城金城店', status: '藍芽開門', name: '陳大文', dept: '大門', cardNo: '收多易App', datetime: '2026/12/15 21:40:19', unit: 'QD418' },
-        { seq: 6, gate: '土城金城店', status: '藍芽開門', name: '陳大文', dept: '大門', cardNo: '收多易App', datetime: '2026/12/15 21:36:54', unit: 'QD418' },
-        { seq: 7, gate: '土城金城店', status: '藍芽開門', name: '陳大文', dept: '大門', cardNo: '收多易App', datetime: '2026/12/15 21:24:52', unit: 'QD418' },
-        { seq: 8, gate: '土城金城店', status: '卡號正確', name: '永興貿易有限公司', dept: '大門-進', cardNo: '0815700002', datetime: '2026/12/15 21:21:26', unit: 'QD392' },
-        { seq: 9, gate: '土城金城店', status: '卡號正確', name: '林柏宇', dept: '大門-出', cardNo: '0800400003', datetime: '2026/12/15 20:48:12', unit: 'QD342' },
-        { seq: 10, gate: '土城金城店', status: '卡號正確', name: '林柏宇', dept: '大門-進', cardNo: '0800400003', datetime: '2026/12/15 20:42:02', unit: 'QD342' },
-        { seq: 11, gate: '土城金城店', status: '卡號正確', name: 'STAFF-01', dept: '大門-出', cardNo: '3495200099', datetime: '2026/12/15 19:07:34', unit: '' },
-        { seq: 12, gate: '土城金城店', status: '卡號正確', name: '王小明', dept: '大門-出', cardNo: '0409100001', datetime: '2026/12/15 17:50:05', unit: 'QD360' },
-        { seq: 13, gate: '土城金城店', status: '卡號正確', name: '王小明', dept: '大門-進', cardNo: '0409100001', datetime: '2026/12/15 17:45:15', unit: 'QD360' },
-        { seq: 14, gate: '土城金城店', status: '卡號正確', name: 'STAFF-01', dept: '大門-進', cardNo: '3495200099', datetime: '2026/12/15 15:10:09', unit: '' },
-        { seq: 15, gate: '土城金城店', status: '卡號正確', name: 'STAFF-01', dept: '大門-出', cardNo: '3495200099', datetime: '2026/12/15 15:08:36', unit: '' },
-        { seq: 16, gate: '土城金城店', status: '藍芽開門', name: '張志遠', dept: '大門', cardNo: '收多易App', datetime: '2026/12/15 14:23:16', unit: 'QD425' },
-        { seq: 17, gate: '土城金城店', status: '藍芽開門', name: '張志遠', dept: '大門', cardNo: '收多易App', datetime: '2026/12/15 14:20:51', unit: 'QD425' },
-        { seq: 18, gate: '土城金城店', status: '卡號正確', name: '李承恩', dept: '大門-出', cardNo: '1659400004', datetime: '2026/12/15 12:05:36', unit: 'QD417' },
-        { seq: 19, gate: '土城金城店', status: '卡號正確', name: '李承恩', dept: '大門-出', cardNo: '1659400004', datetime: '2026/12/15 12:05:03', unit: 'QD417' },
-        { seq: 20, gate: '土城金城店', status: '卡號正確', name: '李承恩', dept: '大門-出', cardNo: '1659400004', datetime: '2026/12/15 11:59:04', unit: 'QD417' },
-        { seq: 21, gate: '土城金城店', status: '卡號正確', name: '李承恩', dept: '大門-出', cardNo: '1659400004', datetime: '2026/12/15 11:56:07', unit: 'QD417' },
-        { seq: 22, gate: '土城金城店', status: '卡號正確', name: '李承恩', dept: '大門-進', cardNo: '1659400004', datetime: '2026/12/15 11:55:39', unit: 'QD417' },
-        { seq: 23, gate: '土城金城店', status: '卡號正確', name: '李承恩', dept: '大門-出', cardNo: '1659400004', datetime: '2026/12/15 11:49:35', unit: 'QD417' },
-        { seq: 24, gate: '土城金城店', status: '卡號正確', name: '李承恩', dept: '大門-進', cardNo: '1659400004', datetime: '2026/12/15 11:49:15', unit: 'QD417' },
-        { seq: 25, gate: '土城金城店', status: '卡號正確', name: 'STAFF-01', dept: '大門-進', cardNo: '3495200099', datetime: '2026/12/15 10:15:22', unit: '' },
-        { seq: 26, gate: '土城金城店', status: '卡號正確', name: '周冠廷', dept: '大門-出', cardNo: '3251900005', datetime: '2026/12/15 09:57:56', unit: 'QD410' },
-        { seq: 27, gate: '土城金城店', status: '卡號正確', name: '周冠廷', dept: '大門-進', cardNo: '3251900005', datetime: '2026/12/15 09:57:23', unit: 'QD410' },
-        { seq: 28, gate: '土城金城店', status: '卡號正確', name: '周冠廷', dept: '大門-出', cardNo: '3251900005', datetime: '2026/12/15 09:55:42', unit: 'QD410' },
-        { seq: 29, gate: '土城金城店', status: '卡號正確', name: '周冠廷', dept: '大門-進', cardNo: '3251900005', datetime: '2026/12/15 09:51:48', unit: 'QD410' },
-        { seq: 30, gate: '土城金城店', status: '卡號正確', name: '吳俊傑', dept: '大門-出', cardNo: '1227900006', datetime: '2026/12/15 08:20:44', unit: 'QD415' },
-        { seq: 31, gate: '土城金城店', status: '錯誤', name: '', dept: '大門-出', cardNo: '0380900099', datetime: '2026/12/15 08:20:39', unit: '' },
-        { seq: 32, gate: '土城金城店', status: '卡號正確', name: '吳俊傑', dept: '大門-進', cardNo: '1227900006', datetime: '2026/12/15 08:13:32', unit: 'QD415' },
-        { seq: 33, gate: '土城金城店', status: '卡號正確', name: '王小明', dept: '大門-出', cardNo: '0409100001', datetime: '2026/12/15 02:23:23', unit: 'QD360' }
+        { seq: 1, gate: '土城金城店', status: '卡號正確', name: '客戶19', dept: '大門-進', cardNo: 'TEST-0001', datetime: '2026/12/15 23:50:29', unit: 'QD360' },
+        { seq: 2, gate: '土城金城店', status: '卡號正確', name: '客戶20', dept: '大門-出', cardNo: 'TEST-0002', datetime: '2026/12/15 22:25:07', unit: 'QD392' },
+        { seq: 3, gate: '土城金城店', status: '卡號正確', name: '客戶20', dept: '大門-出', cardNo: 'TEST-0002', datetime: '2026/12/15 22:20:05', unit: 'QD392' },
+        { seq: 4, gate: '土城金城店', status: '藍芽開門', name: '客戶21', dept: '大門', cardNo: '收多易App', datetime: '2026/12/15 21:42:22', unit: 'QD418' },
+        { seq: 5, gate: '土城金城店', status: '藍芽開門', name: '客戶21', dept: '大門', cardNo: '收多易App', datetime: '2026/12/15 21:40:19', unit: 'QD418' },
+        { seq: 6, gate: '土城金城店', status: '藍芽開門', name: '客戶21', dept: '大門', cardNo: '收多易App', datetime: '2026/12/15 21:36:54', unit: 'QD418' },
+        { seq: 7, gate: '土城金城店', status: '藍芽開門', name: '客戶21', dept: '大門', cardNo: '收多易App', datetime: '2026/12/15 21:24:52', unit: 'QD418' },
+        { seq: 8, gate: '土城金城店', status: '卡號正確', name: '客戶20', dept: '大門-進', cardNo: 'TEST-0002', datetime: '2026/12/15 21:21:26', unit: 'QD392' },
+        { seq: 9, gate: '土城金城店', status: '卡號正確', name: '客戶22', dept: '大門-出', cardNo: 'TEST-0003', datetime: '2026/12/15 20:48:12', unit: 'QD342' },
+        { seq: 10, gate: '土城金城店', status: '卡號正確', name: '客戶22', dept: '大門-進', cardNo: 'TEST-0003', datetime: '2026/12/15 20:42:02', unit: 'QD342' },
+        { seq: 11, gate: '土城金城店', status: '卡號正確', name: 'STAFF-01', dept: '大門-出', cardNo: 'TEST-0004', datetime: '2026/12/15 19:07:34', unit: '' },
+        { seq: 12, gate: '土城金城店', status: '卡號正確', name: '客戶19', dept: '大門-出', cardNo: 'TEST-0001', datetime: '2026/12/15 17:50:05', unit: 'QD360' },
+        { seq: 13, gate: '土城金城店', status: '卡號正確', name: '客戶19', dept: '大門-進', cardNo: 'TEST-0001', datetime: '2026/12/15 17:45:15', unit: 'QD360' },
+        { seq: 14, gate: '土城金城店', status: '卡號正確', name: 'STAFF-01', dept: '大門-進', cardNo: 'TEST-0004', datetime: '2026/12/15 15:10:09', unit: '' },
+        { seq: 15, gate: '土城金城店', status: '卡號正確', name: 'STAFF-01', dept: '大門-出', cardNo: 'TEST-0004', datetime: '2026/12/15 15:08:36', unit: '' },
+        { seq: 16, gate: '土城金城店', status: '藍芽開門', name: '客戶24', dept: '大門', cardNo: '收多易App', datetime: '2026/12/15 14:23:16', unit: 'QD425' },
+        { seq: 17, gate: '土城金城店', status: '藍芽開門', name: '客戶24', dept: '大門', cardNo: '收多易App', datetime: '2026/12/15 14:20:51', unit: 'QD425' },
+        { seq: 18, gate: '土城金城店', status: '卡號正確', name: '客戶25', dept: '大門-出', cardNo: 'TEST-0005', datetime: '2026/12/15 12:05:36', unit: 'QD417' },
+        { seq: 19, gate: '土城金城店', status: '卡號正確', name: '客戶25', dept: '大門-出', cardNo: 'TEST-0005', datetime: '2026/12/15 12:05:03', unit: 'QD417' },
+        { seq: 20, gate: '土城金城店', status: '卡號正確', name: '客戶25', dept: '大門-出', cardNo: 'TEST-0005', datetime: '2026/12/15 11:59:04', unit: 'QD417' },
+        { seq: 21, gate: '土城金城店', status: '卡號正確', name: '客戶25', dept: '大門-出', cardNo: 'TEST-0005', datetime: '2026/12/15 11:56:07', unit: 'QD417' },
+        { seq: 22, gate: '土城金城店', status: '卡號正確', name: '客戶25', dept: '大門-進', cardNo: 'TEST-0005', datetime: '2026/12/15 11:55:39', unit: 'QD417' },
+        { seq: 23, gate: '土城金城店', status: '卡號正確', name: '客戶25', dept: '大門-出', cardNo: 'TEST-0005', datetime: '2026/12/15 11:49:35', unit: 'QD417' },
+        { seq: 24, gate: '土城金城店', status: '卡號正確', name: '客戶25', dept: '大門-進', cardNo: 'TEST-0005', datetime: '2026/12/15 11:49:15', unit: 'QD417' },
+        { seq: 25, gate: '土城金城店', status: '卡號正確', name: 'STAFF-01', dept: '大門-進', cardNo: 'TEST-0004', datetime: '2026/12/15 10:15:22', unit: '' },
+        { seq: 26, gate: '土城金城店', status: '卡號正確', name: '客戶26', dept: '大門-出', cardNo: 'TEST-0006', datetime: '2026/12/15 09:57:56', unit: 'QD410' },
+        { seq: 27, gate: '土城金城店', status: '卡號正確', name: '客戶26', dept: '大門-進', cardNo: 'TEST-0006', datetime: '2026/12/15 09:57:23', unit: 'QD410' },
+        { seq: 28, gate: '土城金城店', status: '卡號正確', name: '客戶26', dept: '大門-出', cardNo: 'TEST-0006', datetime: '2026/12/15 09:55:42', unit: 'QD410' },
+        { seq: 29, gate: '土城金城店', status: '卡號正確', name: '客戶26', dept: '大門-進', cardNo: 'TEST-0006', datetime: '2026/12/15 09:51:48', unit: 'QD410' },
+        { seq: 30, gate: '土城金城店', status: '卡號正確', name: '客戶27', dept: '大門-出', cardNo: 'TEST-0007', datetime: '2026/12/15 08:20:44', unit: 'QD415' },
+        { seq: 31, gate: '土城金城店', status: '錯誤', name: '', dept: '大門-出', cardNo: 'TEST-0008', datetime: '2026/12/15 08:20:39', unit: '' },
+        { seq: 32, gate: '土城金城店', status: '卡號正確', name: '客戶27', dept: '大門-進', cardNo: 'TEST-0007', datetime: '2026/12/15 08:13:32', unit: 'QD415' },
+        { seq: 33, gate: '土城金城店', status: '卡號正確', name: '客戶19', dept: '大門-出', cardNo: 'TEST-0001', datetime: '2026/12/15 02:23:23', unit: 'QD360' }
       ],
 
       // Waitlist & Follow-up Leads
       leadsList: [
-        { id: 'ld-1', category: 'waitlist', name: '姜小姐', phone: '0912-345-678', volume: '60 才', neededDate: '12/15', items: '換季衣物、書籍紙箱約 12 箱', note: '希望下層倉位，搬運較方便，有空倉請第一時間通知。' },
-        { id: 'ld-2', category: 'waitlist', name: '施朱娟', phone: '0933-744-153', volume: '120 才', neededDate: '12/18', items: '辦公室檔案櫃與展示架', note: '公司裝修暫存 3 個月，可接受上層但需附移動梯。' },
-        { id: 'ld-3', category: 'waitlist', name: '張芝婷', phone: '0925-096-130', volume: '85 才', neededDate: '12/20', items: '露營裝備、腳踏車 1 台', note: '網路表單預約候補，偏好靠近電梯口區域。' },
-        { id: 'ld-4', category: 'waitlist', name: '許昱輝', phone: '0937-218-492', volume: '180 才', neededDate: '12/22', items: '小型電商庫存貨品', note: '每日可能進出 1~2 次，已說明 24 小時悠遊卡門禁規範。' },
-        { id: 'ld-5', category: 'followup', name: '羅先生', phone: '0963-118-502', volume: '100 才', neededDate: '12/24', items: '居家裝潢小型家具', note: '昨日已現場帶看，與家人討論尺寸中，預計明日回覆。' },
-        { id: 'ld-6', category: 'followup', name: '葉小姐', phone: '0915-882-341', volume: '150 才', neededDate: '12/28', items: '網拍服飾箱貨', note: '詢問半年繳與年繳優惠差異，已傳送報價單至 LINE。' }
+        { id: 'ld-1', category: 'waitlist', name: '客戶28', phone: '0000-000-011', volume: '60 才', neededDate: '12/15', items: '換季衣物、書籍紙箱約 12 箱', note: '希望下層倉位，搬運較方便，有空倉請第一時間通知。' },
+        { id: 'ld-2', category: 'waitlist', name: '客戶29', phone: '0000-000-012', volume: '120 才', neededDate: '12/18', items: '辦公室檔案櫃與展示架', note: '公司裝修暫存 3 個月，可接受上層但需附移動梯。' },
+        { id: 'ld-3', category: 'waitlist', name: '客戶30', phone: '0000-000-005', volume: '85 才', neededDate: '12/20', items: '露營裝備、腳踏車 1 台', note: '網路表單預約候補，偏好靠近電梯口區域。' },
+        { id: 'ld-4', category: 'waitlist', name: '客戶31', phone: '0000-000-013', volume: '180 才', neededDate: '12/22', items: '小型電商庫存貨品', note: '每日可能進出 1~2 次，已說明 24 小時悠遊卡門禁規範。' },
+        { id: 'ld-5', category: 'followup', name: '客戶32', phone: '0000-000-014', volume: '100 才', neededDate: '12/24', items: '居家裝潢小型家具', note: '昨日已現場帶看，與家人討論尺寸中，預計明日回覆。' },
+        { id: 'ld-6', category: 'followup', name: '客戶33', phone: '0000-000-015', volume: '150 才', neededDate: '12/28', items: '網拍服飾箱貨', note: '詢問半年繳與年繳優惠差異，已傳送報價單至 LINE。' }
       ],
 
       // Todo Schedule
@@ -1013,30 +1022,33 @@
 
     // ---------- RENDER FUNCTIONS ----------
 
-    function renderOverdueList() {
-      const container = document.getElementById('overdue-list-container');
-      container.innerHTML = state.overdueList.map(item => `
-        <div onclick="openCustomerDetail('overdue', '${item.id}')"
-          class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border transition cursor-pointer ${
-            item.checked
-              ? 'bg-rose-950/35 border-rose-500/30 hover:bg-rose-950/50'
-              : 'bg-[#172236]/80 border-slate-800/80 hover:bg-[#1e2c45]'
-          }">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <input type="checkbox" ${item.checked ? 'checked' : ''}
-              onclick="event.stopPropagation(); toggleOverdueCheck('${item.id}')"
-              class="custom-cb" title="標記已聯繫" />
-            <span class="font-semibold text-sm text-white truncate">${item.name}</span>
-            <span class="px-2 py-0.5 rounded-md text-xs font-mono font-medium bg-slate-800/90 text-slate-300 border border-slate-700/80 shrink-0">
-              ${item.unit}
-            </span>
-          </div>
-          <div class="flex items-center gap-3 text-xs shrink-0">
-            <span class="font-semibold text-rose-400">逾期 ${item.days} 天</span>
-            <span class="text-slate-300 font-medium min-w-[68px] text-right">未繳 $${item.unpaid.toLocaleString()}</span>
-          </div>
+    function followUpCard(item, type) {
+      const overdue = type === 'overdue';
+      const {title, reason, records, streak, text} = analyzeRental(item);
+      const last = records[0];
+      const status = overdue ? `逾期 ${item.days} 天` : `${item.dueDate.slice(5)} 到期 · 剩 ${item.daysLeft} 天`;
+      const balance = item.unpaid ? `待核對 $${item.unpaid.toLocaleString()}` : '無欠款';
+      const history = last ? `${streak ? '連續月繳 ' + streak + ' 個月' : records.length + ' 期紀錄'} · 上次${last.method} $${last.amount.toLocaleString()}` : '無付款紀錄';
+      return `<div class="follow-card ${overdue ? 'late' : ''}" onclick="openCustomerDetail('${type}', '${item.id}')">
+        <div class="follow-line">
+          <label onclick="event.stopPropagation()"><input type="checkbox" class="custom-cb" ${item.checked ? 'checked' : ''}
+            onchange="${overdue ? 'toggleOverdueCheck' : 'toggleExpiringCheck'}('${item.id}')" aria-label="標記${item.name}已聯繫">
+            <strong>${item.name}</strong></label>
+          <span>${item.unit}</span><b>${status}</b>
         </div>
-      `).join('');
+        <p>${history}${overdue ? ' · ' + balance : ''}</p>
+        <div class="follow-tip">
+          <button onclick="event.stopPropagation();openCustomerDetail('${type}', '${item.id}')">建議 · ${title} ›</button>
+          ${text ? `<button onclick="event.stopPropagation();openReminder('${type}', '${item.id}', true)">套用訊息</button>` : ''}
+        </div>
+        <p>${reason}</p>
+      </div>`;
+    }
+
+    function renderOverdueList() {
+      const sorted = [...state.overdueList].sort((a,b) => b.unpaid - a.unpaid || b.days - a.days);
+      document.getElementById('overdue-list-container').innerHTML =
+        sorted.map(item => followUpCard(item, 'overdue')).join('');
       updateHeaderSummary();
     }
 
@@ -1053,27 +1065,7 @@
         return;
       }
 
-      container.innerHTML = filtered.map(item => `
-        <div onclick="openCustomerDetail('expiring', '${item.id}')"
-          class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border transition cursor-pointer ${
-            item.checked
-              ? 'bg-sky-950/35 border-sky-500/35 hover:bg-sky-950/50'
-              : 'bg-[#172236]/80 border-slate-800/80 hover:bg-[#1e2c45]'
-          }">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <input type="checkbox" ${item.checked ? 'checked' : ''}
-              onclick="event.stopPropagation(); toggleExpiringCheck('${item.id}')"
-              class="custom-cb" title="標記已聯繫" />
-            <span class="font-semibold text-sm text-white truncate">${item.name}</span>
-            <span class="px-2 py-0.5 rounded-md text-xs font-mono font-medium bg-slate-800/90 text-slate-300 border border-slate-700/80 shrink-0">
-              ${item.unit}
-            </span>
-          </div>
-          <div class="text-xs text-slate-300 shrink-0">
-            到期日 <span class="font-medium text-slate-100">${item.dueDate}</span>
-          </div>
-        </div>
-      `).join('');
+      container.innerHTML = filtered.map(item => followUpCard(item, 'expiring')).join('');
     }
 
     function renderRefundList() {
@@ -1117,7 +1109,7 @@
       updateHeaderSummary();
     }
 
-    // Aggregate ERP Access Records into Dashboard Summary Rows
+    // Aggregate 示範 Access Records into Dashboard Summary Rows
     function getAggregatedAccessSummary(dateStr) {
       const formattedDatePrefix = dateStr.replace(/-/g, '/');
       const dayRecords = state.rawAccessRecords.filter(r => r.datetime.startsWith(formattedDatePrefix));
@@ -1387,11 +1379,11 @@
       if (e.target.id === 'modal-backdrop') closeModal();
     }
 
-    // 1. Remote Unlock Modal (開門開櫃 + 即時寫入 ERP 門禁紀錄)
+    // 1. Remote Unlock Modal (開門開櫃 + 即時寫入 示範 門禁紀錄)
     function openUnlockModal() {
       const html = `
         <div class="space-y-4">
-          <p class="text-xs text-slate-400">請選擇要遠端開啟的門禁或電子倉鎖（執行後將自動寫入 ERP 門禁進出紀錄）：</p>
+          <p class="text-xs text-slate-400">請選擇要遠端開啟的門禁或電子倉鎖（僅模擬操作，不會開啟實體門鎖）：</p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-semibold text-slate-300 mb-1.5">門別 / 據點</label>
@@ -1443,13 +1435,13 @@
         status: '遠端開門',
         name: '店長遠端操作',
         dept: dept,
-        cardNo: 'ERP後台指令',
+        cardNo: '示範指令',
         datetime: timestamp,
         unit: unit || ''
       });
 
       closeModal();
-      showToast(`已執行遠端開啟：【${branch}】${dept} ${unit ? '(' + unit + ')' : ''}`);
+      showToast(`已模擬遠端開啟：【${branch}】${dept} ${unit ? '(' + unit + ')' : ''}`);
     }
 
     // 2. Emergency Notifications Modal (收多易內部通知 Bot 異常明細)
@@ -1742,8 +1734,8 @@
 
     // One settled payment per rental period. Dates use half-open intervals [start, end).
     const longRentalMonths = 6;
-    let importedHistory = null;
-    const methods = ['轉帳', '信用卡', '現金', '自動扣款', '其他'];
+
+
     const demoPlans = {
       // period months, paid periods, monthly rent, payment method
       'ov-1': [6, 2, 2450, '轉帳'], 'ov-2': [3, 3, 1800, '信用卡'],
@@ -1754,10 +1746,6 @@
     };
     function paymentHistory(item) {
       const expiry = (item.dueDate || item.lease.split(' ~ ')[1]).replaceAll('/', '-');
-      if (importedHistory) {
-        return importedHistory.filter(r => r.customerId === item.id && r.unit === item.unit && r.end <= expiry)
-          .sort((a,b) => b.end.localeCompare(a.end));
-      }
       if (!demoPlans[item.id]) return [];
       const [months, count, rent, method] = demoPlans[item.id];
       function date(offset) {
@@ -1789,11 +1777,32 @@
         `您的 ${item.unit} 倉位尚有 NT$${item.unpaid.toLocaleString()} 待核對，若已付款，請回覆付款日期以便查帳。`);
       if (!records.length) return advice('先確認租用需求', '沒有相符的付款紀錄，請確認目前方案及繳費方式。', '');
       const last = records[0];
+      if (item.checked && item.outcome === 'transfer') return advice('今晚核對續約轉帳',
+        '客戶預計下班後轉帳。先查入帳，明早仍未收到再詢問付款日期。',
+        `想確認 ${item.unit} 的續約款項，若已轉帳，請回覆轉帳日期以便核對。`);
+      if (item.checked && item.outcome === 'invoice') return advice('確認季繳帳單已送達',
+        '客戶已確認續租一季。先查帳單是否產生，再確認收件信箱。',
+        `您的 ${item.unit} 將續租一季，請問續約帳單仍寄到原信箱嗎？`);
+      if (item.checked && item.outcome === 'visit') return advice('確認明日到店時間',
+        '已約 12/17 辦理半年續租，今天先備妥合約，確認到店時段。',
+        `您預計 12/17 到店辦理 ${item.unit} 半年續租，請問哪個時段方便？`);
       if (item.checked) return advice('跟進上次聯繫結果', '已標記聯繫，請先核對備註與續約進度，避免重複提醒。',
         `想跟您確認 ${item.unit} 倉位的續租安排，請問有需要我們協助的地方嗎？`);
       if (streak >= longRentalMonths) return advice('推薦長租分期',
-        `已連續月繳 ${streak} 個月，最近一次以${last.method}支付。若仍需使用半年以上，可比較半年或一年合約的分期總額與現行月租，先確認費用及提前退租條件。`,
+        `已連續月繳 ${streak} 個月，最近一次以${last.method}支付。先問是否再租半年，提供 6 期與 12 期報價，對照原月租半年 $${(last.amount * 6).toLocaleString()}。`,
         `您的 ${item.unit} 倉位已連續月繳 ${streak} 個月。若預計繼續使用半年以上，是否需要我們提供半年或一年長租分期方案，讓您比較每期費用與合約總額？`);
+      if (item.need === 'upgrade') return advice('先比對大倉再續約',
+        '客戶月底搬家，先問最大物件尺寸與搬入日，再提供兩種倉型的價差。',
+        `您月底搬家是否需要比 ${item.unit} 更大的倉位？請提供最大物件尺寸和搬入日，方便我們查詢空倉與報價。`);
+      if (item.need === 'receipt') return advice('先核對發票資料',
+        '公司年繳客戶，續約前先核對發票抬頭、統編與寄送信箱。',
+        `請問 ${item.unit} 續租時，三聯式發票的抬頭、統編與收件信箱是否維持不變？`);
+      if (item.days) return advice('今天 17 點前確認去留',
+        '合約已到期且無欠款。先電話確認續租或退倉，未接再發簡訊。',
+        `您的 ${item.unit} 租約已到期，請問要繼續使用，還是需要協助安排退倉？`);
+      if (records.length >= 4) return advice('比較季繳與年繳',
+        '已連續使用四季。先確認未來一年需求，再提供季繳和年繳的總費用比較。',
+        `您的 ${item.unit} 即將到期，若預計再使用一年，是否需要我們提供季繳與年繳的費用比較？`);
       return advice('確認續租與付款安排',
         `最近一次以${last.method}付款。先確認使用期限、倉位大小與付款方式是否需要調整。`,
         `請問您的 ${item.unit} 倉位是否需要續租？若想調整租期、倉位或付款方式，歡迎告訴我們。`);
@@ -1803,7 +1812,7 @@
       const {records, title, reason, text} = analyzeRental(item);
       const last = records[0];
       return `<section class="rental">
-        <p class="text-xs text-slate-300">客戶編號 ${item.id} · ${importedHistory ? '本機匯入紀錄' : '示範付款紀錄'} · 規則建議</p>
+        <p class="text-xs text-slate-300">客戶編號 ${item.id} · 虛擬付款紀錄 · 規則建議</p>
         <h4 class="text-base font-semibold text-sky-300">${title}</h4>
         <p>${reason}</p>
         ${text ? '<button id="use-advice" class="text-sky-300 font-semibold">套用建議至簡訊／Email →</button>' : ''}
@@ -1811,14 +1820,6 @@
         <details><summary>查看租期與付款紀錄（${records.length} 筆）</summary>
           <ol>${records.map(r => `<li>${r.start} ～ ${r.end}<br>${r.paidOn}　${r.method}　NT$${r.amount.toLocaleString()}</li>`).join('')}</ol>
         </details>` : ''}
-        <details><summary>匯入付款紀錄（JSON）</summary>
-          <p>每筆代表一段已繳租期，結束日為下一期起日。按客戶編號與倉位配對。僅在此分頁使用，重新整理即清除。請勿上傳真實個資至公開儲存庫。</p>
-          <code>[{"customerId":"${item.id}","unit":"${item.unit}","start":"2026-10-01","end":"2026-11-01","paidOn":"2026-10-01","method":"轉帳","amount":1500}]</code>
-          <p>付款方式：${methods.join('、')}</p>
-          <input type="file" id="payments" accept=".json">
-          <p role="alert" class="text-amber-300"></p>
-          ${importedHistory ? '<button id="reset-history">恢復示範紀錄</button>' : ''}
-        </details>
       </section>`;
     }
 
@@ -1826,30 +1827,8 @@
       const panel = document.querySelector('.rental');
       const use = panel.querySelector('#use-advice');
       if (use) use.onclick = () => openReminder(type, item.id, true);
-      const reset = panel.querySelector('#reset-history');
-      if (reset) reset.onclick = () => { importedHistory = null; openCustomerDetail(type,item.id); };
-      panel.querySelector('#payments').onchange = async event => {
-        const file = event.target.files[0];
-        if (!file) return;
-        try {
-          const rows = JSON.parse(await file.text());
-          const validDate = d => typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d) &&
-            new Date(d).toISOString().slice(0,10) === d;
-          if (!Array.isArray(rows) || !rows.length || !rows.every(r =>
-            typeof r.customerId === 'string' && typeof r.unit === 'string' &&
-            [r.start,r.end,r.paidOn].every(validDate) && r.start < r.end &&
-            methods.includes(r.method) && Number.isSafeInteger(r.amount) && r.amount > 0))
-            throw Error();
-          if (!panel.isConnected) return;
-          importedHistory = rows;
-          openCustomerDetail(type,item.id);
-        } catch {
-          panel.querySelector('[role=alert]').textContent = '匯入失敗，請檢查格式、日期、付款方式及金額。原資料已保留。';
-        }
-      };
     }
 
-    // 5. Overdue & Expiring Customer Detail Modal
     function openCustomerDetail(type, id) {
       const list = type === 'overdue' ? state.overdueList : state.expiringList;
       const item = list.find(i => i.id === id);
@@ -2017,7 +1996,7 @@
       openModal(`逾期共 ${state.overdueList.length} 筆 · 待聯繫 ${pendingContacts()} 筆`, html);
     }
 
-    // 6. ERP Refund Detail & Attachment Inspection Modal (Screenshot 3)
+    // 6. 示範 Refund Detail & Attachment Inspection Modal (Screenshot 3)
     function maskAccountNumber(acc) {
       if (acc.length <= 6) return acc;
       return acc.slice(0, 4) + '••••' + acc.slice(-4);
@@ -2048,7 +2027,7 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
               <p class="text-xs font-bold text-white">倉位 ${item.unit} 內部已完全淨空並完成清潔點交</p>
-              <p class="text-[11px] text-slate-400 mt-1">ERP 附件編號：IMG-${item.unit}-${item.moveOutDate.replace(/\//g, '')}.jpg</p>
+              <p class="text-[11px] text-slate-400 mt-1">示範 附件編號：IMG-${item.unit}-${item.moveOutDate.replace(/\//g, '')}.jpg</p>
             </div>
           </div>
         `;
@@ -2088,7 +2067,7 @@
             </button>
           </div>
 
-          <!-- ERP Bank & Account Grid -->
+          <!-- 示範 Bank & Account Grid -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
             <div class="p-3.5 rounded-xl bg-slate-900/50 border border-slate-800">
               <span class="text-slate-400 block mb-1">匯款銀行代碼 / 分行名稱</span>
@@ -2109,7 +2088,7 @@
 
           <!-- Attachment Verification Section -->
           <div class="p-4 rounded-xl bg-slate-900/50 border border-slate-800 space-y-3 text-xs">
-            <span class="text-slate-300 font-semibold block">ERP 退租附件檢核項目</span>
+            <span class="text-slate-300 font-semibold block">示範 退租附件檢核項目</span>
             <div class="flex flex-wrap items-center gap-3">
               <button onclick="openRefundDetailModal('${item.id}', 'photo')"
                 class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-semibold bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-400/40 transition">
@@ -2141,7 +2120,7 @@
     function openAllRefundsModal() {
       const html = `
         <div class="space-y-3">
-          <p class="text-xs text-slate-400">ERP 退租退款清單總覽（點擊任一列可檢視銀行帳號、倉庫淨空照與帳戶影本）：</p>
+          <p class="text-xs text-slate-400">示範 退租退款清單總覽（點擊任一列可檢視銀行帳號、倉庫淨空照與帳戶影本）：</p>
           <div class="overflow-x-auto rounded-xl border border-slate-800">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
@@ -2183,10 +2162,10 @@
           </div>
         </div>
       `;
-      openModal('ERP 退租退款清單完整明細', html);
+      openModal('示範 退租退款清單完整明細', html);
     }
 
-    // 7. ERP Raw Access Control Log Modal (Screenshot 1)
+    // 7. 示範 Raw Access Control Log Modal (Screenshot 1)
     function setAccessModalStatusFilter(statusKey) {
       state.accessStatusFilter = statusKey;
       openAccessDetailModal(state.accessSearchQuery, true);
@@ -2237,7 +2216,7 @@
             </div>
           </div>
 
-          <!-- ERP Access Control Table -->
+          <!-- 示範 Access Control Table -->
           <div class="overflow-x-auto rounded-xl border border-slate-800 max-h-[54vh]">
             <table class="w-full text-left border-collapse text-xs">
               <thead class="sticky top-0 bg-slate-900 text-slate-400 border-b border-slate-800 z-10">
@@ -2286,7 +2265,7 @@
           </div>
         </div>
       `;
-      openModal(`ERP 門禁刷卡原始明細列表 (${state.accessDate})`, html);
+      openModal(`示範 門禁刷卡原始明細列表 (${state.accessDate})`, html);
     }
 
     // 8. Lead Detail Modal (候補/待追蹤)
