@@ -11,23 +11,21 @@ function storeLedger(b, seed) {
     const prevVolume = (i ? volumes[i-1].current : volumes[11].previous).amount;
     const vacant = b.total - used;
     const up = i === 11 ? b.upperVacant : Math.round(vacant * b.upper / b.total);
-    // Reference store: enquiries, contacts, online visits, walk-ins, units rented.
-    const baseline = [
-      [11,10,6,0,10], [11,10,4,0,4], [5,5,2,0,4], [8,7,3,1,4],
-      [7,6,3,0,3], [10,9,5,1,6], [9,8,4,0,4], [11,9,5,1,6],
-      [6,6,3,0,3], [8,7,4,1,5], [9,8,4,0,4], [10,9,5,0,6]
-    ];
-    const [leads, contacts, tours, direct, rentals] = baseline[i];
-    const scale = Math.sqrt(b.total / 120);
-    const enquiries = seed === 0 ? leads : Math.max(3,Math.round(leads*scale) + n%3 - 1);
-    const contacted = Math.min(enquiries, Math.round(enquiries * contacts / leads));
-    const online = Math.max(1,Math.round(contacted * tours / contacts));
-    const walkIn = seed === 0 ? direct : Number((i+seed)%5 === 0);
-    const visits = online + walkIn;
-    // Multiple units per customer are possible. Reconcile movement with month-end stock.
-    const sold = Math.max(1, used-before+1, Math.round(visits * rentals/(tours+direct)));
-    const exits = sold + before - used;
-    const soldVolume = Math.max(sold * (7 + n % 5), filled - prevVolume + exits);
+    // Keep turnover consistent with both occupied units and rented volume.
+    const change = used - before;
+    const volumeChange = filled - prevVolume;
+    const sold = Math.max(1, change + Number(volumeChange < change * 4));
+    const exits = sold - change;
+    const soldVolume = exits === 0 ? volumeChange
+      : Math.max(sold * (7 + n % 5), volumeChange + exits * 4);
+
+    // Rotate extra visits and unconverted leads across the nine demo branches.
+    const slot = (seed + month * 4) % 9;
+    const visits = Math.ceil(sold / 2) + Number(slot < month % 3);
+    const walkIn = Number(slot === 3 && month % 2 === 0);
+    const online = visits - walkIn;
+    const contacted = online + Number(slot < 2 + month % 4);
+    const enquiries = contacted + Number(slot >= 7 + month % 2);
     const renew = Math.floor((used - sold) * (.36 + n%6/100));
     const monthly = Math.floor(renew * (.31 + n%7/100));
     const quarter = Math.floor(renew * .22);
