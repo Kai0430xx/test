@@ -794,20 +794,20 @@
 
       // Overdue List (Anonymized Mock Data)
       overdueList: [
-        { id: 'ov-1', outcome: 'transfer', email: 'poting.chen@example.com', name: '陳柏廷', unit: 'TD171A', unpaid: 0, checked: true, phone: '0918-362-745', idNo: 'TEST****01', lease: '2026/06/15 ~ 2026/12/15', note: '已簡訊通知，客戶回覆今日下班後轉帳續約。' },
-        { id: 'ov-2', outcome: 'invoice', email: 'ya.wen.liu@example.com', name: '劉雅雯', unit: 'TU011', unpaid: 0, checked: true, phone: '0932-857-461', idNo: 'TEST****02', lease: '2026/09/15 ~ 2026/12/15', note: '電話聯繫確認續約季繳，系統帳單產生中。' },
-        { id: 'ov-3', email: 'chunhao.kuo@example.com', name: '郭俊豪', unit: 'TU056', unpaid: 0, checked: false, phone: '0986-413-528', idNo: 'TEST****03', lease: '2026/03/15 ~ 2026/12/15', note: '尚未聯繫，請於今日 17:00 前去電確認是否續租或退倉。' },
-        { id: 'ov-4', email: 'iting.lin@example.com', name: '林宜庭', unit: 'JD571', unpaid: 0, checked: false, phone: '0921-685-394', idNo: 'TEST****04', lease: '2026/11/15 ~ 2026/12/15', note: '月繳客戶，尚未回覆 LINE 官方帳號訊息。' },
-        { id: 'ov-5', email: 'chihkai.chang@example.com', name: '張志凱', unit: 'CU765', unpaid: 6320, checked: false, phone: '0975-246-813', idNo: 'TEST****05', lease: '2025/11/01 ~ 2026/11/01', note: '已寄發存證信函通知，門禁權限已暫停鎖倉，需店長專案追蹤。' }
+        { id: 'ov-1', outcome: 'transfer', email: 'poting.chen@example.com', name: '陳柏廷', unit: 'TD171A', unpaid: 0, checked: true, phone: '0918-362-745', idNo: 'TEST****01', leaseStart: '2026-06-15', termMonths: 6, note: '已簡訊通知，客戶回覆今日下班後轉帳續約。' },
+        { id: 'ov-2', outcome: 'invoice', email: 'ya.wen.liu@example.com', name: '劉雅雯', unit: 'TU011', unpaid: 0, checked: true, phone: '0932-857-461', idNo: 'TEST****02', leaseStart: '2026-09-15', termMonths: 3, note: '電話聯繫確認續約季繳，系統帳單產生中。' },
+        { id: 'ov-3', email: 'chunhao.kuo@example.com', name: '郭俊豪', unit: 'TU056', unpaid: 0, checked: false, phone: '0986-413-528', idNo: 'TEST****03', leaseStart: '2026-03-15', termMonths: 9, note: '尚未聯繫，請於今日 17:00 前去電確認是否續租或退倉。' },
+        { id: 'ov-4', email: 'iting.lin@example.com', name: '林宜庭', unit: 'JD571', unpaid: 0, checked: false, phone: '0921-685-394', idNo: 'TEST****04', leaseStart: '2026-11-15', termMonths: 1, note: '月繳客戶，尚未回覆 LINE 官方帳號訊息。' },
+        { id: 'ov-5', email: 'chihkai.chang@example.com', name: '張志凱', unit: 'CU765', unpaid: 6320, checked: false, phone: '0975-246-813', idNo: 'TEST****05', leaseStart: '2025-11-01', termMonths: 12, note: '已寄發存證信函通知，門禁權限已暫停鎖倉，需店長專案追蹤。' }
       ],
 
       // Expiring List (Anonymized Mock Data)
       expiringList: [
-        { id: 'ex-1', outcome: 'visit', email: 'tzu.ching.huang@example.com', name: '黃子晴', unit: 'TD102B', dueDate: '2026/12/18', checked: true, phone: '0912-764-839', plan: '半年繳 ($2,450/月)', note: '已致電確認，預計 12/17 至現場辦理續約半年。' },
-        { id: 'ex-2', email: 'chiayu.hsu@example.com', name: '許家瑜', unit: 'TB084', dueDate: '2026/12/20', checked: false, phone: '0958-314-762', plan: '季繳 ($1,850/月)', note: '尚未聯繫，可推薦年繳 85 折優惠方案。' },
-        { id: 'ex-3', need: 'receipt', email: 'chenghan.tsai@example.com', name: '蔡承翰', unit: 'TC145', dueDate: '2026/12/22', checked: false, phone: '0937-528-416', plan: '年繳 ($3,400/月)', note: '公司行號存放文件，需提前開立三聯式發票。' },
-        { id: 'ex-4', email: 'chia.jung.wu@example.com', name: '吳佳蓉', unit: 'TD088', dueDate: '2026/12/25', checked: false, phone: '0966-851-237', plan: '月繳 ($1,450/月)', note: '15天內到期名單，待發送續約提醒簡訊。' },
-        { id: 'ex-5', need: 'upgrade', email: 'mingche.yang@example.com', name: '楊明哲', unit: 'TU092', dueDate: '2026/12/29', checked: false, phone: '0982-467-153', plan: '半年繳 ($2,680/月)', note: '預計年末搬家整理，可能轉租更大材積倉位。' }
+        { id: 'ex-1', outcome: 'visit', email: 'tzu.ching.huang@example.com', name: '黃子晴', unit: 'TD102B', leaseStart: '2026-06-18', termMonths: 6, checked: true, phone: '0912-764-839', plan: '半年繳 ($2,450/月)', note: '已致電確認，預計 12/17 至現場辦理續約半年。' },
+        { id: 'ex-2', email: 'chiayu.hsu@example.com', name: '許家瑜', unit: 'TB084', leaseStart: '2026-09-20', termMonths: 3, checked: false, phone: '0958-314-762', plan: '季繳 ($1,850/月)', note: '尚未聯繫，可推薦年繳 85 折優惠方案。' },
+        { id: 'ex-3', need: 'receipt', email: 'chenghan.tsai@example.com', name: '蔡承翰', unit: 'TC145', leaseStart: '2025-12-22', termMonths: 12, checked: false, phone: '0937-528-416', plan: '年繳 ($3,400/月)', note: '公司行號存放文件，需提前開立三聯式發票。' },
+        { id: 'ex-4', email: 'chia.jung.wu@example.com', name: '吳佳蓉', unit: 'TD088', leaseStart: '2026-11-25', termMonths: 1, checked: false, phone: '0966-851-237', plan: '月繳 ($1,450/月)', note: '15天內到期名單，待發送續約提醒簡訊。' },
+        { id: 'ex-5', need: 'upgrade', email: 'mingche.yang@example.com', name: '楊明哲', unit: 'TU092', leaseStart: '2026-06-29', termMonths: 6, checked: false, phone: '0982-467-153', plan: '半年繳 ($2,680/月)', note: '預計年末搬家整理，可能轉租更大材積倉位。' }
       ],
 
       // 3. Pending Refunds List (Anonymized Mock 示範 Data)
@@ -1007,9 +1007,26 @@
     function contractDay(date) {
       return Date.parse(date.replaceAll('/', '-') + 'T00:00:00Z') / 86400000;
     }
+    // Boundaries stay anchored to the original day. If it doesn't exist,
+    // the period includes the last day of the shorter month.
+    function rentalBoundary(start, months) {
+      const date = new Date(start + 'T00:00:00Z');
+      const year = date.getUTCFullYear();
+      const month = date.getUTCMonth() + months;
+      const last = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+      return Date.UTC(year, month, Math.min(date.getUTCDate(), last + 1)) / 86400000;
+    }
+    function rentalDate(day) {
+      return new Date(day * 86400000).toISOString().slice(0,10);
+    }
     const snapshotDay = contractDay('2026/12/16');
-    state.overdueList.forEach(i => { i.days = snapshotDay - contractDay(i.lease.split(' ~ ')[1]); });
-    state.expiringList.forEach(i => { i.daysLeft = contractDay(i.dueDate) - snapshotDay; });
+    for (const item of [...state.overdueList, ...state.expiringList]) {
+      const end = rentalBoundary(item.leaseStart, item.termMonths) - 1;
+      item.dueDate = rentalDate(end).replaceAll('-', '/');
+      item.lease = item.leaseStart.replaceAll('-', '/') + ' ～ ' + item.dueDate;
+      item.days = Math.max(0, snapshotDay - end);
+      item.daysLeft = Math.max(0, end - snapshotDay);
+    }
 
     // ---------- HELPER FUNCTIONS ----------
 
@@ -1867,7 +1884,7 @@
       openModal('空倉分布及價格範例', html);
     }
 
-    // One settled payment per rental period. Dates use half-open intervals [start, end).
+    // Rental dates include the final covered day.
     const longRentalMonths = 6;
 
 
@@ -1885,12 +1902,33 @@
       'ex-5':'到期前 21 天聯絡，確認是否需要換倉。'
     };
 
+    const initialTracking = {
+      'ov-1':['12/16 09:35','簡訊','客戶回覆下班後會轉帳，晚上再核對入帳。'],
+      'ov-2':['12/15 14:20','電話','已確認續租一季，請財務先開立發票，再寄帳單。'],
+      'ov-3':['12/15 16:45','電話','下午去電未接，明天 17 點前再撥一次。'],
+      'ov-4':['12/14 11:05','LINE','已傳送續租方案，尚未收到回覆。'],
+      'ov-5':['12/10 15:40','帳務','已寄出存證信函，待確認回執及欠款入帳情形。'],
+      'ex-1':['12/15 10:20','電話','客戶預約 12/17 到店續租半年，時間待確認。'],
+      'ex-2':['12/12 14:35','報價','已整理季繳與年繳價差，待確認明年使用需求。'],
+      'ex-3':['12/01 09:50','帳務','已核對上期發票資料，待財務確認本期請款日。'],
+      'ex-4':['12/09 16:30','帳務','查過近 14 期均採月繳，已備妥長租分期試算。'],
+      'ex-5':['12/08 11:15','帶看','客戶月底搬家，已詢問大倉，待提供家具尺寸。'],
+      'ld-1':['12/14 10:25','電話','已登記下層倉候補，空倉釋出時優先致電。'],
+      'ld-2':['12/13 11:40','電話','確認短租三個月，已詢問是否能接受上層。'],
+      'ld-3':['12/15 13:20','線上詢問','收到候補申請，已查詢電梯附近的倉位。'],
+      'ld-4':['12/15 16:10','電話','說明夜間進出方式，客戶希望安排帶看。'],
+      'ld-5':['12/15 14:00','帶看','已看過兩種尺寸，客戶要先與家人討論。'],
+      'ld-6':['12/16 10:05','LINE','已寄半年與全年報價，約週五確認。']
+    };
+
     function trackingPanel(customer) {
       return `<section class="tracking">
-        <h4>ERP 備註 <small>示範 · 唯讀</small></h4>
+        <h4>ERP 備註</h4>
         <p id="erp-note"></p>
-        <form id="tracking-form">
-          <label for="tracking-text">店長追蹤紀錄</label>
+        <h4 class="mt-3">店長追蹤紀錄</h4>
+        <ol id="tracking-list"></ol>
+        <form id="tracking-form" class="mt-3">
+          <label for="tracking-text">新增追蹤紀錄</label>
           <textarea id="tracking-text" required maxlength="1000" rows="3" placeholder="輸入聯繫結果、客戶需求或下次跟進時間"></textarea>
           <div class="tracking-actions">
             ${customer.unit ? '<label>洽談付款方式 <select id="tracking-method"><option value="">未提及</option>' +
@@ -1900,7 +1938,6 @@
           <small>僅儲存在此瀏覽器，請勿輸入真實個資。</small>
           <p role="status"></p>
         </form>
-        <ol id="tracking-list"></ol>
       </section>`;
     }
 
@@ -1918,7 +1955,11 @@
       }
       function render(rows) {
         list.replaceChildren();
-        if (customer.unit && customer.note) rows = [...rows, {at:'原始追蹤紀錄（示範）', text:customer.note}];
+        const initial = initialTracking[customer.id];
+        if (initial) {
+          const [time, channel, text] = initial;
+          rows = [...rows, {at:`2026/${time} · ${channel}`, text}];
+        }
         for (const row of rows) {
           const entry = document.createElement('li');
           const meta = document.createElement('small');
@@ -1943,7 +1984,7 @@
           return;
         }
         const method = form.querySelector('select')?.value || '';
-        const at = new Date().toLocaleString('zh-TW', {timeZone:'Asia/Taipei',hour12:false});
+        const at = new Date().toLocaleString('zh-TW', {timeZone:'Asia/Taipei',hour12:false, dateStyle:'short', timeStyle:'short'});
         try {
           const rows = [{at,method,text}, ...read()];
           localStorage.setItem(key, JSON.stringify(rows));
@@ -1965,30 +2006,23 @@
       'ex-4': [1, 14, 1450, '全家繳款'], 'ex-5': [6, 1, 2680, '中信分期']
     };
     function paymentHistory(item) {
-      const expiry = (item.dueDate || item.lease.split(' ~ ')[1]).replaceAll('/', '-');
       if (!demoPlans[item.id]) return [];
       const [months, count, rent, method] = demoPlans[item.id];
-      function date(offset) {
-        const d = new Date(expiry);
-        d.setUTCMonth(d.getUTCMonth() - offset * months);
-        return d.toISOString().slice(0,10);
-      }
-      return Array.from({length:count}, (_,i) => ({
-        start:date(i+1), end:date(i), paidOn:date(i+1), amount:rent*months, method
-      }));
+      return Array.from({length:count}, (_,i) => {
+        const offset = item.termMonths - i * months;
+        const start = rentalDate(rentalBoundary(item.leaseStart, offset - months));
+        const end = rentalDate(rentalBoundary(item.leaseStart, offset) - 1);
+        return {start, end, paidOn:start, amount:rent*months, method, months};
+      });
     }
 
     function analyzeRental(item) {
       const records = paymentHistory(item);
-      let cursor = (item.dueDate || item.lease.split(' ~ ')[1]).replaceAll('/', '-');
+      let cursor = contractDay(item.dueDate);
       let streak = 0;
       for (const r of records) {
-        const start = new Date(r.start);
-        const end = new Date(r.end);
-        const months = (end.getUTCFullYear() - start.getUTCFullYear()) * 12 + end.getUTCMonth() - start.getUTCMonth();
-        const lastDay = new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth()+1, 0)).getUTCDate();
-        if (r.end !== cursor || months !== 1 || end.getUTCDate() !== Math.min(start.getUTCDate(), lastDay)) break;
-        cursor = r.start;
+        if (contractDay(r.end) !== cursor || r.months !== 1) break;
+        cursor = contractDay(r.start) - 1;
         streak++;
       }
       const advice = (title, reason, text) => ({records, streak, title, reason, text});
@@ -2032,7 +2066,7 @@
       const {records, title, reason, text} = analyzeRental(item);
       const last = records[0];
       return `<section class="rental">
-        <p class="text-xs text-slate-300">客戶編號 ${item.id} · 虛擬付款紀錄 · 規則建議</p>
+        <p class="text-xs text-slate-300">客戶編號 ${item.id} · 續租建議</p>
         <h4 class="text-base font-semibold text-sky-300">${title}</h4>
         <p>${reason}</p>
         ${text ? '<button id="use-advice" class="text-sky-300 font-semibold">套用建議至簡訊／Email →</button>' : ''}
@@ -2076,7 +2110,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
             <div class="p-3 rounded-xl bg-slate-900/50 border border-slate-800">
               <span class="text-slate-400 block mb-1">合約週期與方案</span>
-              <span class="text-white font-medium">${item.lease || item.plan}</span>
+              <span class="text-white font-medium">${item.lease}${item.plan ? '<br>' + item.plan : ''}</span>
             </div>
             <div class="p-3 rounded-xl bg-slate-900/50 border border-slate-800">
               <span class="text-slate-400 block mb-1">店長聯繫狀態</span>
@@ -2104,7 +2138,7 @@
     function openReminder(type, id, useAdvice = false) {
       const overdue = type === 'overdue';
       const item = (overdue ? state.overdueList : state.expiringList).find(row => row.id === id);
-      const expiry = overdue ? item.lease.split(' ~ ')[1] : item.dueDate;
+      const expiry = item.dueDate;
       const contract = `您的 ${item.unit} 倉位租約${overdue ? '已於' : '將於'} ${expiry} 到期`;
       const templates = [
         [overdue ? '租約逾期提醒' : '租約到期提醒', contract + '，請與我們聯繫確認續租或退倉安排。'],
