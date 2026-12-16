@@ -742,20 +742,20 @@
 
       // Overdue List (Anonymized Mock Data)
       overdueList: [
-        { id: 'ov-1', name: '余一銘', unit: 'TD171A', unpaid: 0, checked: true, phone: '0918-234-511', idNo: 'F128****92', lease: '2026/06/15 ~ 2026/12/15', note: '已簡訊通知，客戶回覆今日下班後轉帳續約。' },
-        { id: 'ov-2', name: '陳美鳳', unit: 'TU011', unpaid: 0, checked: true, phone: '0922-819-042', idNo: 'A225****18', lease: '2026/09/15 ~ 2026/12/15', note: '電話聯繫確認續約季繳，系統帳單產生中。' },
-        { id: 'ov-3', name: '趙光明', unit: 'TU056', unpaid: 0, checked: false, phone: '0935-601-778', idNo: 'H121****40', lease: '2026/03/15 ~ 2026/12/15', note: '尚未聯繫，請於今日 17:00 前去電確認是否續租或退倉。' },
-        { id: 'ov-4', name: '蔡百珠', unit: 'JD571', unpaid: 0, checked: false, phone: '0910-445-920', idNo: 'B220****73', lease: '2026/11/15 ~ 2026/12/15', note: '月繳客戶，尚未回覆 LINE 官方帳號訊息。' },
-        { id: 'ov-5', name: '吳又承', unit: 'CU765', unpaid: 6320, checked: false, phone: '0925-096-130', idNo: 'C120****55', lease: '2025/11/01 ~ 2026/11/01', note: '已寄發存證信函通知，門禁權限已暫停鎖倉，需店長專案追蹤。' }
+        { id: 'ov-1', email: 'customer-ov-1@example.com', name: '余一銘', unit: 'TD171A', unpaid: 0, checked: true, phone: '0918-234-511', idNo: 'F128****92', lease: '2026/06/15 ~ 2026/12/15', note: '已簡訊通知，客戶回覆今日下班後轉帳續約。' },
+        { id: 'ov-2', email: 'customer-ov-2@example.com', name: '陳美鳳', unit: 'TU011', unpaid: 0, checked: true, phone: '0922-819-042', idNo: 'A225****18', lease: '2026/09/15 ~ 2026/12/15', note: '電話聯繫確認續約季繳，系統帳單產生中。' },
+        { id: 'ov-3', email: 'customer-ov-3@example.com', name: '趙光明', unit: 'TU056', unpaid: 0, checked: false, phone: '0935-601-778', idNo: 'H121****40', lease: '2026/03/15 ~ 2026/12/15', note: '尚未聯繫，請於今日 17:00 前去電確認是否續租或退倉。' },
+        { id: 'ov-4', email: 'customer-ov-4@example.com', name: '蔡百珠', unit: 'JD571', unpaid: 0, checked: false, phone: '0910-445-920', idNo: 'B220****73', lease: '2026/11/15 ~ 2026/12/15', note: '月繳客戶，尚未回覆 LINE 官方帳號訊息。' },
+        { id: 'ov-5', email: 'customer-ov-5@example.com', name: '吳又承', unit: 'CU765', unpaid: 6320, checked: false, phone: '0925-096-130', idNo: 'C120****55', lease: '2025/11/01 ~ 2026/11/01', note: '已寄發存證信函通知，門禁權限已暫停鎖倉，需店長專案追蹤。' }
       ],
 
       // Expiring List (Anonymized Mock Data)
       expiringList: [
-        { id: 'ex-1', name: '林家豪', unit: 'TD102B', dueDate: '2026/12/18', checked: true, phone: '0911-302-884', plan: '半年繳 ($2,450/月)', note: '已致電確認，預計 12/17 至現場辦理續約半年。' },
-        { id: 'ex-2', name: '張美華', unit: 'TB084', dueDate: '2026/12/20', checked: false, phone: '0932-551-903', plan: '季繳 ($1,850/月)', note: '尚未聯繫，可推薦年繳 85 折優惠方案。' },
-        { id: 'ex-3', name: '陳建宏', unit: 'TC145', dueDate: '2026/12/22', checked: false, phone: '0958-112-409', plan: '年繳 ($3,400/月)', note: '公司行號存放文件，需提前開立三聯式發票。' },
-        { id: 'ex-4', name: '李佩珊', unit: 'TD088', dueDate: '2026/12/25', checked: false, phone: '0972-884-120', plan: '月繳 ($1,450/月)', note: '15天內到期名單，待發送續約提醒簡訊。' },
-        { id: 'ex-5', name: '黃國棟', unit: 'TU092', dueDate: '2026/12/29', checked: false, phone: '0919-773-615', plan: '半年繳 ($2,680/月)', note: '預計年末搬家整理，可能轉租更大材積倉位。' }
+        { id: 'ex-1', email: 'customer-ex-1@example.com', name: '林家豪', unit: 'TD102B', dueDate: '2026/12/18', checked: true, phone: '0911-302-884', plan: '半年繳 ($2,450/月)', note: '已致電確認，預計 12/17 至現場辦理續約半年。' },
+        { id: 'ex-2', email: 'customer-ex-2@example.com', name: '張美華', unit: 'TB084', dueDate: '2026/12/20', checked: false, phone: '0932-551-903', plan: '季繳 ($1,850/月)', note: '尚未聯繫，可推薦年繳 85 折優惠方案。' },
+        { id: 'ex-3', email: 'customer-ex-3@example.com', name: '陳建宏', unit: 'TC145', dueDate: '2026/12/22', checked: false, phone: '0958-112-409', plan: '年繳 ($3,400/月)', note: '公司行號存放文件，需提前開立三聯式發票。' },
+        { id: 'ex-4', email: 'customer-ex-4@example.com', name: '李佩珊', unit: 'TD088', dueDate: '2026/12/25', checked: false, phone: '0972-884-120', plan: '月繳 ($1,450/月)', note: '15天內到期名單，待發送續約提醒簡訊。' },
+        { id: 'ex-5', email: 'customer-ex-5@example.com', name: '黃國棟', unit: 'TU092', dueDate: '2026/12/29', checked: false, phone: '0919-773-615', plan: '半年繳 ($2,680/月)', note: '預計年末搬家整理，可能轉租更大材積倉位。' }
       ],
 
       // 3. Pending Refunds List (Anonymized Mock ERP Data)
@@ -1806,7 +1806,7 @@
             <label><input type="radio" name="channel" value="email"> Email</label>
           </fieldset>
           <section hidden>
-            <label>收件人<input name="recipient" required></label>
+            <label>收件人（可修改，僅限本次發送）<input name="recipient" required></label>
             <label>2　選擇範本
               <select name="template" required>
                 <option value="">請選擇提醒範本</option>
@@ -1831,12 +1831,16 @@
         send.disabled = !channel.value || !template.value || !message.value.trim() ||
           !recipient.value.trim() || (email() && !subject.value.trim()) || !form.checkValidity();
       }
-      form.oninput = refresh;
+      const recipients = { email: item.email || '', sms: item.phone || '' };
+      form.oninput = event => {
+        if (event.target === recipient) recipients[channel.value] = recipient.value;
+        refresh();
+      };
       form.onchange = event => {
         if (event.target.name === 'channel') {
           form.querySelector('section').hidden = false;
           recipient.type = email() ? 'email' : 'tel';
-          recipient.value = email() ? item.email || '' : item.phone;
+          recipient.value = recipients[channel.value];
           recipient.placeholder = email() ? '請輸入 Email 地址' : '請輸入手機號碼';
           if (email()) recipient.removeAttribute('pattern');
           else recipient.pattern = '[+]?[0-9][0-9 \\-]{6,18}[0-9]';
@@ -1849,7 +1853,7 @@
           form.querySelector('section div').hidden = !template.value;
           const [title, body] = templates[template.value] || ['', ''];
           subject.value = '【迷你倉庫】' + title;
-          message.value = email() ? `${item.name} 您好，\n\n${body}\n\n迷你倉庫 敬上` : `【迷你倉庫】您好，${body}`;
+          message.value = email() ? `${item.name} 您好，\n\n${body}\n\n迷你倉庫 敬上` : `${item.name} 您好，${body}`;
         }
         refresh();
       };
