@@ -170,6 +170,18 @@
     .follow-card b { margin-left:auto; text-align:right; color:#fcd34d; }
     .follow-card.late b { color:#fda4af; }
     .follow-card button::after { content:"›"; font-size:18px; line-height:1; }
+    .tracking { padding:14px; background:#0e192b; border:1px solid #2c4059; border-radius:14px; font-size:13px; }
+    .tracking h4,.tracking label[for] { font-weight:600; color:white; }
+    .tracking small { color:#aabbd2; font-size:12px; }
+    #erp-note { color:#fcd58b; margin:5px 0 14px; white-space:pre-wrap; }
+    .tracking textarea,.tracking select { background:#16253b; border:1px solid #40516c; border-radius:8px; padding:8px; }
+    .tracking textarea { width:100%; display:block; margin:6px 0; font-size:16px; }
+    .tracking-actions { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:8px 0; }
+    .tracking button { margin-left:auto; padding:8px 14px; border-radius:9px; background:#7dd3fc; color:#082032; font-weight:600; }
+    .tracking [role=status] { color:#7dd3fc; }
+    #tracking-list { max-height:160px; overflow:auto; }
+    #tracking-list li { margin-top:10px; border-top:1px solid #2c4059; padding-top:8px; }
+    #tracking-list p { white-space:pre-wrap; overflow-wrap:anywhere; }
     .rental { background:#10243a; border:1px solid #265471; padding:16px; border-radius:14px; line-height:1.65; overflow-wrap:anywhere; }
     .rental > * + * { margin-top:9px; }
     .rental details { border-top:1px solid #314860; padding-top:8px; font-size:13px; }
@@ -1859,13 +1871,98 @@
     const longRentalMonths = 6;
 
 
+    const paymentMethods = ['轉帳','信用卡','國泰分期','中信分期','7-11繳款','全家繳款'];
+    const demoErpNotes = {
+      'ov-1':'到期前 7 天簡訊通知，轉帳後請寄收據。',
+      'ov-2':'到期前 14 天寄續約帳單，需先開發票再請款。',
+      'ov-3':'到期前 10 天通知，平日下午電話聯絡。',
+      'ov-4':'到期前 5 天簡訊通知，請附超商繳款期限。',
+      'ov-5':'到期前 15 天通知。付款後請先核對入帳。',
+      'ex-1':'到期前 7 天電話確認，續約文件到店簽署。',
+      'ex-2':'到期前 14 天寄送續約報價。',
+      'ex-3':'到期前 30 天先開三聯式發票，再寄送請款單給財務。',
+      'ex-4':'到期前 15 天簡訊通知，請提供超商繳款資訊。',
+      'ex-5':'到期前 21 天聯絡，確認是否需要換倉。'
+    };
+
+    function trackingPanel(customer) {
+      return `<section class="tracking">
+        <h4>ERP 備註 <small>示範 · 唯讀</small></h4>
+        <p id="erp-note"></p>
+        <form id="tracking-form">
+          <label for="tracking-text">店長追蹤紀錄</label>
+          <textarea id="tracking-text" required maxlength="1000" rows="3" placeholder="輸入聯繫結果、客戶需求或下次跟進時間"></textarea>
+          <div class="tracking-actions">
+            ${customer.unit ? '<label>洽談付款方式 <select id="tracking-method"><option value="">未提及</option>' +
+              paymentMethods.map(m => `<option>${m}</option>`).join('') + '</select></label>' : ''}
+            <button type="submit">新增紀錄</button>
+          </div>
+          <small>僅儲存在此瀏覽器，請勿輸入真實個資。</small>
+          <p role="status"></p>
+        </form>
+        <ol id="tracking-list"></ol>
+      </section>`;
+    }
+
+    function bindTracking(customer) {
+      const key = 'storeasy:demo:tracking:' + customer.id;
+      const form = document.getElementById('tracking-form');
+      const input = document.getElementById('tracking-text');
+      const status = form.querySelector('[role=status]');
+      const list = document.getElementById('tracking-list');
+      document.getElementById('erp-note').textContent = customer.erpNote ?? demoErpNotes[customer.id] ?? customer.note ?? '無備註';
+      function read() {
+        const rows = JSON.parse(localStorage.getItem(key) || '[]');
+        if (!Array.isArray(rows)) throw Error();
+        return rows;
+      }
+      function render(rows) {
+        list.replaceChildren();
+        if (customer.unit && customer.note) rows = [...rows, {at:'原始追蹤紀錄（示範）', text:customer.note}];
+        for (const row of rows) {
+          const entry = document.createElement('li');
+          const meta = document.createElement('small');
+          meta.textContent = row.at + (row.method ? ' · 洽談 ' + row.method : '');
+          const note = document.createElement('p');
+          note.textContent = row.text;
+          entry.append(meta,note);
+          list.append(entry);
+        }
+        list.scrollTop = 0;
+      }
+      try { render(read()); } catch {
+        render([]);
+        status.textContent = '無法讀取本機紀錄，請檢查瀏覽器儲存設定。';
+      }
+      form.onsubmit = event => {
+        event.preventDefault();
+        const text = input.value.trim();
+        if (!text) {
+          status.textContent = '請輸入追蹤內容。';
+          input.focus();
+          return;
+        }
+        const method = form.querySelector('select')?.value || '';
+        const at = new Date().toLocaleString('zh-TW', {timeZone:'Asia/Taipei',hour12:false});
+        try {
+          const rows = [{at,method,text}, ...read()];
+          localStorage.setItem(key, JSON.stringify(rows));
+          render(rows);
+          form.reset();
+          status.textContent = '已儲存至此瀏覽器。';
+        } catch {
+          status.textContent = '未儲存，請先複製內容並檢查瀏覽器儲存設定。';
+        }
+      };
+    }
+
     const demoPlans = {
       // period months, paid periods, monthly rent, payment method
       'ov-1': [6, 2, 2450, '轉帳'], 'ov-2': [3, 3, 1800, '信用卡'],
-      'ov-3': [3, 3, 2200, '轉帳'], 'ov-4': [1, 8, 1600, '現金'],
+      'ov-3': [3, 3, 2200, '國泰分期'], 'ov-4': [1, 8, 1600, '7-11繳款'],
       'ov-5': [1, 12, 3160, '轉帳'], 'ex-1': [6, 2, 2450, '轉帳'],
       'ex-2': [3, 4, 1850, '信用卡'], 'ex-3': [12, 2, 3400, '轉帳'],
-      'ex-4': [1, 14, 1450, '自動扣款'], 'ex-5': [6, 1, 2680, '信用卡']
+      'ex-4': [1, 14, 1450, '全家繳款'], 'ex-5': [6, 1, 2680, '中信分期']
     };
     function paymentHistory(item) {
       const expiry = (item.dueDate || item.lease.split(' ~ ')[1]).replaceAll('/', '-');
@@ -1988,10 +2085,7 @@
               </span>
             </div>
           </div>
-          <div class="p-3.5 rounded-xl bg-slate-900/50 border border-slate-800 text-xs">
-            <span class="text-slate-400 block mb-1">追蹤紀錄與備註</span>
-            <p class="text-slate-200 leading-relaxed">${item.note}</p>
-          </div>
+          ${trackingPanel(item)}
           ${rentalPanel(item)}
         </div>
       `;
@@ -2002,6 +2096,7 @@
         <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition">關閉</button>
       `;
       openModal(`客戶詳細資料 - ${item.name} (${item.unit})`, html, footer);
+      bindTracking(item);
       bindHistory(type, item);
       document.getElementById('modal-body').scrollTop = 0;
     }
@@ -2415,10 +2510,7 @@
             <span class="text-slate-400 block mb-1">預計存放物品</span>
             <p class="text-white font-medium">${lead.items}</p>
           </div>
-          <div class="p-3.5 rounded-xl bg-slate-900/50 border border-slate-800">
-            <span class="text-slate-400 block mb-1">接待與追蹤備註</span>
-            <p class="text-slate-200 leading-relaxed">${lead.note}</p>
-          </div>
+          ${trackingPanel(lead)}
         </div>
       `;
       const footer = `
@@ -2428,6 +2520,7 @@
         <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition">關閉</button>
       `;
       openModal(`候補名單詳細資料 - ${lead.name}`, html, footer);
+      bindTracking(lead);
     }
 
     function convertLeadToTodo(id) {
