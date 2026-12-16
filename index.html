@@ -935,6 +935,16 @@
 
       // 1. Raw 示範 Access Control Logs (Anonymized Mock Data)
       rawAccessRecords: [
+        ...[
+          { name:'許庭安', unit:'QD438', cardNo:'TEST-0009', times:[
+            '10:12:06','10:28:41','11:04:17','11:26:50','12:38:23','12:54:08',
+            '14:07:10','14:31:56','16:02:34','16:23:07','17:40:11','18:05:42'
+          ] },
+          { name:'曾柏翰', unit:'QD451', cardNo:'TEST-0010', times:['19:18:12','21:53:12'] }
+        ].flatMap(({times,...customer}) => times.map((clock,i) => ({
+          ...customer, gate:'土城金城店', status:'卡號正確', dept:i%2 ? '大門-出' : '大門-進',
+          datetime:'2026/12/15 ' + clock
+        }))).map((record,i) => ({...record, seq:49+i})),
         { seq: 1, gate: '土城金城店', status: '卡號正確', name: '邱冠廷', dept: '大門-進', cardNo: 'TEST-0001', datetime: '2026/12/15 23:50:29', unit: 'QD360' },
         { seq: 2, gate: '土城金城店', status: '卡號正確', name: '梁心怡', dept: '大門-出', cardNo: 'TEST-0002', datetime: '2026/12/15 22:25:07', unit: 'QD392' },
         { seq: 3, gate: '土城金城店', status: '卡號正確', name: '梁心怡', dept: '大門-出', cardNo: 'TEST-0002', datetime: '2026/12/15 22:20:05', unit: 'QD392' },
