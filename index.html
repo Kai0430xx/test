@@ -604,7 +604,7 @@
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- ==================== APPLICATION LOGIC & STATE ==================== -->
-  <script src="./kpi.js"></script>
+  <script src="./kpi.js?v=2"></script>
   <script>
     // ---------- STATE DATA ----------
     function buildBranches(source) {
@@ -1000,11 +1000,11 @@
 
     // ---------- HELPER FUNCTIONS ----------
 
-    function getActiveEmergenciesForBranch() {
+    function getActiveEmergenciesForBranch(branchKey = state.branch) {
       return state.emergencies.filter(e => {
         if (e.resolved) return false;
-        if (state.branch === 'all') return true;
-        return e.branchKey === state.branch;
+        if (branchKey === 'all') return true;
+        return e.branchKey === branchKey;
       });
     }
 
@@ -1770,10 +1770,12 @@
       document.getElementById('modal-body').scrollTop = 0;
     }
 
-    function openKpiModal() {
-      const b = state.branches[state.branch];
-      const activeAlerts = getActiveEmergenciesForBranch().length;
-      const reportText = `【收多易迷你倉庫營運 KPI 戰情日報】
+    function openKpiModal() { showKpiReport(); }
+
+    function kpiSummary(branchKey) {
+      const b = state.branches[branchKey];
+      const activeAlerts = getActiveEmergenciesForBranch(branchKey).length;
+      return `【收多易迷你倉庫營運 KPI 戰情日報】
 據點範圍：${b.name} | 即時快照：2026年12月16日（示範）
 ----------------------------------------
 1. 即時出租率：${b.occRate} (${b.occSub1})
@@ -1789,8 +1791,6 @@
    - 15天內即將到期：${expiringWithin(15).length} 筆
    - 待退款未完成：${state.refundList.filter(i => !i.completed).length} 筆 (總計 ${state.refundList.length} 筆)
    - 設備/網路異常未排除：${activeAlerts} 筆`;
-
-      showKpiReport(reportText);
     }
 
     // 4. Vacant Units & Pricing Modal

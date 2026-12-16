@@ -11,12 +11,23 @@ function storeLedger(b, seed) {
     const prevVolume = (i ? volumes[i-1].current : volumes[11].previous).amount;
     const vacant = b.total - used;
     const up = i === 11 ? b.upperVacant : Math.round(vacant * b.upper / b.total);
-    const sold = Math.max(used - before + 1, Math.round(b.total * .06) + n % 4);
+    // Reference store: enquiries, contacts, online visits, walk-ins, units rented.
+    const baseline = [
+      [11,10,6,0,10], [11,10,4,0,4], [5,5,2,0,4], [8,7,3,1,4],
+      [7,6,3,0,3], [10,9,5,1,6], [9,8,4,0,4], [11,9,5,1,6],
+      [6,6,3,0,3], [8,7,4,1,5], [9,8,4,0,4], [10,9,5,0,6]
+    ];
+    const [leads, contacts, tours, direct, rentals] = baseline[i];
+    const scale = Math.sqrt(b.total / 120);
+    const enquiries = seed === 0 ? leads : Math.max(3,Math.round(leads*scale) + n%3 - 1);
+    const contacted = Math.min(enquiries, Math.round(enquiries * contacts / leads));
+    const online = Math.max(1,Math.round(contacted * tours / contacts));
+    const walkIn = seed === 0 ? direct : Number((i+seed)%5 === 0);
+    const visits = online + walkIn;
+    // Multiple units per customer are possible. Reconcile movement with month-end stock.
+    const sold = Math.max(1, used-before+1, Math.round(visits * rentals/(tours+direct)));
     const exits = sold + before - used;
     const soldVolume = Math.max(sold * (7 + n % 5), filled - prevVolume + exits);
-    const online = Math.max(1, sold + n % 5 - 2);
-    const walkIn = (month + seed) % 4;
-    const contacted = online + 2 + n % 5;
     const renew = Math.floor((used - sold) * (.36 + n%6/100));
     const monthly = Math.floor(renew * (.31 + n%7/100));
     const quarter = Math.floor(renew * .22);
@@ -24,24 +35,24 @@ function storeLedger(b, seed) {
     // The dashboard snapshot has one overdue balance, assigned to 土城 for this demo.
     const unpaid = i === 11 ? Number(seed === 0) : n % 4;
     return {
-      month, enquiries: contacted + n%4, contacted, online, walkIn, visits: online + walkIn,
+      month, enquiries, contacted, online, walkIn, visits,
       sold, soldVolume, exits, exitVolume: soldVolume + prevVolume - filled,
       total:b.total, used, before, up, upper:b.upper, down:vacant-up, lower:b.total-b.upper,
       filled, volume:b.volume, sales:revenue[i].current.amount, full:b.amount,
       goal:Math.round(b.amount * (.87 + n%6/100) / 1000)*1000,
-      last:revenue[i].previous.amount, contracts:sold - n%2,
+      last:revenue[i].previous.amount, contracts:Math.min(visits, Math.max(1,sold - n%2)),
       renew, monthly, quarter, half, yearly:renew-monthly-quarter-half,
       insurance:sold*250 + renew*50, penalty:n%3 === 0 ? 300 : 0,
       unpaid, longDebt:unpaid && n%5 === 0 && i !== 11 ? 1 : 0,
-      otp:Math.floor(used * (.8+n%14/100)), marketing:n%3
+      otp:Math.floor(used * (.8+n%14/100)), marketing:Math.min(sold,n%3)
     };
   });
 }
 
-function kpiLedger() {
+function kpiLedger(branchKey = state.branch) {
   const stores = Object.entries(state.branches).filter(([key]) => key !== 'all');
   const books = stores.map(([,b],i) => storeLedger(b,i));
-  if (state.branch !== 'all') return books[stores.findIndex(([key]) => key === state.branch)];
+  if (branchKey !== 'all') return books[stores.findIndex(([key]) => key === branchKey)];
   return books[0].map((row,i) => Object.fromEntries(Object.keys(row).map(key =>
     [key, key === 'month' ? row.month : books.reduce((s,book) => s + book[i][key],0)])));
 }
@@ -86,12 +97,16 @@ function kpiSections(year, reference) {
   ];
 }
 
-function showKpiReport(summary) {
-  const ledger = kpiLedger();
+function showKpiReport() {
   const [year,month] = state.month.split('-').map(Number);
-  const branch = state.branches[state.branch].name;
-  openModal('Storeasy-KPI · '+branch, `
+  const stores = Object.entries(state.branches);
+  const label = key => key === 'all' ? `全部據點（${stores.length-1} 店合計）` : state.branches[key].name;
+  let branch, summary;
+  openModal('Storeasy-KPI 月報', `
     <div class="report-tools">
+      <select id="report-store" aria-label="報表據點">
+        ${stores.map(([key])=>`<option value="${key}">${label(key)}</option>`).join('')}
+      </select>
       <select id="report-period" aria-label="報表期間">
         <option value="0">全年</option>
         ${[1,2,3,4].map(q=>`<option value="${q}">第 ${q} 季（${3*q-2}–${3*q} 月）</option>`).join('')}
@@ -115,10 +130,14 @@ function showKpiReport(summary) {
   period.value = Math.ceil(month/3);
   const table = el('monthly-report');
   el('modal-body').scrollTop = 0;
-  el('modal-body').querySelector('pre').textContent = summary;
+  const store = el('report-store');
+  store.value = state.branch === 'all' ? 'tucheng' : state.branch;
   let grid;
   function draw() {
-    const months = ledger.filter(r=> !+period.value || Math.ceil(r.month/3)===+period.value);
+    branch = label(store.value);
+    summary = kpiSummary(store.value);
+    el('modal-body').querySelector('pre').textContent = summary;
+    const months = kpiLedger(store.value).filter(r=> !+period.value || Math.ceil(r.month/3)===+period.value);
     const sections = kpiSections(year,Number(goal.value));
     grid = [[`Storeasy-KPI · ${branch} · ${year} 年（虛擬資料）`,...months.map(r=>r.month+' 月')]];
     table.replaceChildren();
@@ -151,6 +170,7 @@ function showKpiReport(summary) {
       }
     }
   }
+  store.onchange=draw;
   period.onchange=draw;
   goal.oninput=draw;
   draw();
