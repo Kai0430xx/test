@@ -2491,13 +2491,16 @@
     function analyseAccess(records) {
       const rows = records.map(r => ({...r, day:r.datetime.slice(0,10).replaceAll('/','-'), issues:[]}))
         .sort((a,b) => a.datetime.localeCompare(b.datetime));
-      const inside = new Map(), last = new Map();
+      const inside = new Map(), last = new Map(), apps = new Map();
+      const repeatSeconds = 5;
       const time = r => Date.parse(r.datetime.replaceAll('/','-').replace(' ','T') + '+08:00');
+      const overnight = new Map();
       function missing(r, next) {
+        const context = overnight.get(JSON.stringify([r.gate,r.name,r.unit,r.day])) || '';
         const other = rows.find(x => x.gate === r.gate && x.dept.split('-')[0] === r.dept.split('-')[0]
           && x.name && x.name !== r.name && x.status !== '錯誤' && time(x)>time(r)
           && time(x)-time(r)<=3600000 && (!next || time(x)<time(next)));
-        r.issues.push(['缺少離場紀錄', '請先確認客人是否仍在場，再調閱門口監視器畫面，確認是否門未關或趁下一位客人開門時離場。'
+        r.issues.push(['缺少離場紀錄', context + '此筆進場後沒有對應的離場紀錄。請先確認客人是否仍在場，再調閱門口監視器畫面，確認是否門未關或趁下一位客人開門時離場。'
           + (other ? '可優先查看同門下一筆開門時間 ' + other.datetime + '。' : '若無法確認，請聯絡客人並檢查讀卡機。')]);
       }
       for (const r of rows) {
@@ -2507,29 +2510,52 @@
         }
         if (!r.name || r.status==='遠端開門') continue;
         const key = JSON.stringify([r.gate,r.name,r.unit || r.cardNo]);
+        const app = r.status === '藍芽開門';
+        const door = r.dept.replace(/-(進|出)$/, '');
+        const appKey = JSON.stringify([key,door,r.day]);
+        const group = app ? (apps.get(appKey) || {count:0}) : null;
+        const prior = app ? group.last : last.get(key);
+        const gap = prior && (time(r)-time(prior))/1000;
+        const duplicate = prior && (app || prior.dept === r.dept) && gap <= repeatSeconds;
+        if (app) {
+          group.count++;
+          group.last = r;
+          group.repeated ||= duplicate;
+          apps.set(appKey,group);
+        } else {
+          last.set(key,r);
+        }
+        if (duplicate) {
+          r.issues.push([app ? '疑似 App 連按' : '疑似重複刷卡',
+            `與上一筆 ${prior.datetime.slice(11)} 僅隔 ${gap} 秒。請確認是否因開門延遲而${app ? '多次按下開門' : '再次感應卡片'}。`]);
+          continue;
+        }
+        if (app) continue;
         const previous = inside.get(key);
         if (r.dept.endsWith('-進')) {
           if (previous) {
-            if (time(r)-time(previous)<=60000) {
-              r.issues.push(['短時間重複進場','確認是否重刷或第一次未開門，請調閱該時段的門口影像。']);
-              continue;
-            }
             missing(previous,r);
             r.issues.push(['連續進場','上次進場為 ' + previous.datetime + '。請確認上次是否跟隨他人離場，或出口刷卡未上傳。']);
           }
           inside.set(key,r);
         } else if (r.dept.endsWith('-出')) {
           if (previous) {
+            if (previous.day !== r.day) {
+              overnight.set(JSON.stringify([r.gate,r.name,r.unit,r.day]),
+                `當天 ${r.datetime.slice(11)} 的離場接續 ${previous.datetime} 的進場。`);
+            }
             inside.delete(key);
           } else {
-            const repeat = last.get(key)?.dept.endsWith('-出');
+            const repeat = prior?.dept.endsWith('-出');
             r.issues.push([repeat ? '連續離場' : '缺少進場紀錄', '請回看入口影像，確認是否跟隨他人進場或門未關，並核對前一天紀錄、出口重刷及設備同步狀況。']);
           }
-        } else {
-          r.issues.push(['開門方向不明','請比對門口影像與 App 開門時間，確認實際進出方向及人數。']);
-          continue;
         }
-        last.set(key,r);
+      }
+      for (const group of apps.values()) {
+        if (group.count % 2) {
+          group.last.issues.push(['App 開門次數為奇數',
+            `當天同一門口共 ${group.count} 筆。${group.repeated ? '請先排除連按，再' : '請'}核對跨日紀錄、刷卡及監視器，確認是否隨他人進出。`]);
+        }
       }
       inside.forEach(r => missing(r));
       return rows.reverse();
@@ -2552,7 +2578,7 @@
             <button type="button" id="gate-day" class="text-sky-300">只查單日</button>
             <button type="reset" class="text-slate-400">重設</button>
           </div>
-          <p class="text-slate-400 leading-relaxed">可查 2026/12/09 至 12/15 的虛擬紀錄。系統依門禁紀錄提示異常，實際進出情況請調閱監視器確認。</p>
+          <p class="text-slate-400 leading-relaxed">可查 2026/12/09 至 12/15 的虛擬紀錄。App 依每日同一門口的開門次數判斷。奇數、5 秒內連按或同方向重複刷卡會提示查核。</p>
         </form>
         <div id="gate-results" class="space-y-3 mt-4 text-xs"></div>`);
       const form = document.getElementById('gate-query');
