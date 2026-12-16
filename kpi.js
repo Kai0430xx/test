@@ -44,7 +44,7 @@ function storeLedger(b, seed) {
       renew, monthly, quarter, half, yearly:renew-monthly-quarter-half,
       insurance:sold*250 + renew*50, penalty:n%3 === 0 ? 300 : 0,
       unpaid, longDebt:unpaid && n%5 === 0 && i !== 11 ? 1 : 0,
-      otp:Math.floor(used * (.8+n%14/100)), marketing:Math.min(sold,n%3)
+      otp:Math.floor(used * (.8+n%14/100))
     };
   });
 }
@@ -58,7 +58,7 @@ function kpiLedger(branchKey = state.branch) {
 }
 
 function kpiSections(year, reference) {
-  const percent = (a,b) => b ? (100*a/b).toFixed(2)+'%' : '—';
+  const percent = (a,b,digits=2) => b ? (100*a/b).toFixed(digits)+'%' : '—';
   const money = n => '$'+n.toLocaleString('en-US');
   const ratio = (a,b) => a+' / '+b;
   const renewal = key => r => ratio(r[key],r.renew);
@@ -71,14 +71,14 @@ function kpiSections(year, reference) {
       ['線上轉換率',r=>percent(r.online,r.enquiries)],['成交轉換率',r=>percent(r.sold,r.visits)]
     ]],
     ['02　出租狀況 · Occupancy', [
-      ['可出租總倉位','total'],['已出租倉位','used'],['出租率',r=>percent(r.used,r.total)],
+      ['可出租總倉位','total'],['已出租倉位','used'],['可用空倉',r=>r.total-r.used],['出租率',r=>percent(r.used,r.total,1)],
       ['未出租上層／總上層倉位',r=>ratio(r.up,r.upper)],['未出租下層／總下層倉位',r=>ratio(r.down,r.lower)],
-      ['已出租材積／總材積（才）',r=>ratio(r.filled,r.volume)],['材積出租率',r=>percent(r.filled,r.volume)],
+      ['已出租材積／總材積（才）',r=>ratio(r.filled,r.volume)],['材積出租率',r=>percent(r.filled,r.volume,1)],
       ['出租率月成長率',r=>percent(r.used-r.before,r.before)]
     ]],
     ['03　租金收入 · Rental Rates & Income', [
       [year+' 年當月業績',r=>money(r.sales)],['總倉金額',r=>money(r.full)],
-      ['當月業績完成率',r=>percent(r.sales,r.full)],['今年自我目標業績',r=>money(r.goal)],
+      ['當月業績完成率',r=>percent(r.sales,r.full,1)],['今年自我目標業績',r=>money(r.goal)],
       ['自我目標達成率',r=>percent(r.sales,r.goal)],
       ...(reference>0 ? [['參考目標 '+money(reference)+' 達成率',r=>percent(r.sales,reference)]] : []),
       [(year-1)+' 年當月業績',r=>money(r.last)],[(year-1)+' 年當月業績完成率',r=>percent(r.last,r.full)],
@@ -92,7 +92,7 @@ function kpiSections(year, reference) {
     ['05　其他表現 · Others', [
       ['逾期未繳數量','unpaid'],['逾期未繳率',r=>percent(r.unpaid,r.used)],
       ['逾期未繳超過 3 個月的倉位數量','longDebt'],['下載 OTP 客數','otp'],
-      ['下載 OTP 轉換率',r=>percent(r.otp,r.used)],['當月行銷入倉素材（倉位）','marketing']
+      ['下載 OTP 轉換率',r=>percent(r.otp,r.used)]
     ]]
   ];
 }
@@ -114,6 +114,7 @@ function showKpiReport() {
       <label>參考目標 $ <input id="report-goal" type="number" min="1" value="240096"></label>
       <span>${year} 年 · 虛擬資料</span>
     </div>
+    <p class="text-xs text-slate-400">首頁即時數字對應 12 月快照，其他月份為歷史模擬值。切換據點會同步更新首頁。</p>
     <details class="report-notes"><summary>計算方式與示範假設</summary>
       <p>線上轉換率＝線上轉來訪 ÷ 線上詢問。成交轉換率＝新入倉 ÷ 實際參觀，一人租多倉時可超過 100%。</p>
       <p>出租率月成長率＝本月出租率 ÷ 上月出租率 − 1，1 月與去年 12 月比較。上下層分別列出空倉數與總數。</p>
@@ -131,7 +132,7 @@ function showKpiReport() {
   const table = el('monthly-report');
   el('modal-body').scrollTop = 0;
   const store = el('report-store');
-  store.value = state.branch === 'all' ? 'tucheng' : state.branch;
+  store.value = state.branch;
   let grid;
   function draw() {
     branch = label(store.value);
@@ -170,7 +171,11 @@ function showKpiReport() {
       }
     }
   }
-  store.onchange=draw;
+  store.onchange = () => {
+    el('branch-select').value = store.value;
+    handleBranchChange(store.value, false);
+    draw();
+  };
   period.onchange=draw;
   goal.oninput=draw;
   draw();
