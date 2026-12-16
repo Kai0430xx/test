@@ -163,15 +163,13 @@
     }
     button[form=reminder]:disabled { opacity:.45; cursor:not-allowed; }
     #modal-footer:has([form=reminder]) { flex-wrap:wrap; }
-    .follow-card { background:#142136; border:1px solid #293951; border-radius:12px; padding:12px; font-size:12px; cursor:pointer; }
+    .follow-card { display:flex; align-items:center; background:#142136; border:1px solid #293951; border-radius:12px; padding:0 10px; gap:10px; font-size:12px; }
     .follow-card:hover { border-color:#4794bf; }
-    .follow-line,.follow-line label,.follow-tip { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-    .follow-line strong { color:white; font-size:14px; }
-    .follow-line b { margin-left:auto; color:#fcd34d; }
-    .late .follow-line b { color:#fda4af; }
-    .follow-card p { color:#c2cede; margin-top:5px; line-height:1.55; }
-    .follow-tip { margin-top:9px; justify-content:space-between; color:#7dd3fc; font-weight:600; }
-    .follow-tip button+button { padding:4px 8px; border-radius:7px; background:#153e56; }
+    .follow-card button { flex:1; display:flex; align-items:center; gap:8px; min-width:0; padding:11px 0; color:#b7c6d9; }
+    .follow-card strong { color:white; font-size:14px; white-space:nowrap; }
+    .follow-card b { margin-left:auto; text-align:right; color:#fcd34d; }
+    .follow-card.late b { color:#fda4af; }
+    .follow-card button::after { content:"›"; font-size:18px; line-height:1; }
     .rental { background:#10243a; border:1px solid #265471; padding:16px; border-radius:14px; line-height:1.65; overflow-wrap:anywhere; }
     .rental > * + * { margin-top:9px; }
     .rental details { border-top:1px solid #314860; padding-top:8px; font-size:13px; }
@@ -1024,24 +1022,14 @@
 
     function followUpCard(item, type) {
       const overdue = type === 'overdue';
-      const {title, reason, records, streak, text} = analyzeRental(item);
-      const last = records[0];
-      const status = overdue ? `逾期 ${item.days} 天` : `${item.dueDate.slice(5)} 到期 · 剩 ${item.daysLeft} 天`;
-      const balance = item.unpaid ? `待核對 $${item.unpaid.toLocaleString()}` : '無欠款';
-      const history = last ? `${streak ? '連續月繳 ' + streak + ' 個月' : records.length + ' 期紀錄'} · 上次${last.method} $${last.amount.toLocaleString()}` : '無付款紀錄';
-      return `<div class="follow-card ${overdue ? 'late' : ''}" onclick="openCustomerDetail('${type}', '${item.id}')">
-        <div class="follow-line">
-          <label onclick="event.stopPropagation()"><input type="checkbox" class="custom-cb" ${item.checked ? 'checked' : ''}
-            onchange="${overdue ? 'toggleOverdueCheck' : 'toggleExpiringCheck'}('${item.id}')" aria-label="標記${item.name}已聯繫">
-            <strong>${item.name}</strong></label>
-          <span>${item.unit}</span><b>${status}</b>
-        </div>
-        <p>${history}${overdue ? ' · ' + balance : ''}</p>
-        <div class="follow-tip">
-          <button onclick="event.stopPropagation();openCustomerDetail('${type}', '${item.id}')">建議 · ${title} ›</button>
-          ${text ? `<button onclick="event.stopPropagation();openReminder('${type}', '${item.id}', true)">套用訊息</button>` : ''}
-        </div>
-        <p>${reason}</p>
+      const balance = item.unpaid ? ` · 未繳 $${item.unpaid.toLocaleString()}` : '';
+      const status = overdue ? `逾期 ${item.days} 天${balance}` : `${item.dueDate.slice(5)} 到期 · 剩 ${item.daysLeft} 天`;
+      return `<div class="follow-card ${overdue ? 'late' : ''}">
+        <input type="checkbox" class="custom-cb" ${item.checked ? 'checked' : ''}
+          onchange="${overdue ? 'toggleOverdueCheck' : 'toggleExpiringCheck'}('${item.id}')" aria-label="標記${item.name}已聯繫">
+        <button type="button" onclick="openCustomerDetail('${type}', '${item.id}')">
+          <strong>${item.name}</strong><span>${item.unit}</span><b>${status}</b>
+        </button>
       </div>`;
     }
 
