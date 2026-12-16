@@ -163,6 +163,13 @@
     }
     button[form=reminder]:disabled { opacity:.45; cursor:not-allowed; }
     #modal-footer:has([form=reminder]) { flex-wrap:wrap; }
+    .rental { background:#10243a; border:1px solid #265471; padding:16px; border-radius:14px; line-height:1.65; overflow-wrap:anywhere; }
+    .rental > * + * { margin-top:9px; }
+    .rental details { border-top:1px solid #314860; padding-top:8px; font-size:13px; }
+    .rental summary { cursor:pointer; color:#bae6fd; }
+    .rental ol { max-height:200px; overflow:auto; }
+    .rental li { padding:6px; border-bottom:1px solid #314860; }
+    .rental input { max-width:100%; }
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-sky-500/30 selection:text-sky-200">
@@ -1733,6 +1740,115 @@
       openModal('空倉分布及價格範例', html);
     }
 
+    // One settled payment per rental period. Dates use half-open intervals [start, end).
+    const longRentalMonths = 6;
+    let importedHistory = null;
+    const methods = ['轉帳', '信用卡', '現金', '自動扣款', '其他'];
+    const demoPlans = {
+      // period months, paid periods, monthly rent, payment method
+      'ov-1': [6, 2, 2450, '轉帳'], 'ov-2': [3, 3, 1800, '信用卡'],
+      'ov-3': [3, 3, 2200, '轉帳'], 'ov-4': [1, 8, 1600, '現金'],
+      'ov-5': [1, 12, 3160, '轉帳'], 'ex-1': [6, 2, 2450, '轉帳'],
+      'ex-2': [3, 4, 1850, '信用卡'], 'ex-3': [12, 2, 3400, '轉帳'],
+      'ex-4': [1, 14, 1450, '自動扣款'], 'ex-5': [6, 1, 2680, '信用卡']
+    };
+    function paymentHistory(item) {
+      const expiry = (item.dueDate || item.lease.split(' ~ ')[1]).replaceAll('/', '-');
+      if (importedHistory) {
+        return importedHistory.filter(r => r.customerId === item.id && r.unit === item.unit && r.end <= expiry)
+          .sort((a,b) => b.end.localeCompare(a.end));
+      }
+      if (!demoPlans[item.id]) return [];
+      const [months, count, rent, method] = demoPlans[item.id];
+      function date(offset) {
+        const d = new Date(expiry);
+        d.setUTCMonth(d.getUTCMonth() - offset * months);
+        return d.toISOString().slice(0,10);
+      }
+      return Array.from({length:count}, (_,i) => ({
+        start:date(i+1), end:date(i), paidOn:date(i+1), amount:rent*months, method
+      }));
+    }
+
+    function analyzeRental(item) {
+      const records = paymentHistory(item);
+      let cursor = (item.dueDate || item.lease.split(' ~ ')[1]).replaceAll('/', '-');
+      let streak = 0;
+      for (const r of records) {
+        const start = new Date(r.start);
+        const end = new Date(r.end);
+        const months = (end.getUTCFullYear() - start.getUTCFullYear()) * 12 + end.getUTCMonth() - start.getUTCMonth();
+        const lastDay = new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth()+1, 0)).getUTCDate();
+        if (r.end !== cursor || months !== 1 || end.getUTCDate() !== Math.min(start.getUTCDate(), lastDay)) break;
+        cursor = r.start;
+        streak++;
+      }
+      const advice = (title, reason, text) => ({records, streak, title, reason, text});
+      if (item.unpaid > 0) return advice('先核對欠款',
+        `逾期 ${item.days} 天，未繳 NT$${item.unpaid.toLocaleString()}。先確認入帳與追蹤紀錄，再討論續租。`,
+        `您的 ${item.unit} 倉位尚有 NT$${item.unpaid.toLocaleString()} 待核對，若已付款，請回覆付款日期以便查帳。`);
+      if (!records.length) return advice('先確認租用需求', '沒有相符的付款紀錄，請確認目前方案及繳費方式。', '');
+      const last = records[0];
+      if (item.checked) return advice('跟進上次聯繫結果', '已標記聯繫，請先核對備註與續約進度，避免重複提醒。',
+        `想跟您確認 ${item.unit} 倉位的續租安排，請問有需要我們協助的地方嗎？`);
+      if (streak >= longRentalMonths) return advice('推薦長租分期',
+        `已連續月繳 ${streak} 個月，最近一次以${last.method}支付。若仍需使用半年以上，可比較半年或一年合約的分期總額與現行月租，先確認費用及提前退租條件。`,
+        `您的 ${item.unit} 倉位已連續月繳 ${streak} 個月。若預計繼續使用半年以上，是否需要我們提供半年或一年長租分期方案，讓您比較每期費用與合約總額？`);
+      return advice('確認續租與付款安排',
+        `最近一次以${last.method}付款。先確認使用期限、倉位大小與付款方式是否需要調整。`,
+        `請問您的 ${item.unit} 倉位是否需要續租？若想調整租期、倉位或付款方式，歡迎告訴我們。`);
+    }
+
+    function rentalPanel(item) {
+      const {records, title, reason, text} = analyzeRental(item);
+      const last = records[0];
+      return `<section class="rental">
+        <p class="text-xs text-slate-300">客戶編號 ${item.id} · ${importedHistory ? '本機匯入紀錄' : '示範付款紀錄'} · 規則建議</p>
+        <h4 class="text-base font-semibold text-sky-300">${title}</h4>
+        <p>${reason}</p>
+        ${text ? '<button id="use-advice" class="text-sky-300 font-semibold">套用建議至簡訊／Email →</button>' : ''}
+        ${last ? `<p>最近付款　${last.paidOn} · ${last.method} · NT$${last.amount.toLocaleString()}</p>
+        <details><summary>查看租期與付款紀錄（${records.length} 筆）</summary>
+          <ol>${records.map(r => `<li>${r.start} ～ ${r.end}<br>${r.paidOn}　${r.method}　NT$${r.amount.toLocaleString()}</li>`).join('')}</ol>
+        </details>` : ''}
+        <details><summary>匯入付款紀錄（JSON）</summary>
+          <p>每筆代表一段已繳租期，結束日為下一期起日。按客戶編號與倉位配對。僅在此分頁使用，重新整理即清除。請勿上傳真實個資至公開儲存庫。</p>
+          <code>[{"customerId":"${item.id}","unit":"${item.unit}","start":"2026-10-01","end":"2026-11-01","paidOn":"2026-10-01","method":"轉帳","amount":1500}]</code>
+          <p>付款方式：${methods.join('、')}</p>
+          <input type="file" id="payments" accept=".json">
+          <p role="alert" class="text-amber-300"></p>
+          ${importedHistory ? '<button id="reset-history">恢復示範紀錄</button>' : ''}
+        </details>
+      </section>`;
+    }
+
+    function bindHistory(type, item) {
+      const panel = document.querySelector('.rental');
+      const use = panel.querySelector('#use-advice');
+      if (use) use.onclick = () => openReminder(type, item.id, true);
+      const reset = panel.querySelector('#reset-history');
+      if (reset) reset.onclick = () => { importedHistory = null; openCustomerDetail(type,item.id); };
+      panel.querySelector('#payments').onchange = async event => {
+        const file = event.target.files[0];
+        if (!file) return;
+        try {
+          const rows = JSON.parse(await file.text());
+          const validDate = d => typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d) &&
+            new Date(d).toISOString().slice(0,10) === d;
+          if (!Array.isArray(rows) || !rows.length || !rows.every(r =>
+            typeof r.customerId === 'string' && typeof r.unit === 'string' &&
+            [r.start,r.end,r.paidOn].every(validDate) && r.start < r.end &&
+            methods.includes(r.method) && Number.isSafeInteger(r.amount) && r.amount > 0))
+            throw Error();
+          if (!panel.isConnected) return;
+          importedHistory = rows;
+          openCustomerDetail(type,item.id);
+        } catch {
+          panel.querySelector('[role=alert]').textContent = '匯入失敗，請檢查格式、日期、付款方式及金額。原資料已保留。';
+        }
+      };
+    }
+
     // 5. Overdue & Expiring Customer Detail Modal
     function openCustomerDetail(type, id) {
       const list = type === 'overdue' ? state.overdueList : state.expiringList;
@@ -1774,6 +1890,7 @@
             <span class="text-slate-400 block mb-1">追蹤紀錄與備註</span>
             <p class="text-slate-200 leading-relaxed">${item.note}</p>
           </div>
+          ${rentalPanel(item)}
         </div>
       `;
       const footer = `
@@ -1783,9 +1900,11 @@
         <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition">關閉</button>
       `;
       openModal(`客戶詳細資料 - ${item.name} (${item.unit})`, html, footer);
+      bindHistory(type, item);
+      document.getElementById('modal-body').scrollTop = 0;
     }
 
-    function openReminder(type, id) {
+    function openReminder(type, id, useAdvice = false) {
       const overdue = type === 'overdue';
       const item = (overdue ? state.overdueList : state.expiringList).find(row => row.id === id);
       const expiry = overdue ? item.lease.split(' ~ ')[1] : item.dueDate;
@@ -1798,6 +1917,11 @@
       if (item.unpaid > 0) templates.unshift(['繳費提醒',
         `您的 ${item.unit} 倉位尚有 NT$${item.unpaid.toLocaleString('en-US')} 未繳，請協助繳款。如已付款，請聯繫我們核對。`]);
 
+      const advice = analyzeRental(item);
+      if (advice.text && (!item.unpaid || useAdvice)) {
+        if (item.unpaid) templates.shift();
+        templates.unshift([advice.title, advice.text]);
+      }
       openModal('發送簡訊／Email', `
         <form id="reminder" autocomplete="off">
           <p>${item.name} · ${item.unit} ｜ 租約到期日 ${expiry}</p>
@@ -1822,6 +1946,7 @@
         </form>`, `
         <button id="return-customer" class="text-sm text-slate-300">返回客戶資料</button>
         <button form="reminder" disabled class="px-4 py-2 rounded-xl text-sm font-semibold bg-sky-400 text-sky-950">發送</button>`);
+      document.getElementById('modal-body').scrollTop = 0;
       const form = document.getElementById('reminder');
       const {channel, recipient, template, subject, message} = form.elements;
       const send = document.querySelector('button[form="reminder"]');
@@ -1846,7 +1971,7 @@
           else recipient.pattern = '[+]?[0-9][0-9 \\-]{6,18}[0-9]';
           subject.parentElement.hidden = !email();
           subject.required = email();
-          template.value = '';
+          template.value = useAdvice && advice.text ? '0' : '';
           send.textContent = email() ? '發送 Email' : '發送簡訊';
         }
         if (event.target === template || event.target.name === 'channel') {
