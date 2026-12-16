@@ -1351,6 +1351,7 @@
     // ---------- MODALS ----------
 
     function openModal(title, bodyHtml, footerHtml = '') {
+      clearInterval(cameraTimer);
       document.getElementById('modal-title').textContent = title;
       document.getElementById('modal-body').innerHTML = bodyHtml;
       document.getElementById('modal-footer').innerHTML = footerHtml || `
@@ -1360,6 +1361,7 @@
     }
 
     function closeModal() {
+      clearInterval(cameraTimer);
       document.getElementById('modal-backdrop').classList.add('hidden');
     }
 
@@ -1368,6 +1370,114 @@
     }
 
     // 1. Remote Unlock Modal (開門開櫃 + 即時寫入 示範 門禁紀錄)
+    let cameraTimer;
+    function startCameraPreview() {
+      const branch = document.getElementById('unlock-branch');
+      const target = document.getElementById('unlock-target');
+      const canvas = document.getElementById('camera-view');
+      const ctx = canvas.getContext('2d');
+      const clock = new Intl.DateTimeFormat('zh-TW', {
+        timeZone:'Asia/Taipei', hourCycle:'h23', hour:'2-digit', minute:'2-digit', second:'2-digit'
+      });
+      function changeCamera() {
+        clearInterval(cameraTimer);
+        const site = branch.selectedIndex;
+        const door = target.selectedIndex;
+        const [kind, unit] = target.value.split('|');
+        const name = branch.value + ' · ' + (unit ? '倉位 ' + unit : kind);
+        canvas.setAttribute('aria-label', name + ' 模擬監視器畫面');
+        document.getElementById('camera-name').textContent = name;
+        const color = ['#297990','#c27a36','#30827a','#486895','#a95145','#44755f','#916432','#61739c','#587886'][site];
+        const scene = document.createElement('canvas');
+        scene.width = canvas.width;
+        scene.height = canvas.height;
+        const c = scene.getContext('2d');
+        const rect = (x,y,w,h,fill) => { c.fillStyle=fill; c.fillRect(x,y,w,h); };
+        function gradient(y, h, a, b) {
+          const g = c.createLinearGradient(0,y,0,y+h);
+          g.addColorStop(0,a); g.addColorStop(1,b);
+          return g;
+        }
+        function line(x,y,X,Y,color,width=1) {
+          c.beginPath(); c.moveTo(x,y); c.lineTo(X,Y);
+          c.strokeStyle=color; c.lineWidth=width; c.stroke();
+        }
+        // Fixed high-angle view with a different vanishing point per camera.
+        const x = 480 + (site%3-1)*65 + (door-2)*22;
+        const floor = 246;
+        rect(0,0,960,floor,gradient(0,floor,'#6b7678','#dfe3dd'));
+        rect(0,floor,960,174,gradient(floor,175,'#687477','#b1bab7'));
+        for(let i=-8;i<=8;i++) line(x+i*74,floor,x+i*203,420,'#535f6166');
+        for(const y of [261,282,311,354,417]) line(0,y,960,y,'#55606480');
+        for(const sign of [-1,1]) {
+          line(x+sign*210,floor,x+sign*380,420,'#e4bf62',5);
+          for(let j=0;j<4;j++){
+            const edge=x+sign*(203+j*60);
+            const top=24-j*34, bottom=floor+j*44;
+            const left=sign<0?edge-58:edge;
+            rect(left,top,58,bottom-top,'#444f54');
+            rect(left+4,top+7,50,bottom-top-15,color);
+            for(let y=top+12;y<bottom-10;y+=8) line(left+4,y,left+54,y+5,'#18293155',2);
+            rect(left+22,top+80,16,27,'#e6e3d8');
+            rect(left+23,top+112,10,6,'#273036');
+          }
+        }
+        rect(x-202,0,404,floor,gradient(0,floor,'#9ba4a3','#dce0d7'));
+        rect(x-202,154,404,20,color);
+        rect(x-202,232,404,14,'#465356');
+        const w = [244,330,174,174,174][door];
+        const left=x-w/2;
+        rect(left-9,39,w+18,207,'#2b3538');
+        if (!door) {
+          rect(left,47,w,193,gradient(47,193,'#476573','#a1c4ce'));
+          for(let i=0;i<6;i++) rect(left+i*42,120-i%3*14,37,70+i%3*14,'#60737b');
+          rect(left,190,w,50,'#859399');
+          rect(left,148,w,18,color);
+          for(const dx of [-5,5]) rect(x+dx-2,47,4,193,'#2c373c');
+          for(const dx of [-16,16]) rect(x+dx,138,4,49,'#e8ecea');
+          rect(x-105,249,210,30,'#39464b');
+        } else {
+          rect(left,48,w,193,door===1?'#808b91':color);
+          for(let y=52;y<240;y+=8) {
+            rect(left,y,w,2,'#16232f66'); rect(left,y+2,w,1,'#ffffff50');
+          }
+          rect(x-57,96,114,40,'#f2f1e8');
+          c.fillStyle='#1e303b'; c.font='bold 25px monospace'; c.textAlign='center';
+          c.fillText(unit || 'B1',x,124);
+          rect(x-21,207,42,6,'#202d33');
+          if(door===1) for(const dx of [-178,178]){
+            rect(x+dx,185,10,74,'#f5c243');
+            for(let y=195;y<250;y+=20) rect(x+dx,y,10,9,'#222');
+          }
+        }
+        c.shadowBlur=24; c.shadowColor='#fff';
+        rect(x-95,12,190,8,'#fff'); c.shadowBlur=0;
+        const shade=c.createRadialGradient(x,175,120,480,210,525);
+        shade.addColorStop(0,'#15293200'); shade.addColorStop(1,'#08111bbb');
+        rect(0,0,960,420,shade);
+        function frame() {
+          ctx.drawImage(scene,0,0);
+          // A simulated floor cleaner crosses the foreground.
+          const t=Date.now()/1000;
+          const cx=480+Math.sin(t/7+site+door)*284;
+          const cy=343+Math.cos(t/7+site+door)*32;
+          for(const [offset,fill,rx,ry] of [[6,'#0004',47,21],[0,'#17242a',40,18],[-9,'#364248',40,18],[-13,'#c5cecd',38,16],[-15,'#455259',15,7]]) {
+            ctx.fillStyle=fill;ctx.beginPath();ctx.ellipse(cx,cy+offset,rx,ry,0,0,Math.PI*2);ctx.fill();
+          }
+          ctx.fillStyle='#0000000d';
+          for(let y=0;y<420;y+=3) ctx.fillRect(0,y,960,1);
+          ctx.fillStyle='#08111baf';ctx.fillRect(12,12,196,34);
+          ctx.fillStyle='#fff';ctx.font='bold 19px monospace';
+          ctx.fillText(`CAM 0${site+1}-0${door+1}`,24,36);
+          document.getElementById('camera-time').textContent=clock.format(new Date());
+        }
+        frame();
+        cameraTimer=setInterval(frame,100);
+      }
+      branch.onchange=target.onchange=changeCamera;
+      changeCamera();
+    }
+
     function openUnlockModal() {
       const html = `
         <div class="space-y-4">
@@ -1376,11 +1486,8 @@
             <div>
               <label class="block text-xs font-semibold text-slate-300 mb-1.5">門別 / 據點</label>
               <select id="unlock-branch" class="w-full bg-[#0d1422] border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
-                <option value="土城金城店">土城金城店</option>
-                <option value="台北重慶店場">台北重慶店場</option>
-                <option value="中和三店">中和三店</option>
-                <option value="新莊公園店">新莊公園店</option>
-                <option value="高雄復興店">高雄復興店</option>
+                ${Object.entries(state.branches).filter(([key]) => key !== 'all').map(([key,b]) =>
+                  `<option ${key === state.branch ? 'selected' : ''}>${b.name}</option>`).join('')}
               </select>
             </div>
             <div>
@@ -1394,6 +1501,14 @@
               </select>
             </div>
           </div>
+          <figure style="background:#080f1b;border:1px solid #35465b;border-radius:12px;overflow:hidden">
+            <figcaption style="display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;padding:10px 12px;font-size:12px">
+              <strong id="camera-name" aria-live="polite"></strong>
+              <span class="text-amber-300">● 模擬監視器</span>
+              <time id="camera-time" style="margin-left:auto;font-variant-numeric:tabular-nums"></time>
+            </figcaption>
+            <canvas role="img" id="camera-view" width="960" height="420" style="display:block;width:100%;max-height:40vh;object-fit:contain"></canvas>
+          </figure>
           <div>
             <label class="block text-xs font-semibold text-slate-300 mb-1.5">開門原因備註</label>
             <input id="unlock-reason" type="text" placeholder="例如：客戶忘記帶卡、帶看展示、廠商維修..."
@@ -1406,6 +1521,8 @@
         <button onclick="executeRemoteUnlock()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition">確認遠端開啟</button>
       `;
       openModal('遠端開門 / 開倉控制', html, footer);
+      document.getElementById('modal-body').scrollTop = 0;
+      startCameraPreview();
     }
 
     function executeRemoteUnlock() {
