@@ -285,7 +285,7 @@
         </button>
 
         <!-- Red Button: 緊急通知 -->
-        <button id="emergency-btn" onclick="openEmergencyModal()"
+        <button id="emergency-btn" title="全部據點未排除的緊急通知" onclick="openEmergencyModal(true)"
           class="emergency-glow inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-rose-100 bg-rose-950/85 hover:bg-rose-900/90 border border-rose-500/60 transition active:scale-[0.98]">
           <svg class="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
@@ -410,7 +410,7 @@
       </div>
     </section>
 
-    <p class="text-xs text-slate-400">全站虛擬資料 · 未連接 ERP · 2026/12/16 快照｜據點篩選適用於 KPI 與異常通知，月份用於年度比較。下方營運清單為跨店資料。</p>
+    <p class="text-xs text-slate-400">全站虛擬資料 · 未連接 ERP · 2026/12/16 快照｜首頁據點篩選適用於 KPI，緊急通知顯示全店未排除總數，月份用於年度比較。下方營運清單為跨店資料。</p>
     <!-- ==================== 3. MIDDLE ROW: 3 OPERATIONAL LISTS ==================== -->
     <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
 
@@ -661,6 +661,7 @@
       todoFilter: '預約',
       accessDate: '2026-12-15',
       emergencyFilter: 'all',
+      emergencyBranch: 'all',
       accessStatusFilter: 'all',
       accessSearchQuery: '',
       unmaskedAccounts: {},
@@ -1009,7 +1010,7 @@
     }
 
     function updateEmergencyBadgeUI() {
-      const activeList = getActiveEmergenciesForBranch();
+      const activeList = getActiveEmergenciesForBranch('all');
       const count = activeList.length;
       const badge = document.getElementById('emergency-badge');
       const btn = document.getElementById('emergency-btn');
@@ -1579,8 +1580,13 @@
       openEmergencyModal();
     }
 
-    function openEmergencyModal() {
-      const allBranchItems = state.emergencies.filter(e => state.branch === 'all' || e.branchKey === state.branch);
+    function openEmergencyModal(reset = false) {
+      if (reset) {
+        state.emergencyBranch = 'all';
+        state.emergencyFilter = 'all';
+      }
+      const allBranchItems = state.emergencies.filter(e =>
+        state.emergencyBranch === 'all' || e.branchKey === state.emergencyBranch);
       const filtered = allBranchItems.filter(e => {
         if (state.emergencyFilter === 'all') return true;
         return e.category === state.emergencyFilter;
@@ -1590,7 +1596,12 @@
       const html = `
         <div class="space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="inline-flex rounded-lg bg-[#0d1422] p-0.5 border border-slate-700/80 text-xs">
+            <select id="alert-store" aria-label="緊急通知據點" class="bg-[#0d1422] rounded-lg p-2 text-sm"
+              onchange="state.emergencyBranch=this.value; setEmergencyModalFilter('all')">
+              ${Object.entries(state.branches).map(([key,b]) =>
+                `<option value="${key}" ${key === state.emergencyBranch ? 'selected' : ''}>${b.name}</option>`).join('')}
+            </select>
+            <div class="inline-flex flex-wrap rounded-lg bg-[#0d1422] p-0.5 border border-slate-700/80 text-xs">
               <button onclick="setEmergencyModalFilter('all')" class="px-3 py-1 rounded-md font-semibold transition ${state.emergencyFilter === 'all' ? 'bg-rose-500/25 text-rose-200 border border-rose-500/40' : 'text-slate-400 hover:text-white'}">
                 全部異常 (${allBranchItems.length})
               </button>
@@ -1645,7 +1656,8 @@
           </div>
         </div>
       `;
-      openModal('收多易內部通知 — 設備與環境異常明細', html);
+      openModal('緊急通知 · 設備與環境異常', html);
+      if (reset) document.getElementById('modal-body').scrollTop = 0;
     }
 
     function resolveEmergency(id) {
