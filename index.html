@@ -154,6 +154,15 @@
     .year-plot span { position:absolute; top:calc(100% + 4px); font-size:11px; }
     .year-plot [aria-pressed=true] { background:#ffffff12; color:var(--accent); font-weight:bold; }
     .year-chart output { display:block; text-align:center; color:#e2edf9; line-height:1.8; }
+    #reminder fieldset, #reminder label { display:block; margin:14px 0; }
+    #reminder fieldset label { display:inline-block; padding:10px 20px; margin:8px 6px 0 0; border:1px solid #40516c; border-radius:12px; cursor:pointer; }
+    #reminder label:has(:checked) { color:#7dd3fc; border-color:#38bdf8; background:#132e47; }
+    #reminder input:not([type=radio]), #reminder select, #reminder textarea {
+      display:block; width:100%; padding:10px; margin-top:6px; background:#0c1628;
+      color:white; border:1px solid #40516c; border-radius:10px; font-size:16px;
+    }
+    button[form=reminder]:disabled { opacity:.45; cursor:not-allowed; }
+    #modal-footer:has([form=reminder]) { flex-wrap:wrap; }
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-sky-500/30 selection:text-sky-200">
@@ -1768,12 +1777,93 @@
         </div>
       `;
       const footer = `
-        <button onclick="showToast('已發送 LINE 官方帳號續約/繳費提醒給 ${item.name}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/40 transition">
-          發送 LINE 提醒
+        <button onclick="openReminder('${type}', '${id}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/40 transition">
+          發送簡訊／Email
         </button>
         <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition">關閉</button>
       `;
       openModal(`客戶詳細資料 - ${item.name} (${item.unit})`, html, footer);
+    }
+
+    function openReminder(type, id) {
+      const overdue = type === 'overdue';
+      const item = (overdue ? state.overdueList : state.expiringList).find(row => row.id === id);
+      const expiry = overdue ? item.lease.split(' ~ ')[1] : item.dueDate;
+      const contract = `您的 ${item.unit} 倉位租約${overdue ? '已於' : '將於'} ${expiry} 到期`;
+      const templates = [
+        [overdue ? '租約逾期提醒' : '租約到期提醒', contract + '，請與我們聯繫確認續租或退倉安排。'],
+        ['續租提醒', contract + '，如需續租，請回覆希望續租的期間，我們將協助辦理。'],
+        ['退倉安排', `如您不再續租 ${item.unit} 倉位，請回覆預計退倉日期，以便安排點交。`]
+      ];
+      if (item.unpaid > 0) templates.unshift(['繳費提醒',
+        `您的 ${item.unit} 倉位尚有 NT$${item.unpaid.toLocaleString('en-US')} 未繳，請協助繳款。如已付款，請聯繫我們核對。`]);
+
+      openModal('發送簡訊／Email', `
+        <form id="reminder" autocomplete="off">
+          <p>${item.name} · ${item.unit} ｜ 租約到期日 ${expiry}</p>
+          <fieldset><legend>1　選擇發送方式</legend>
+            <label><input type="radio" name="channel" value="sms" required> 簡訊</label>
+            <label><input type="radio" name="channel" value="email"> Email</label>
+          </fieldset>
+          <section hidden>
+            <label>收件人<input name="recipient" required></label>
+            <label>2　選擇範本
+              <select name="template" required>
+                <option value="">請選擇提醒範本</option>
+                ${templates.map(([name], i) => `<option value="${i}">${name}</option>`).join('')}
+              </select>
+            </label>
+            <div hidden>
+              <label>郵件主旨<input name="subject"></label>
+              <label>3　確認或修改內容<textarea name="message" rows="4" required></textarea></label>
+            </div>
+          </section>
+          <p class="text-xs text-amber-300">示範資料，請核對收件人。按下發送後，請在裝置的簡訊或郵件 App 內確認送出。若未開啟，請手動複製內容。</p>
+        </form>`, `
+        <button id="return-customer" class="text-sm text-slate-300">返回客戶資料</button>
+        <button form="reminder" disabled class="px-4 py-2 rounded-xl text-sm font-semibold bg-sky-400 text-sky-950">發送</button>`);
+      const form = document.getElementById('reminder');
+      const {channel, recipient, template, subject, message} = form.elements;
+      const send = document.querySelector('button[form="reminder"]');
+      const email = () => channel.value === 'email';
+      document.getElementById('return-customer').onclick = () => openCustomerDetail(type, id);
+      function refresh() {
+        send.disabled = !channel.value || !template.value || !message.value.trim() ||
+          !recipient.value.trim() || (email() && !subject.value.trim()) || !form.checkValidity();
+      }
+      form.oninput = refresh;
+      form.onchange = event => {
+        if (event.target.name === 'channel') {
+          form.querySelector('section').hidden = false;
+          recipient.type = email() ? 'email' : 'tel';
+          recipient.value = email() ? item.email || '' : item.phone;
+          recipient.placeholder = email() ? '請輸入 Email 地址' : '請輸入手機號碼';
+          if (email()) recipient.removeAttribute('pattern');
+          else recipient.pattern = '[+]?[0-9][0-9 \\-]{6,18}[0-9]';
+          subject.parentElement.hidden = !email();
+          subject.required = email();
+          template.value = '';
+          send.textContent = email() ? '發送 Email' : '發送簡訊';
+        }
+        if (event.target === template || event.target.name === 'channel') {
+          form.querySelector('section div').hidden = !template.value;
+          const [title, body] = templates[template.value] || ['', ''];
+          subject.value = '【迷你倉庫】' + title;
+          message.value = email() ? `${item.name} 您好，\n\n${body}\n\n迷你倉庫 敬上` : `【迷你倉庫】您好，${body}`;
+        }
+        refresh();
+      };
+      form.onsubmit = event => {
+        event.preventDefault();
+        if (send.disabled) return;
+        const body = encodeURIComponent(message.value.replace(/\n/g, '\r\n'));
+        const address = recipient.value.trim();
+        const target = email()
+          ? 'mailto:' + encodeURIComponent(address).replace('%40', '@') + '?subject=' + encodeURIComponent(subject.value) + '&body=' + body
+          : 'sms:' + address.replace(/[ -]/g, '') + '?body=' + body;
+        window.location.href = target;
+      };
+      document.getElementById('modal-body').scrollTop = 0;
     }
 
     function openAllOverdueModal() {
