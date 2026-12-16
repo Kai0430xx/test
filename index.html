@@ -2494,14 +2494,15 @@
       const inside = new Map(), last = new Map(), apps = new Map();
       const repeatSeconds = 5;
       const time = r => Date.parse(r.datetime.replaceAll('/','-').replace(' ','T') + '+08:00');
-      const overnight = new Map();
       function missing(r, next) {
-        const context = overnight.get(JSON.stringify([r.gate,r.name,r.unit,r.day])) || '';
         const other = rows.find(x => x.gate === r.gate && x.dept.split('-')[0] === r.dept.split('-')[0]
           && x.name && x.name !== r.name && x.status !== '錯誤' && time(x)>time(r)
           && time(x)-time(r)<=3600000 && (!next || time(x)<time(next)));
-        r.issues.push(['缺少離場紀錄', context + '此筆進場後沒有對應的離場紀錄。請先確認客人是否仍在場，再調閱門口監視器畫面，確認是否門未關或趁下一位客人開門時離場。'
-          + (other ? '可優先查看同門下一筆開門時間 ' + other.datetime + '。' : '若無法確認，請聯絡客人並檢查讀卡機。')]);
+        const period = next ? `至 ${next.datetime} 再次進場前` : '至目前為止';
+        r.issues.push(['缺少離場紀錄', `${r.datetime} 進場後，${period}未見離場紀錄。`
+          + (next ? '' : '請先確認客人是否仍在場。')
+          + (other ? `建議先查看 ${other.datetime} 其他人開門時的監視器畫面，` : '請回看門口監視器畫面，')
+          + '確認客人是否在門未關時離開，或隨其他人離場。']);
       }
       for (const r of rows) {
         if (r.status === '錯誤') {
@@ -2540,10 +2541,6 @@
           inside.set(key,r);
         } else if (r.dept.endsWith('-出')) {
           if (previous) {
-            if (previous.day !== r.day) {
-              overnight.set(JSON.stringify([r.gate,r.name,r.unit,r.day]),
-                `當天 ${r.datetime.slice(11)} 的離場接續 ${previous.datetime} 的進場。`);
-            }
             inside.delete(key);
           } else {
             const repeat = prior?.dept.endsWith('-出');
