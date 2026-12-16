@@ -2269,38 +2269,24 @@
       const isUnmasked = !!state.unmaskedAccounts[id];
       const displayAccount = isUnmasked ? item.accountNo : maskAccountNumber(item.accountNo);
 
-      let previewBoxHtml = '';
-      if (previewTab === 'photo') {
-        previewBoxHtml = `
-          <div class="p-4 rounded-xl bg-[#0b111e] border border-sky-500/40 space-y-2.5">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-sky-300">📷 倉庫淨空照預覽 — 倉位 ${item.unit}</span>
-              <span class="text-[11px] font-mono text-slate-400">拍攝時間：${item.moveOutDate} 15:20</span>
-            </div>
-            <div class="h-40 rounded-lg bg-gradient-to-br from-slate-800 via-slate-900 to-slate-950 border border-slate-700/80 flex flex-col items-center justify-center text-center p-4">
-              <svg class="w-10 h-10 text-emerald-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.6">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              <p class="text-xs font-bold text-white">倉位 ${item.unit} 內部已完全淨空並完成清潔點交</p>
-              <p class="text-[11px] text-slate-400 mt-1">示範 附件編號：IMG-${item.unit}-${item.moveOutDate.replace(/\//g, '')}.jpg</p>
-            </div>
+      const bank = previewTab === 'bankbook';
+      const available = bank ? item.hasBankbookCopy : previewTab === 'photo' && item.hasEmptyPhoto;
+      const label = bank ? '帳戶影本' : '倉庫淨空照';
+      const previewBoxHtml = available ? `
+        <section id="refund-preview" class="space-y-3 p-4 rounded-xl bg-slate-900/80">
+          <div class="flex items-center gap-3 flex-wrap text-sm">
+            <strong>${label} · ${item.unit}</strong>
+            ${bank ? `<button id="copy-photo" disabled class="px-3 py-2 rounded-xl bg-emerald-500/25 text-emerald-300">複製影本圖片</button>
+              <button id="copy-number" class="text-sky-300">複製完整帳號</button>` : ''}
+            <a hidden download="${item.unit}-${label}.png" class="text-sky-300">下載照片</a>
           </div>
-        `;
-      } else if (previewTab === 'bankbook') {
-        previewBoxHtml = `
-          <div class="p-4 rounded-xl bg-[#0b111e] border border-emerald-500/40 space-y-2.5">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-emerald-300">🏦 帳戶影本核對預覽 — ${item.accountName}</span>
-              <span class="text-[11px] font-mono text-slate-400">${item.bankCode} ${item.branchName}</span>
-            </div>
-            <div class="p-4 rounded-lg bg-gradient-to-r from-emerald-950/60 to-slate-900 border border-emerald-500/30 space-y-1.5 font-mono text-xs">
-              <div class="text-slate-400">金融機構代號：<span class="text-white font-bold">${item.bankCode} (${item.branchName})</span></div>
-              <div class="text-slate-400">存摺戶名：<span class="text-white font-bold">${item.accountName}</span></div>
-              <div class="text-slate-400">核對帳號：<span class="text-emerald-300 font-bold text-sm">${item.accountNo}</span></div>
-            </div>
+          <p role="status" class="text-xs text-slate-400">照片載入中…</p>
+          <div style="overflow:auto;max-height:60vh">
+            <button hidden aria-label="放大或縮小照片" aria-pressed="false" style="width:100%;cursor:zoom-in">
+              <img class="w-full rounded-xl" alt="${item.unit} ${label}">
+            </button>
           </div>
-        `;
-      }
+        </section>` : '';
 
       const html = `
         <div class="space-y-4">
@@ -2343,7 +2329,7 @@
 
           <!-- Attachment Verification Section -->
           <div class="p-4 rounded-xl bg-slate-900/50 border border-slate-800 space-y-3 text-xs">
-            <span class="text-slate-300 font-semibold block">示範 退租附件檢核項目</span>
+            <span class="text-slate-300 font-semibold block">退租附件</span>
             <div class="flex flex-wrap items-center gap-3">
               <button onclick="openRefundDetailModal('${item.id}', 'photo')"
                 class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-semibold bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-400/40 transition">
@@ -2354,7 +2340,7 @@
               ${item.hasBankbookCopy
                 ? `<button onclick="openRefundDetailModal('${item.id}', 'bankbook')"
                     class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-400/40 transition">
-                    <span>📄</span>
+                    <span>📷</span>
                     <span>查看帳戶影本</span>
                   </button>`
                 : `<div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl font-semibold bg-rose-500/20 text-rose-200 border border-rose-500/45">
@@ -2370,6 +2356,71 @@
         </div>
       `;
       openModal(`退租退款核對詳情 - ${item.accountName} (${item.unit})`, html);
+      if (available) loadRefundPhoto(item, bank);
+    }
+
+    async function loadRefundPhoto(item, bank) {
+      const panel = document.getElementById('refund-preview');
+      const status = panel.querySelector('[role=status]');
+      const zoom = panel.querySelector('[aria-pressed]');
+      const photo = zoom.querySelector('img');
+      const download = panel.querySelector('a');
+      if (bank) {
+        panel.querySelector('#copy-number').onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(item.accountNo);
+            status.textContent = '已複製完整帳號';
+          } catch {
+            status.textContent = '無法使用剪貼簿，請在上方顯示完整帳號後手動複製。';
+          }
+        };
+      }
+      try {
+        if (bank) {
+          const paper = new Image();
+          paper.src = 'passbook.png';
+          await paper.decode();
+          const canvas = document.createElement('canvas');
+          canvas.width = paper.naturalWidth;
+          canvas.height = paper.naturalHeight;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(paper, 0, 0);
+          ctx.scale(canvas.width / 1000, canvas.height / 500);
+          ctx.fillStyle = '#18473a';
+          ctx.font = 'bold 34px sans-serif';
+          ctx.fillText('銀行　' + item.bankCode + '　' + item.branchName, 90, 170, 820);
+          ctx.fillText('戶名　' + item.accountName, 90, 260, 820);
+          ctx.fillText('帳號　' + item.accountNo, 90, 350, 820);
+          photo.src = canvas.toDataURL();
+          const png = await new Promise(resolve => canvas.toBlob(resolve));
+          const copy = panel.querySelector('#copy-photo');
+          copy.disabled = false;
+          copy.onclick = async () => {
+            try {
+              await navigator.clipboard.write([new ClipboardItem({'image/png': png})]);
+              status.textContent = '已複製帳戶影本圖片，可直接貼上。';
+            } catch {
+              status.textContent = '無法複製圖片，請下載照片或長按圖片複製。';
+            }
+          };
+        } else {
+          photo.src = 'empty-unit.png';
+        }
+        await photo.decode();
+        if (!panel.isConnected) return;
+        download.href = photo.src;
+        download.hidden = zoom.hidden = false;
+        status.textContent = (bank ? '影本含完整帳號。' : '') + '點一下照片放大，再點一下縮小。';
+        zoom.onclick = () => {
+          const expand = zoom.getAttribute('aria-pressed') === 'false';
+          zoom.setAttribute('aria-pressed', String(expand));
+          zoom.style.width = expand ? '200%' : '100%';
+          zoom.style.cursor = expand ? 'zoom-out' : 'zoom-in';
+        };
+        panel.scrollIntoView({block:'nearest'});
+      } catch {
+        status.textContent = '照片載入失敗，請重新開啟附件。';
+      }
     }
 
     function openAllRefundsModal() {
