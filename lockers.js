@@ -85,12 +85,12 @@ const lockerPanel=(()=>{
       start.setUTCMonth(start.getUTCMonth()-1);
       const last={id:orderId(+start,3000+i),kind:'月租',start:+start,end,amount:800,deposit:1000,returned:1000};
       chains.push({place,location:[place,zones[0],first.includes(String(capacity))?capacity-1:capacity].join(','),name:surname[i]+names[12+i],
-        phone:'0936-257-'+(521+i*31),orders:[last],last,closed:true,balance:0});
+        phone:'0936-257-'+(521+i*31),orders:[last],last,closed:true,closedAt:end-(19+i*7)*60000+16000});
       const finish=end-hour*(i+1);
       const begin=finish-(i%2?day:2*hour);
       const shortOrder={id:orderId(begin,4000+i),kind:i%2?'日租':'時租',start:begin,end:finish,amount:i%2?180:60,deposit:0,returned:0};
       chains.push({place,location:[place,zones[0],capacity-2].join(','),name:surname[i+3]+names[i],
-        phone:'0981-736-'+(132+i*53),orders:[shortOrder],last:shortOrder,short:true,closed:true});
+        phone:'0981-736-'+(132+i*53),orders:[shortOrder],last:shortOrder,short:true,closed:true,closedAt:finish-(6+i*2)*60000+32000});
     });
     return chains;
   }
@@ -111,6 +111,8 @@ const lockerPanel=(()=>{
     refreshDeposit(r);
   }
 
+  const checkout=r=>'退租時間 '+stamp(r.closedAt);
+
   function detail(r,refresh){
     const source=r.orders.filter(o=>o.deposit>o.returned);
     const alert=r.warning?'長租轉短租 · 退櫃時核對押金':r.balance?(r.closed?'押金尚未退還':'押金保管中'):'';
@@ -124,6 +126,7 @@ const lockerPanel=(()=>{
         ${[...r.orders].reverse().map((o,i)=>`<section>
           <div><b>${i?'歷史':'本次'} · ${o.kind}</b><span>訂單編號　${o.id}</span><strong>租金 ${cash(o.amount)}</strong></div>
           <p>${stamp(o.start)} ～ ${stamp(o.end)}</p>
+          ${!i&&r.closed?`<p class="lk-checkout">${checkout(r)}</p>`:''}
           ${o.deposit?`<p class="lk-paid">此筆收取押金 ${cash(o.deposit)}　${o.returned===o.deposit?'已全額退還':'尚未退還 '+cash(o.deposit-o.returned)}</p>
           <button class="lk-refund" data-order="${o.id}">${o.returned?'改標為未退':'標記為已退'}</button>`:'<p>此筆未收押金</p>'}
         </section>`).join('')}
@@ -225,7 +228,15 @@ const lockerPanel=(()=>{
             id.className='lk-id';
             id.textContent=o.id;
             cell.append(button,id,line);
-          }else cell.textContent=v;
+          }else{
+            cell.textContent=v;
+            if(i===4&&r.closed){
+              const time=document.createElement('div');
+              time.className='lk-checkout';
+              time.textContent=checkout(r);
+              cell.append(time);
+            }
+          }
         });
       }
       if(!list.length){
