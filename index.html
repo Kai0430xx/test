@@ -413,6 +413,7 @@
             <span id="kpi-cash-pct" class="text-base font-semibold text-slate-300">—</span>
           </div>
           <p id="kpi-cash-sub" class="text-xs text-slate-300 mt-1.5">—</p>
+          <p class="text-xs text-slate-300 mt-1">達標金額（60%）<strong id="cash-target" class="text-emerald-300"></strong></p>
         </div>
 
         <div class="flex items-center gap-1.5 text-xs font-semibold text-emerald-400">
@@ -1057,6 +1058,26 @@
     };
 
     const operations = buildOperations(state);
+    const todoKey = 'storeasy:todos:v1';
+    function saveTodoChanges() {
+      try {
+        localStorage.setItem(todoKey, JSON.stringify(operations.todos.filter(t=>t.custom || t.managerNote || t.completed)));
+        return true;
+      } catch { return false; }
+    }
+    try {
+      const saved = JSON.parse(localStorage.getItem(todoKey) || '[]');
+      for (const t of saved.reverse()) {
+        const existing = operations.todos.find(row=>row.id===t.id && row.branchKey===t.branchKey);
+        if (existing) {
+          existing.managerNote = t.managerNote;
+          existing.completed = Boolean(t.completed);
+        } else if (t.custom && /^td-[0-9]+$/.test(t.id) && Object.hasOwn(state.branches,t.branchKey)
+          && ['預約','日常','其他'].includes(t.category) && typeof t.text==='string') {
+          operations.todos.unshift(t);
+        }
+      }
+    } catch { /* Keep the default tasks if local storage is unavailable. */ }
     function scopeOperations(key) {
       for (const [name,rows] of Object.entries(operations))
         state[name] = rows.filter(r => key === 'all' || r.branchKey === key);
@@ -1332,9 +1353,25 @@
         </div>
         <h3 id="todo-title" class="text-base font-semibold text-white"></h3>
         ${note ? '<p id="todo-note" class="p-4 rounded-xl bg-slate-900 leading-relaxed" style="white-space:pre-wrap"></p>' : ''}
+        <div class="tracking">
+          <label for="manager-note">店長注意事項</label>
+          <textarea id="manager-note" rows="4" maxlength="2000" placeholder="輸入現場注意事項、交接內容或需事先準備的物品"></textarea>
+          <div class="tracking-actions">
+            <span role="status" id="note-status"></span>
+            <button id="save-note" type="button">儲存注意事項</button>
+          </div>
+        </div>
       </div>`);
       document.getElementById('todo-title').textContent = item.text;
       if (note) document.getElementById('todo-note').textContent = note;
+      const input = document.getElementById('manager-note');
+      const status = document.getElementById('note-status');
+      input.value = item.managerNote || '';
+      input.oninput = () => { status.textContent = '尚未儲存'; };
+      document.getElementById('save-note').onclick = () => {
+        item.managerNote = input.value.trim();
+        status.textContent = saveTodoChanges() ? '已儲存' : '無法儲存，請檢查瀏覽器儲存設定';
+      };
     }
 
     // ---------- INTERACTIVE HANDLERS ----------
@@ -1358,6 +1395,7 @@
       document.getElementById('kpi-cash-val').textContent = b.cashVal;
       document.getElementById('kpi-cash-pct').textContent = b.cashPct;
       document.getElementById('kpi-cash-sub').textContent = b.cashSub;
+      document.getElementById('cash-target').textContent = '$' + Math.round(b.amount * 0.6).toLocaleString('en-US');
       document.getElementById('kpi-cash-trend').textContent = b.cashTrend;
 
       document.getElementById('kpi-vacant-count').textContent = b.vacantTotal;
@@ -1465,6 +1503,7 @@
       const item = state.todos.find(t => t.id === id);
       if (item) {
         item.completed = !item.completed;
+        saveTodoChanges();
         renderTodos();
         if (item.completed) {
           showToast(`已完成項目，已移至「已完成」分頁`);
@@ -2867,11 +2906,12 @@
       if (!lead) return;
       operations.todos.unshift({
         branchKey: lead.branchKey, leadId: lead.id,
-        id: 'td-' + Date.now(),
+        id: 'td-' + Date.now(), custom:true,
         category: '預約',
         text: `預約帶看 ${lead.volume} 倉位 - ${lead.name} (${lead.phone})`,
         completed: false
       });
+      saveTodoChanges();
       scopeOperations(state.branch);
       setTodoFilter('預約');
       closeModal();
@@ -2912,11 +2952,12 @@
       if (!text) return;
       operations.todos.unshift({
         branchKey: state.branch,
-        id: 'td-' + Date.now(),
+        id: 'td-' + Date.now(), custom:true,
         category: cat,
         text: text, detail: document.getElementById("new-todo-detail").value.trim(),
         completed: false
       });
+      saveTodoChanges();
       scopeOperations(state.branch);
       setTodoFilter(cat);
       closeModal();
