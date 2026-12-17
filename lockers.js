@@ -20,7 +20,9 @@ const lockerPanel=(()=>{
   const names='雅雯 冠宇 承翰 心妤 惠婷 子晴 宇翔 佳穎 詠安 柏廷 家豪 宜庭 書瑋 佩珊 明哲 奕辰 欣怡 俊傑 筱涵 品蓁 立群 宥辰 思涵'.split(' ');
   const surname='陳林黃張李王吳劉蔡楊許鄭謝洪郭邱曾廖賴周徐';
   const headings=['櫃位資訊 / 訂單編號','姓名','電話','開始時間','結束時間','訂單原始合計'];
-  let site='',tab=0,status=0,days=30;
+  let site='',tab=0,status=1;
+  const ranges=new Map();
+  const today=Math.floor(now/day)*day;
   function setup(select){
     select.replaceChildren(new Option('全部場站',''));
     for(const [name] of stations)select.add(new Option(name,name));
@@ -291,7 +293,7 @@ const lockerPanel=(()=>{
     const rows=records.filter(r=>!r.closed);
     const departures=records.filter(refundEligible);
     const pending=departures.filter(r=>r.warning).length;
-    if(tab===2&&!pending)status=0;
+    if(tab===2&&!pending&&status===1)status=0;
     const inventory=stations.filter(([name])=>!site||name===site);
     const total=inventory.reduce((s,a)=>s+a[3],0);
     const repair=inventory.reduce((s,a)=>s+a[5],0);
@@ -307,15 +309,63 @@ const lockerPanel=(()=>{
         const card=`<button class="lk-tab"><span>${title}</span><strong>${count}</strong><small>${hint}</small></button>`;
         return i===2?`<div class="lk-exits">${card}${pending?`<button class="lk-check">待核對 ${pending} 筆</button>`:''}</div>`:card;
       }).join('')}</div>
-      <div class="ar-info"><div class="ar-days lk-status"></div><div class="ar-days lk-days"></div>
+      <div class="ar-info"><div class="ar-days lk-status"></div>
         <input type="search" placeholder="搜尋櫃位、姓名、電話或訂單編號" aria-label="搜尋快存櫃訂單"></div>
+      <div class="lk-period">
+        <label><span></span> <select aria-label="時間篩選"></select></label>
+        <div hidden><input type="date" aria-label="起始日期"> 至 <input type="date" aria-label="結束日期"></div>
+        <output></output>
+      </div>
       <div class="site-data"><table><thead><tr>${headings.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody></tbody></table></div>
       <p class="ar-source">虛擬資料 · ${stamp(now)}（台灣時間）</p></section>`;
     const tabs=root.querySelectorAll('.lk-tab');
     const check=root.querySelector('.lk-check');
-    if(check)check.onclick=()=>{tab=2;status=1;input.value='';draw()};
+    if(check)check.onclick=()=>{tab=2;status=1;ranges.delete('2待核對');input.value='';draw()};
     const input=root.querySelector('input');
     input.value=search;
+    const period=root.querySelector('.lk-period');
+    const preset=period.querySelector('select');
+    const [from,to]=period.querySelectorAll('input');
+    function rangeFor(label){
+      const key=tab+label;
+      if(!ranges.has(key)){
+        const days=label==='即將到期'?30:label==='已退租'||(tab===2&&label==='全部')?7:0;
+        ranges.set(key,{days,from:'',to:''});
+      }
+      return ranges.get(key);
+    }
+    function byDate(label,items,i){
+      const range=rangeFor(label);
+      const future=label==='即將到期';
+      const closed=tab===2||label==='已退租';
+      const ending=future||label==='已逾期';
+      const custom=range.days===-1;
+      let low=-Infinity,high=Infinity;
+      if(custom){
+        if(range.from)low=Date.parse(range.from);
+        if(range.to)high=Date.parse(range.to)+day;
+      }else if(range.days){
+        low=future?today:today-(range.days-1)*day;
+        high=future?today+(range.days+1)*day:today+day;
+      }
+      const result=items.filter(r=>{
+        const date=closed?r.closedAt:ending?r.last.end:r.last.start;
+        return date>=low&&date<high;
+      });
+      if(i===status){
+        period.querySelector('span').textContent=closed?'退租日期':ending?'到期日期':'起租日期';
+        const options=future?[7,15,30]:[0,7,15,30,60,90];
+        preset.replaceChildren(...options.map(n=>new Option(!n?'不限時間':future?n+' 天內':'近 '+n+' 天',n)),new Option('自訂日期',-1));
+        preset.value=range.days;
+        period.querySelector('div').hidden=!custom;
+        from.value=range.from;
+        to.value=range.to;
+        period.querySelector('output').textContent=low>=high?'起始日期不可晚於結束日期':'共 '+result.length+' 筆';
+        preset.onchange=()=>{range.days=Number(preset.value);draw()};
+        from.onchange=to.onchange=()=>{range.from=from.value;range.to=to.value;draw()};
+      }
+      return result;
+    }
     function buttons(selector,items,value,select){
       const box=root.querySelector(selector);
       box.replaceChildren();
@@ -338,15 +388,16 @@ const lockerPanel=(()=>{
       const late=matches.filter(r=>!r.closed&&r.last.end<now);
       const subsets=[['全部',matches]];
       if(tab!==2)subsets.push(['承租中',active]);
-      if(tab===1)subsets.push(['即將到期',active.filter(r=>r.last.end<=now+days*day)]);
+      if(tab===1)subsets.push(['即將到期',active]);
       if(tab!==2)subsets.push(['已逾期',late],['已退租',matches.filter(r=>r.closed)]);
       else if(pending)subsets.push(['待核對',matches.filter(r=>r.warning)]);
+      subsets.forEach(([label,items],i)=>subsets[i][1]=byDate(label,items,i));
       buttons('.lk-status',subsets.map(([title,list],i)=>[title+'（'+list.length+'）',i]),status,v=>status=v);
-      buttons('.lk-days',tab===1&&status===2?[7,15,30].map(n=>[n+' 天內',n]):[],days,v=>days=v);
       const body=root.querySelector('tbody');
       body.replaceChildren();
       const list=subsets[status][1];
-      list.sort((a,b)=>Number(b.warning)-Number(a.warning)||a.last.end-b.last.end);
+      if(tab===2||subsets[status][0]==='已退租')list.sort((a,b)=>b.closedAt-a.closedAt);
+      else list.sort((a,b)=>Number(b.warning)-Number(a.warning)||a.last.end-b.last.end);
       for(const r of list){
         const tr=body.insertRow();
         tr.onclick=()=>detail(r,()=>render(root,input.value));
@@ -381,7 +432,7 @@ const lockerPanel=(()=>{
         td.textContent='目前沒有符合條件的訂單';
       }
     }
-    tabs.forEach((b,i)=>b.onclick=()=>{tab=i;status=0;input.value='';draw()});
+    tabs.forEach((b,i)=>b.onclick=()=>{tab=i;status=i===2?0:1;input.value='';draw()});
     input.oninput=draw;
     draw();
   }

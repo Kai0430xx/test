@@ -49,3 +49,8 @@
 #lk-result{color:#77dfc8}
 #lk-camera:hover,#lk-open:hover,#lk-close-rental:hover{filter:brightness(1.15)}
 #lk-form .lk-refund{margin-right:8px} #lk-form #refund-preview{margin-top:12px} #lk-form>p[role=status]{color:#84d9fd}
+.lk-period,.lk-period div:not([hidden]){display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lk-period{margin-bottom:16px;color:#b8cbe0;font-size:13px;gap:12px}
+.lk-period select,.lk-period input[type=date]{width:auto;margin:0;border:1px solid #354963;border-radius:8px;background:#101c2e;color:#e5effc;color-scheme:dark;padding:7px 9px}
+.lk-period select{margin-left:6px}
+.lk-period output{color:#85dcff}
