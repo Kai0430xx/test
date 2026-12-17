@@ -47,6 +47,7 @@ document.addEventListener('DOMContentLoaded', () => {
   filter.innerHTML=el('branch-select').innerHTML;
   filter.onchange=()=>{
     handleBranchChange(filter.value,false);
+    if(location.hash==='#marketing') renderMarketing();
     if (pages[location.hash.slice(1)]) renderOverview(location.hash.slice(1));
   };
   function navigate() {
@@ -57,11 +58,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!el('modal-backdrop').classList.contains('hidden')) closeModal();
     links.forEach(a=>a.removeAttribute('aria-current'));
     active.setAttribute('aria-current','page');
-    if(page!=='tasks') menu.querySelector('details').open=true;
+    if(pages[page]||page==='storage') menu.querySelector('details').open=true;
     if(panel.parentElement!==original) original.append(panel);
     home.hidden=page!=='storage';
     other.hidden=!home.hidden;
-    document.title=active.textContent.trim()+(page==='tasks'?'':'儀表板');
+    document.title=active.textContent.trim()+(pages[page]||page==='storage'?'儀表板':'');
     el('page-title').textContent=document.title;
     filter.value=state.branch;
     if(page==='tasks') {
@@ -69,7 +70,8 @@ document.addEventListener('DOMContentLoaded', () => {
       panel.querySelector('h2').textContent='排程清單';
     } else {
       panel.querySelector('h2').textContent='代辦排程';
-      if(home.hidden) renderOverview(page);
+      if(page==='marketing') renderMarketing();
+      else if(home.hidden) renderOverview(page);
     }
     window.scrollTo(0,0);
   }
