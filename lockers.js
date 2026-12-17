@@ -239,11 +239,11 @@ const lockerPanel=(()=>{
   function detail(r,refresh){
     const source=r.orders.filter(o=>o.deposit>o.returned);
     const alert=r.warning&&r.short?'長租轉短租 · 請核對押金':r.balance?(r.closed?'押金尚未退還':'押金保管中'):'';
-    openModal('快存櫃訂單詳情 · '+r.last.id,`
+    openModal('快存櫃訂單詳情',`
       <div class="lk-detail">
         <div class="ar-company"><h3>${r.name}　${r.phone}</h3><p>${r.location}</p></div>
         ${alert?`<div class="lk-balance ${r.warning?'warn':''}"><b>${alert}　${cash(r.balance)}</b>
-          <p>收取訂單　${source.map(o=>o.id).join('、')}</p>
+          <p>押金訂單編號　${source.map(o=>o.id).join('、')}</p>
           ${r.warning&&r.short?'<p>末筆短租未另收押金。請核對退櫃及退款紀錄，避免漏退或重複退款。</p>':''}</div>`:''}
         ${refundEligible(r)?`<section id="lk-form"><h4>Google 雲端退款資料</h4><p class="lk-checkout">${checkout(r)}</p><p role="status">查詢中…</p></section>`:''}
         <h4>本次訂單與歷次租期</h4>
