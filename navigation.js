@@ -13,15 +13,12 @@ document.addEventListener('DOMContentLoaded', () => {
       values:[[18,14,3],[32,26,6],[16,12,2],[12,11,2],[20,15,4],[36,27,7],[40,35,9],[24,18,5],[28,23,6]],
       metrics:([total,used,booked])=>[total,used,total-used,booked]
     },
-    address: {
-      labels:['有效合約','本月新增','待補件','30 天內到期'],
-      values:[[21,2,1,3],[47,4,2,6],[19,1,0,2],[14,2,1,1],[31,3,1,5],[56,6,2,7],[72,5,3,9],[38,4,1,4],[41,3,0,6]],
-      metrics:row=>row
-    }
+    address: {render:renderAddress}
   };
   const sites = Object.entries(state.branches).filter(([k])=>k!=='all');
   function renderOverview(page) {
     const config=pages[page];
+    if(config.render)return config.render(el("page-content"),state.branch,sites);
     const rows=sites.map(([k,b],index)=>({key:k,name:b.name,n:config.metrics(config.values[index])}))
       .filter(r=>state.branch==='all'||state.branch===r.key);
     el('page-content').innerHTML=`

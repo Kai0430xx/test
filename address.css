@@ -1,0 +1,31 @@
+.ar-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.ar-tabs button{--tone:#7dd3fc;display:grid;gap:6px;text-align:left;padding:18px 20px;background:linear-gradient(120deg,#17263d,#111c30);border:1px solid #2b3b54;border-radius:14px;color:#d7e5f7;font-size:15px;font-weight:600}
+.ar-tabs button:nth-child(2){--tone:#61e1ba}
+.ar-tabs button:nth-child(3){--tone:#fda4af}
+.ar-tabs button:nth-child(4){--tone:#fcd34d}
+.ar-tabs button:hover,.ar-tabs button[aria-pressed=true]{border-color:var(--tone)}
+.ar-tabs button[aria-pressed=true]{background:linear-gradient(120deg,color-mix(in srgb,var(--tone) 13%,#111c30),#111c30);box-shadow:inset 0 3px var(--tone)}
+.ar-tabs strong{font-size:30px;line-height:1.25;color:var(--tone);font-variant-numeric:tabular-nums}
+.ar-tabs small,.ar-info span,.ar-source{font-size:13px;color:#a8bcd5;font-weight:400}
+.ar-tabs small b{font-size:15px;color:#65ebc8}
+.ar-info{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:26px 0 14px}
+.ar-info h2{font-size:17px;font-weight:650;color:white}
+.ar-source{margin-top:16px}
+#other-page .address-page :is(td,th){padding:15px 12px;text-align:left;font-size:13px}
+#other-page .address-page :is(td,th):nth-child(6){text-align:right}
+.address-page td:nth-child(3){color:white;font-weight:600}
+.address-page td:nth-child(2){color:#92d7ff}
+.address-page td small{display:block;color:#74d6c4;margin-top:3px}
+#other-page .address-page tbody tr:hover{background:#1b2d46}
+@media(max-width:800px){
+ .ar-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .ar-tabs button{padding:13px;gap:4px}
+ .ar-tabs small{font-size:12px}
+ #other-page .address-page .site-data{border:none;border-radius:0}
+ #other-page .address-page :is(table,tbody,tr){display:block;background:transparent}
+ .address-page thead{display:none}
+ #other-page .address-page tbody tr{background:#131e32;border:1px solid #2b3b54;border-radius:12px;padding:10px 14px;margin-bottom:12px}
+ #other-page .address-page td{display:block;position:static;white-space:normal;padding:5px 0 5px 70px;border:0;text-align:left!important;overflow-wrap:anywhere}
+ .address-page td:before{content:attr(data-label);float:left;margin-left:-70px;color:#93a9c5;font-weight:400}
+ #other-page .address-page td[colspan]{padding:10px;text-align:center!important}
+}
