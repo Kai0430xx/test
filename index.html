@@ -413,7 +413,7 @@
             <span id="kpi-cash-pct" class="text-base font-semibold text-slate-300">—</span>
           </div>
           <p id="kpi-cash-sub" class="text-xs text-slate-300 mt-1.5">—</p>
-          <p class="text-xs text-slate-300 mt-1">達標金額（60%）<strong id="cash-target" class="text-emerald-300"></strong></p>
+          <p class="text-xs text-white mt-1">達標金額 <span id="cash-target"></span> <span id="cash-gap" style="color:#ff7373;white-space:nowrap"></span></p>
         </div>
 
         <div class="flex items-center gap-1.5 text-xs font-semibold text-emerald-400">
@@ -1394,7 +1394,11 @@
       document.getElementById('kpi-cash-val').textContent = b.cashVal;
       document.getElementById('kpi-cash-pct').textContent = b.cashPct;
       document.getElementById('kpi-cash-sub').textContent = b.cashSub;
-      document.getElementById('cash-target').textContent = '$' + Math.round(b.amount * 0.6).toLocaleString('en-US');
+      const target = Math.round(b.amount * 0.6);
+      const gap = b.cash - target;
+      document.getElementById('cash-target').textContent = '$' + target.toLocaleString('en-US');
+      document.getElementById('cash-gap').textContent = gap === 0 ? '已達標' :
+        (gap < 0 ? '還差 $' : '超出 $') + Math.abs(gap).toLocaleString('en-US');
       document.getElementById('kpi-cash-trend').textContent = b.cashTrend;
 
       document.getElementById('kpi-vacant-count').textContent = b.vacantTotal;
