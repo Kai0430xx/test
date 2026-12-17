@@ -29,4 +29,4 @@ site 為登記店，signedAt 為簽約店，使用現有據點代碼。capacity 
 
 ## 快存櫃退款資料
 
-公開展示僅使用虛擬資料。在受保護的部署中設定 `<meta name="locker-refund-api" content="/api/locker-refund">`。開啟有押金的訂單時以 GET 查詢，參數 order 可重複，包含同次連續承租的各期訂單編號。後端須驗證登入、據點與訂單存取權，再從非公開 Google 表單回覆試算表比對訂單。找不到回覆請回傳 JSON null，權限或讀取錯誤請回傳非 2xx。找到時回傳 JSON 物件，欄位為 orderId、submittedAt、accountName、bankCode、branchName、accountNo、note、bankImage、emptyImage。帳號及銀行代碼使用字串，兩個附件為受權限保護的同源圖片路徑（以 / 開頭），缺少時留空。資料及圖片回應應使用 Cache-Control: no-store。不得將 Google 憑證或客戶資料存入公開網站。此介面唯讀，退租與押金標記仍為瀏覽器本機紀錄。
+公開展示僅使用虛擬資料。在受保護的部署中設定 `<meta name="locker-refund-api" content="/api/locker-refund">`。開啟有押金的訂單時以 GET 查詢，參數 order 可重複，包含同次連續承租的各期訂單編號。後端須驗證登入、據點與訂單存取權，再從非公開 Google 表單回覆試算表比對訂單。找不到回覆請回傳 JSON null，權限或讀取錯誤請回傳非 2xx。找到時回傳 JSON 物件，欄位為 orderId、submittedAt、accountName、bankCode、branchName、accountNo、note、bankImage。帳號及銀行代碼使用字串，帳戶影本為受權限保護的同源圖片路徑（以 / 開頭），缺少時留空。資料及圖片回應應使用 Cache-Control: no-store。不得將 Google 憑證或客戶資料存入公開網站。此介面唯讀，退租與押金標記仍為瀏覽器本機紀錄。

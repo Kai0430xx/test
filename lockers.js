@@ -168,22 +168,19 @@ const lockerPanel=(()=>{
       const form=await res.json();
       if(form===null)return null;
       if(!ids.includes(form.orderId)||typeof form.accountNo!=='string'||!form.accountNo)throw Error('Invalid response');
-      for(const key of ['bankImage','emptyImage']){
-        if(form[key])form[key]=localUrl(form[key]).href;
-      }
+      if(form.bankImage)form.bankImage=localUrl(form.bankImage).href;
       return form;
     }
     const index=data.indexOf(r);
     if(!r.closed||r.closedAt>=now||stations.findIndex(([place])=>place===r.place)%3===1)return null;
     return {accountName:r.name,accountNo:String(801000000000+index*3791),
       orderId:r.last.id,bankCode:'013',branchName:'國泰世華銀行 敦南分行',
-      submittedAt:stamp(r.closedAt),bankImage:r.place==='南港北流場'||index%3!==1,emptyImage:true,
+      submittedAt:stamp(r.closedAt),bankImage:r.place==='南港北流場'||index%3!==1,
       note:'請匯至本人帳戶，退款後請以簡訊通知。'};
   }
 
   async function loadForm(box,r){
     const status=box.querySelector('p');
-    if(!refundApi)box.querySelector('h4').textContent='Google 雲端退款資料（示範）';
     const button=(label,action)=>{
       const btn=document.createElement('button');
       btn.className='lk-refund';
@@ -219,15 +216,14 @@ const lockerPanel=(()=>{
       account.textContent='帳號　'+(visible?item.accountNo:maskAccountNumber(item.accountNo));
       toggle.textContent=visible?'隱藏帳號':'顯示帳號';
     });
-    function preview(bank){
+    function previewBank(){
       box.querySelector('#refund-preview')?.remove();
       const photo={...item,unit:r.location};
-      if(!refundApi){delete photo.bankImage;delete photo.emptyImage}
-      box.insertAdjacentHTML('beforeend',refundPreview(photo,bank,bank?'帳戶影本':'櫃位淨空照'));
-      loadRefundPhoto(photo,bank);
+      if(!refundApi)delete photo.bankImage;
+      box.insertAdjacentHTML('beforeend',refundPreview(photo,true,'帳戶影本'));
+      loadRefundPhoto(photo,true);
     }
-    if(item.emptyImage)button('查看櫃位淨空照',()=>preview(false));
-    if(item.bankImage)button('查看帳戶影本',()=>preview(true));
+    if(item.bankImage)button('查看帳戶影本',previewBank);
     else line('未提供帳戶影本');
   }
 
