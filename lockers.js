@@ -310,18 +310,18 @@ const lockerPanel=(()=>{
         return i===2?`<div class="lk-exits">${card}${pending?`<button class="lk-check">待核對 ${pending} 筆</button>`:''}</div>`:card;
       }).join('')}</div>
       <div class="ar-info"><div class="ar-days lk-status"></div>
-        <input type="search" placeholder="搜尋櫃位、姓名、電話或訂單編號" aria-label="搜尋快存櫃訂單"></div>
       <div class="lk-period">
         <label><span></span> <select aria-label="時間篩選"></select></label>
         <div hidden><input type="date" aria-label="起始日期"> 至 <input type="date" aria-label="結束日期"></div>
         <output></output>
       </div>
+        <input type="search" placeholder="搜尋櫃位、姓名、電話或訂單編號" aria-label="搜尋快存櫃訂單"></div>
       <div class="site-data"><table><thead><tr>${headings.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody></tbody></table></div>
       <p class="ar-source">虛擬資料 · ${stamp(now)}（台灣時間）</p></section>`;
     const tabs=root.querySelectorAll('.lk-tab');
     const check=root.querySelector('.lk-check');
     if(check)check.onclick=()=>{tab=2;status=1;ranges.delete('2待核對');input.value='';draw()};
-    const input=root.querySelector('input');
+    const input=root.querySelector('input[type=search]');
     input.value=search;
     const period=root.querySelector('.lk-period');
     const preset=period.querySelector('select');

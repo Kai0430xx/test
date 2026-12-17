@@ -1,7 +1,7 @@
 .lk-stock{color:#a9bed9;font-size:13px;margin-bottom:18px;line-height:2}
 .lk-stock b{color:#edf6ff;margin-left:4px}
 .lk .ar-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
-.lk .ar-info{justify-content:flex-start;gap:12px}
+.lk .ar-info{justify-content:flex-start;gap:12px;flex-wrap:nowrap;white-space:nowrap;overflow-x:auto;scrollbar-width:thin;padding:3px 0}
 .lk input{margin-left:auto;background:#0e192b;border:1px solid #354963;border-radius:10px;padding:10px 14px;font-size:13px;width:265px;max-width:100%;color:white}
 #other-page .lk tr.lk-warning{background:#302337}
 .lk .lk-warning td small{color:#ffbc93}
@@ -20,7 +20,6 @@
  .lk .ar-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
  .lk .ar-tabs .lk-exits .lk-tab{grid-column:1/-1;grid-template-columns:1fr auto}
  .lk .ar-tabs .lk-exits .lk-tab strong{grid-area:1/2/3/3;align-self:center}
- .lk .ar-info input{width:100%}
  .lk .ar-days button{font-size:12px;padding-inline:2px}
  .lk-detail strong{margin-left:0}
 }
@@ -36,7 +35,9 @@
 .lk-refund{margin-top:10px;background:#193951;color:#a1e1ff;border:1px solid #39779b;padding:7px 12px;border-radius:8px;font-size:13px}
 .lk-refund:hover{background:#245170}
 .lk-detail{overflow-wrap:anywhere}
-.lk .lk-status{flex-wrap:wrap}
+.lk .lk-status:not([hidden]){flex:none;order:0;width:auto;flex-wrap:nowrap}
+.lk .lk-status button{padding:6px 8px}
+.lk .ar-info input[type=search]{min-width:160px}
 .lk-checkout{color:#77dfc8;font-size:13px;margin-top:5px;white-space:normal;font-variant-numeric:tabular-nums}
 .lk-charges{display:grid;grid-template-columns:1fr auto;gap:7px 12px;margin-top:14px;font-size:14px}
 .lk-charges dd{text-align:right;color:#edf6ff;font-variant-numeric:tabular-nums}
@@ -49,8 +50,8 @@
 #lk-result{color:#77dfc8}
 #lk-camera:hover,#lk-open:hover,#lk-close-rental:hover{filter:brightness(1.15)}
 #lk-form .lk-refund{margin-right:8px} #lk-form #refund-preview{margin-top:12px} #lk-form>p[role=status]{color:#84d9fd}
-.lk-period,.lk-period div:not([hidden]){display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.lk-period{margin-bottom:16px;color:#b8cbe0;font-size:13px;gap:12px}
+.lk-period,.lk-period div:not([hidden]){display:flex;align-items:center;gap:8px;flex:none}
+.lk-period{color:#b8cbe0;font-size:13px;gap:12px}
 .lk-period select,.lk-period input[type=date]{width:auto;margin:0;border:1px solid #354963;border-radius:8px;background:#101c2e;color:#e5effc;color-scheme:dark;padding:7px 9px}
 .lk-period select{margin-left:6px}
 .lk-period output{color:#85dcff}
