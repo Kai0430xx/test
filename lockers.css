@@ -41,3 +41,10 @@
 .lk-charges{display:grid;grid-template-columns:1fr auto;gap:7px 12px;margin-top:14px;font-size:14px}
 .lk-charges dd{text-align:right;color:#edf6ff;font-variant-numeric:tabular-nums}
 .lk-charges :nth-last-child(-n+2){border-top:1px solid #30435f;padding-top:9px;color:#85dcff;font-weight:600}
+#lk-camera,#lk-open,#lk-close-rental{padding:9px 24px;border-radius:9px;background:#7dd3fc;color:#082032;font-weight:700;font-size:14px}
+#lk-close-rental{background:#452837;color:#ffb9c3}
+.lk-feed{display:grid;gap:12px;color:#bdcee1;font-size:14px}
+.lk-feed strong{color:white;font-size:17px}
+.lk-feed canvas{width:100%;border-radius:10px}
+#lk-result{color:#77dfc8}
+#lk-camera:hover,#lk-open:hover,#lk-close-rental:hover{filter:brightness(1.15)}

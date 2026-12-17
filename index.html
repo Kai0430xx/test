@@ -1685,7 +1685,7 @@
 
     // 1. Remote Unlock Modal (開門開櫃 + 即時寫入 示範 門禁紀錄)
     let cameraTimer;
-    function startCameraPreview() {
+    function startCameraPreview(locker) {
       const branch = document.getElementById('unlock-branch');
       const target = document.getElementById('unlock-target');
       const canvas = document.getElementById('camera-view');
@@ -1695,13 +1695,13 @@
       });
       function changeCamera() {
         clearInterval(cameraTimer);
-        const site = branch.selectedIndex;
-        const door = target.selectedIndex;
-        const [kind, unit] = target.value.split('|');
-        const name = branch.value + ' · ' + (unit ? '倉位 ' + unit : kind);
+        const site = locker?.site ?? branch.selectedIndex;
+        const door = locker ? 2 : target.selectedIndex;
+        const [kind, unit] = locker ? ['快存櫃',locker.unit] : target.value.split('|');
+        const name = locker ? locker.location : branch.value + ' · ' + (unit ? '倉位 ' + unit : kind);
         canvas.setAttribute('aria-label', name + ' 模擬監視器畫面');
         document.getElementById('camera-name').textContent = name;
-        const color = ['#297990','#c27a36','#30827a','#486895','#a95145','#44755f','#916432','#61739c','#587886'][site];
+        const color = ['#297990','#c27a36','#30827a','#486895','#a95145','#44755f','#916432','#61739c','#587886'][site%9];
         const scene = document.createElement('canvas');
         scene.width = canvas.width;
         scene.height = canvas.height;
@@ -1742,7 +1742,18 @@
         const w = [244,330,174,174,174][door];
         const left=x-w/2;
         rect(left-9,39,w+18,207,'#2b3538');
-        if (!door) {
+        if (locker) {
+          rect(x-193,39,386,207,'#28343d');
+          for(let n=-7;n<=7;n++){
+            const a=x-187+(n+7)%5*76, b=44+Math.floor((n+7)/5)*66;
+            rect(a,b,72,63,n===0?'#f0b950':color);
+            rect(a+60,b+25,6,15,'#263744');
+            if(!n){
+              c.fillStyle='#172633';c.font='bold 21px monospace';c.textAlign='center';
+              c.fillText(unit,a+32,b+39);
+            }
+          }
+        } else if (!door) {
           rect(left,47,w,193,gradient(47,193,'#476573','#a1c4ce'));
           for(let i=0;i<6;i++) rect(left+i*42,120-i%3*14,37,70+i%3*14,'#60737b');
           rect(left,190,w,50,'#859399');
@@ -1798,6 +1809,7 @@
         target.selectedIndex=0;
         changeCamera();
       }
+      if(locker)return changeCamera();
       branch.onchange=selectDoors;
       target.onchange=changeCamera;
       selectDoors();

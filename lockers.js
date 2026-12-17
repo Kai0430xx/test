@@ -102,7 +102,16 @@ const lockerPanel=(()=>{
     r.warning=r.short&&r.balance>0;
   }
   const storageKey=id=>'locker-refund:'+id;
+  const checkoutKey=r=>'locker-checkout:'+r.last.id;
+  const demoStart=Date.now();
   for(const r of data){
+    try{
+      const saved=Number(localStorage.getItem(checkoutKey(r)));
+      if(saved>=r.last.start&&Number.isFinite(saved)){
+        r.closed=true;
+        r.closedAt=saved;
+      }
+    }catch{}
     for(const o of r.orders.filter(o=>o.deposit)){
       try{
         const saved=localStorage.getItem(storageKey(o.id));
@@ -124,9 +133,27 @@ const lockerPanel=(()=>{
     </dl>`;
   }
 
+  function camera(r,refresh){
+    openModal('快存櫃監視器',`
+      <div class="lk-feed">
+        <strong id="camera-name"></strong>
+        <p>模擬監視器畫面　<time id="camera-time"></time></p>
+        <canvas role="img" id="camera-view" width="960" height="420"></canvas>
+        <p>${r.closed?'此訂單已退租，請先核對櫃位目前的使用狀態。':'請確認櫃號及現場狀況。'}</p>
+        <button id="lk-open">開櫃</button>
+        <p role="status" id="lk-result"></p>
+      </div>`, '<button class="lk-refund" id="lk-back">返回訂單</button>');
+    document.getElementById('modal-body').scrollTop=0;
+    startCameraPreview({site:stations.findIndex(([name])=>name===r.place),location:r.location,unit:r.location.split(',').at(-1)});
+    document.getElementById('lk-back').onclick=()=>detail(r,refresh);
+    document.getElementById('lk-open').onclick=()=>{
+      document.getElementById('lk-result').textContent=document.getElementById('camera-time').textContent+'　已模擬開櫃 · '+r.location;
+    };
+  }
+
   function detail(r,refresh){
     const source=r.orders.filter(o=>o.deposit>o.returned);
-    const alert=r.warning?'長租轉短租 · 退櫃時核對押金':r.balance?(r.closed?'押金尚未退還':'押金保管中'):'';
+    const alert=r.warning?'長租轉短租 · 請核對押金':r.balance?(r.closed?'押金尚未退還':'押金保管中'):'';
     openModal('快存櫃訂單詳情 · '+r.last.id,`
       <div class="lk-detail">
         <div class="ar-company"><h3>${r.name}　${r.phone}</h3><p>${r.location}</p></div>
@@ -141,7 +168,18 @@ const lockerPanel=(()=>{
           ${charges(o)}
           ${o.deposit?`<button class="lk-refund" data-order="${o.id}">${o.returned?'改標為未退':'標記為已退'}</button>`:''}
         </section>`).join('')}
-      </div>`);
+      </div>`, `${r.closed?'':'<button id="lk-close-rental">標退</button>'}<button id="lk-camera">開櫃</button>`);
+    document.getElementById('lk-camera').onclick=()=>camera(r,refresh);
+    if(!r.closed)document.getElementById('lk-close-rental').onclick=()=>{
+      if(!confirm('確認將 '+r.name+' 的 '+r.location+' 標記為已退租？'+(r.balance?'押金需另行核對，標退不會自動退款。':'')))return;
+      const time=now+(Date.now()-demoStart);
+      try{localStorage.setItem(checkoutKey(r),String(time))}
+      catch{window.alert('退租紀錄無法儲存，請確認瀏覽器允許本機儲存。');return}
+      r.closed=true;
+      r.closedAt=time;
+      refresh();
+      detail(r,refresh);
+    };
     const body=document.getElementById('modal-body');
     body.scrollTop=0;
     for(const btn of body.querySelectorAll('.lk-refund')){
