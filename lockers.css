@@ -18,9 +18,17 @@
 .lk-balance.warn b{color:#ffc096}
 @media(max-width:800px){
  .lk .ar-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
- .lk .ar-tabs button:last-child{grid-column:1/-1;grid-template-columns:1fr auto}
- .lk .ar-tabs button:last-child strong{grid-area:1/2/3/3;align-self:center}
+ .lk .ar-tabs .lk-exits .lk-tab{grid-column:1/-1;grid-template-columns:1fr auto}
+ .lk .ar-tabs .lk-exits .lk-tab strong{grid-area:1/2/3/3;align-self:center}
  .lk .ar-info input{width:100%}
  .lk .ar-days button{font-size:12px;padding-inline:2px}
  .lk-detail strong{margin-left:0}
+}
+.lk-exits{position:relative;display:grid}
+.lk .lk-exits .lk-tab{--tone:#fcd34d;grid-template-rows:auto auto minmax(20px,auto)}
+.lk .lk-exits .lk-check{position:absolute;left:20px;bottom:16px;padding:2px 0;border:0;background:none;box-shadow:none;color:#fda4af;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.lk .lk-exits .lk-check:hover{color:white}
+@media(max-width:800px){
+ .lk-exits{grid-column:1/-1}
+ .lk .lk-exits .lk-check{left:14px;bottom:11px}
 }

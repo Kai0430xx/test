@@ -79,6 +79,15 @@ const lockerPanel=(()=>{
           warning:short&&balance>0});
       }
     });
+    // Completed long rentals no longer occupy a locker.
+    stations.forEach(([place,zones,first,capacity],i)=>{
+      const end=now-(i+1)*day-1000;
+      const start=new Date(end+1000);
+      start.setUTCMonth(start.getUTCMonth()-1);
+      const last={id:'LK900'+String(i).padStart(2,'0'),kind:'月租',start:+start,end,amount:800,deposit:1000,returned:1000};
+      chains.push({place,location:[place,zones[0],first.includes(String(capacity))?capacity-1:capacity].join(','),name:surname[i]+names[12+i],
+        phone:'0936-257-'+(521+i*31),orders:[last],last,closed:true,balance:0});
+    });
     return chains;
   }
   const data=demo();
@@ -103,24 +112,33 @@ const lockerPanel=(()=>{
   }
 
   function render(root){
-    const rows=data.filter(r=>!site||r.place===site);
+    const records=data.filter(r=>!site||r.place===site);
+    const rows=records.filter(r=>!r.closed);
+    const departures=records.filter(r=>r.closed||(r.short&&r.orders.some(o=>o.deposit)));
+    const pending=departures.filter(r=>r.warning).length;
+    if(tab===2&&!pending)status=0;
     const inventory=stations.filter(([name])=>!site||name===site);
     const total=inventory.reduce((s,a)=>s+a[3],0);
     const repair=inventory.reduce((s,a)=>s+a[5],0);
-    const groups=[rows.filter(r=>r.short),rows.filter(r=>!r.short),rows.filter(r=>r.warning)];
+    const groups=[rows.filter(r=>r.short),rows.filter(r=>!r.short),departures];
     const summary=[
       ['短租',groups[0].length+' 筆','時租 · 日租'],
       ['長租',groups[1].length+' 筆','月租 · 季租 · 半年租 · 年租'],
-      ['長租轉短租 · 押金待核對',groups[2].length+' 筆','未退押金 '+cash(groups[2].reduce((s,r)=>s+r.balance,0))]
+      ['退租清單(長租)',departures.length+' 筆','']
     ];
     root.innerHTML=`<section class="address-page lk">
       <div class="lk-stock">總櫃數 <b>${total}</b>　 使用中 <b>${rows.length}</b>　 可用櫃位 <b>${total-rows.length-repair}</b>　 維修中 <b>${repair}</b></div>
-      <div class="ar-tabs">${summary.map(([title,count,hint])=>`<button><span>${title}</span><strong>${count}</strong><small>${hint}</small></button>`).join('')}</div>
+      <div class="ar-tabs">${summary.map(([title,count,hint],i)=>{
+        const card=`<button class="lk-tab"><span>${title}</span><strong>${count}</strong><small>${hint}</small></button>`;
+        return i===2?`<div class="lk-exits">${card}${pending?`<button class="lk-check">待核對 ${pending} 筆</button>`:''}</div>`:card;
+      }).join('')}</div>
       <div class="ar-info"><div class="ar-days lk-status"></div><div class="ar-days lk-days"></div>
         <input type="search" placeholder="搜尋櫃位、姓名、電話或訂單編號" aria-label="搜尋快存櫃訂單"></div>
       <div class="site-data"><table><thead><tr>${headings.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody></tbody></table></div>
       <p class="ar-source">虛擬資料 · ${stamp(now)}（台灣時間）</p></section>`;
-    const tabs=root.querySelectorAll('.ar-tabs button');
+    const tabs=root.querySelectorAll('.lk-tab');
+    const check=root.querySelector('.lk-check');
+    if(check)check.onclick=()=>{tab=2;status=1;input.value='';draw()};
     const input=root.querySelector('input');
     function buttons(selector,items,value,select){
       const box=root.querySelector(selector);
@@ -136,6 +154,7 @@ const lockerPanel=(()=>{
     }
     function draw(){
       tabs.forEach((b,i)=>b.setAttribute('aria-pressed',tab===i));
+      check?.setAttribute('aria-pressed',tab===2&&status===1);
       const clean=s=>s.replaceAll('-','').toLowerCase();
       const query=clean(input.value.trim());
       const matches=groups[tab].filter(r=>[r.location,r.name,r.phone,...r.orders.map(o=>o.id)].some(v=>clean(v).includes(query)));
@@ -143,7 +162,8 @@ const lockerPanel=(()=>{
       const late=matches.filter(r=>r.last.end<now);
       const subsets=tab===2?[['全部',matches]]:[['承租中',active]];
       if(tab===1)subsets.push(['即將到期',active.filter(r=>r.last.end<=now+days*day)]);
-      subsets.push(['已逾期',late]);
+      if(tab!==2)subsets.push(['已逾期',late]);
+      else if(pending)subsets.push(['待核對',matches.filter(r=>r.warning)]);
       buttons('.lk-status',subsets.map(([title,list],i)=>[title+'（'+list.length+'）',i]),status,v=>status=v);
       buttons('.lk-days',tab===1&&status===1?[7,15,30].map(n=>[n+' 天內',n]):[],days,v=>days=v);
       const body=root.querySelector('tbody');
@@ -162,7 +182,7 @@ const lockerPanel=(()=>{
             const button=document.createElement('button');
             button.textContent=v;
             const line=document.createElement('small');
-            line.textContent=o.kind+(o.end<now?' · 已逾期':'')+(r.warning?' · 長租轉短租 · 押金未退 '+cash(r.balance):'');
+            line.textContent=o.kind+(r.closed?' · 已退租':o.end<now?' · 已逾期':'')+(r.warning?' · 長租轉短租 · 押金未退 '+cash(r.balance):tab===2&&!r.closed?' · 長租轉短租 · 押金已退':'');
             cell.append(button,line);
           }else cell.textContent=v;
         });
