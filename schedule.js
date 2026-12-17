@@ -29,6 +29,9 @@ const schedule=(()=>{
     return {...t,id:t.id+'@'+date,origin:t.id,due:date,started:false,completed:false,
       managerNote:'',...override,category:todoCategories.includes(override?.category)?override.category:t.category};
   }
+  function onDate(rows,date){
+    return rows.filter(t=>occurs(t,date)).map(t=>occurrence(t,date));
+  }
   function find(id){
     const [key,date]=id.split('@');
     const t=state.todos.find(t=>t.id===key);
@@ -65,7 +68,7 @@ const schedule=(()=>{
       </section><section class="sc-agenda"><div class="sc-head">
       <h2>${month+1} 月 ${selectedDate.getUTCDate()} 日（${weekday[selectedDate.getUTCDay()]}）</h2>
       <button>＋ 新增任務</button></div><div class="sc-items"></div></section>`;
-    function choose(day){selected=day;renderTodos();refresh()}
+    function choose(day){selected=day;refresh()}
     root.querySelectorAll('.sc-month button').forEach((button,i)=>{
       button.onclick=()=>{
         const target=first(selected);
@@ -79,7 +82,7 @@ const schedule=(()=>{
     const d=new Date(start);
     for(;d.getUTCMonth()===month;d.setUTCDate(d.getUTCDate()+1)){
       const date=iso(d);
-      const matches=rows.filter(t=>occurs(t,date)).map(t=>occurrence(t,date)).filter(filter);
+      const matches=onDate(rows,date).filter(filter);
       const left=matches.filter(t=>!t.completed).length;
       const btn=document.createElement('button');
       btn.dataset.date=date;
@@ -114,5 +117,5 @@ const schedule=(()=>{
       if(!matches.length)items.innerHTML='<p>這天沒有符合條件的任務</p>';
     }
   }
-  return {calendar,current,remember,find,today,get selected(){return selected},select(date){if(date)selected=date}};
+  return {calendar,onDate,current,remember,find,today,get selected(){return selected},select(date){if(date)selected=date}};
 })();

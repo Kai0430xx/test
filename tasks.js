@@ -29,7 +29,7 @@ const taskBoard = (() => {
     if(el('edit-todo-cat'))el('edit-todo-cat').value=t.category;
     el('task-owner').value=t.owner||'';
     const date=el('task-date'),repeat=el('task-repeat'),end=el('task-end');
-    date.value=t.due||(!t.id && location.hash==='#tasks'?schedule.selected:'');
+    date.value=t.id ? (t.due||'') : (location.hash==='#tasks'?schedule.selected:schedule.today());
     repeat.value=t.repeat||'';
     end.value=t.until||'';
     date.disabled=repeat.disabled=!!t.origin;

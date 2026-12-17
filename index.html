@@ -667,7 +667,7 @@
       <div class="panel-card rounded-2xl p-5 flex flex-col">
         <div class="flex items-center justify-between gap-2 mb-3.5 flex-wrap">
           <div class="flex items-center gap-2">
-            <h2 class="text-base font-bold text-white">代辦排程</h2>
+            <h2 class="text-base font-bold text-white">當日代辦</h2>
             <button onclick="openAddTodoModal()" title="新增代辦事項"
               class="w-6 h-6 rounded-md bg-slate-800 hover:bg-sky-500/20 text-slate-300 hover:text-sky-300 border border-slate-700 flex items-center justify-center text-xs font-bold transition">
               +
@@ -1423,7 +1423,7 @@
 
     function renderTodos() {
       const container = document.getElementById('todo-list-container');
-      const currentTasks=state.todos.map(t=>schedule.current(t,schedule.selected));
+      const currentTasks=schedule.onDate(state.todos,schedule.today());
       for(const cat of todoColumns){
         document.getElementById('todo-tab-'+cat).setAttribute('aria-pressed',state.todoFilter===cat);
       }
@@ -3153,7 +3153,7 @@
       operations.todos.unshift({
         branchKey: lead.branchKey, leadId: lead.id,
         id: 'td-' + Date.now(), custom:true,
-        category: '店務',
+        category: '店務', due: schedule.today(),
         text: `預約帶看 ${lead.volume} 倉位 - ${lead.name} (${lead.phone})`,
         completed: false
       });
@@ -3240,6 +3240,15 @@
         }
       }
       handleBranchChange(state.branch, false);
+      let day=schedule.today();
+      function checkDay(){
+        const now=schedule.today();
+        if(day===now)return;
+        day=now;
+        renderTodos();
+      }
+      setInterval(checkDay,30000);
+      document.addEventListener('visibilitychange',checkDay);
     });
   </script>
 </body>
