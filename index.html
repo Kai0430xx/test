@@ -268,7 +268,7 @@
           <select id="branch-select" onchange="handleBranchChange(this.value)"
             class="appearance-none bg-[#162033] hover:bg-[#1c2942] text-slate-200 text-sm font-medium rounded-xl pl-3.5 pr-9 py-2.5 border border-slate-700/80 focus:outline-none focus:border-sky-400 transition cursor-pointer">
             <option value="all">全部據點</option>
-            <option value="tucheng">土城金城店</option>
+            <option value="tucheng" selected>土城金城店</option>
             <option value="chongqing">台北重慶店場</option>
             <option value="zhonghe3">中和三店</option>
             <option value="xinzhuang">新莊公園店</option>
@@ -315,7 +315,7 @@
         </button>
 
         <!-- Red Button: 緊急通知 -->
-        <button id="emergency-btn" title="全部據點未排除的緊急通知" onclick="openEmergencyModal(true)"
+        <button id="emergency-btn" title="所選據點未排除的緊急通知" onclick="openEmergencyModal(true)"
           class="emergency-glow inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-rose-100 bg-rose-950/85 hover:bg-rose-900/90 border border-rose-500/60 transition active:scale-[0.98]">
           <svg class="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
@@ -440,7 +440,7 @@
       </div>
     </section>
 
-    <p class="text-xs text-slate-400">全站虛擬資料 · 未連接 ERP · 2026/12/16 快照｜首頁據點篩選適用於 KPI，緊急通知顯示全店未排除總數，月份用於年度比較。下方營運清單為跨店資料。</p>
+    <p class="text-xs text-slate-400">全站虛擬資料 · 未連接 ERP · 2026/12/16 快照</p>
     <!-- ==================== 3. MIDDLE ROW: 3 OPERATIONAL LISTS ==================== -->
     <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
 
@@ -638,7 +638,8 @@
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- ==================== APPLICATION LOGIC & STATE ==================== -->
-  <script src="./kpi.js?v=4"></script>
+  <script src="./branches.js?v=1"></script>
+  <script src="./kpi.js?v=5"></script>
   <script>
     // ---------- STATE DATA ----------
     function buildBranches(source) {
@@ -688,14 +689,14 @@
     }
 
     const state = {
-      branch: 'all',
+      branch: 'tucheng',
       month: '2026-12',
       expiringFilter: '15',
       waitlistFilter: 'waitlist',
       todoFilter: '預約',
       accessDate: '2026-12-15',
       emergencyFilter: 'all',
-      emergencyBranch: 'all',
+      emergencyBranch: 'tucheng',
 
       unmaskedAccounts: {},
 
@@ -751,6 +752,9 @@
 
       // Emergency Bot Alerts
       emergencies: [
+        {id:'em-8',category:'water',type:'漏水警報',branchKey:'tucheng',branchLabel:'土城金城店',location:'2F 空調排水口',time:'2026/12/16 08:42:16',rawMsg:'土城金城店 2F 排水口感測器觸發',detail:'請確認冷凝水排水管是否堵塞，並檢查鄰近倉位及走道地面。',resolved:false},
+        {id:'em-6', category:'water', type:'漏水警報', branchKey:'banqiao',branchLabel:'板橋分行',location:'B2 貨梯口',time:'2026/12/15 15:48:02',rawMsg:'板橋分行 B2 貨梯口漏水感測器觸發',detail:'請確認貨梯前地面及鄰近倉位是否積水，並檢查排水溝。',resolved:false},
+        {id:'em-7', category:'ip',type:'無IP回報 (斷線)',branchKey:'hsinchu',branchLabel:'新竹西大',location:'2F 讀卡機',time:'2026/12/15 09:34:18',rawMsg:'新竹西大 2F 讀卡機連線逾時',detail:'請檢查二樓交換器與讀卡機網路燈號。',resolved:false},
         {
           id: 'em-1',
           category: 'ip',
@@ -779,12 +783,12 @@
           id: 'em-3',
           category: 'ip',
           type: '無IP回報 (斷線)',
-          branchKey: 'all',
-          branchLabel: '冰上樂園 001~124櫃',
-          location: '快存櫃控製器 #1',
+          branchKey: 'tucheng',
+          branchLabel: '土城金城店',
+          location: 'B1 監視器主機',
           time: '2026/12/15 上午 04:23',
-          rawMsg: '無IP回報(no dup in 180mins): 分店 = 冰上樂園 001~124櫃',
-          detail: '001~124 櫃群組連線中斷，請聯繫現場人員重啟櫃體通訊模組。',
+          rawMsg: '無IP回報(no dup in 180mins): 分店 = 土城金城店',
+          detail: 'B1 監視器主機連線中斷，請確認錄影主機電源及網路線。',
           resolved: false
         },
         {
@@ -804,7 +808,7 @@
           category: 'water',
           type: '偵測到水 / 漏水警報',
           branchKey: 'kaohsiung',
-          branchLabel: '高雄復興',
+          branchLabel: '高雄復興店',
           location: '548上方',
           time: '2026/12/15 11:17:48',
           rawMsg: '偵測到水(或是設備離線)：分店=高雄復興, 位置=548上方, 時間=2026/12/15 11:17:48',
@@ -833,6 +837,12 @@
 
       // 3. Pending Refunds List (Anonymized Mock 示範 Data)
       refundList: [
+        {id:'rf-9',moveOutDate:'2026/12/16',unit:'TD079',bankCode:'013',branchName:'海山分行',branchKey:'tucheng',
+          accountName:'鄭宜臻',accountNo:'DEMO00000009',depositAmount:'$4,600',hasEmptyPhoto:true,hasBankbookCopy:true,
+          photoNote:'2026/12/16 09:35 已核對退倉照片與帳戶戶名，待財務安排匯款。',completed:false},
+        {id:'rf-10',moveOutDate:'2026/12/14',unit:'BQD082',bankCode:'812',branchName:'板橋分行',branchKey:'banqiao',
+          accountName:'林建宏',accountNo:'DEMO00000010',depositAmount:'$5,200',hasEmptyPhoto:true,hasBankbookCopy:true,
+          photoNote:'2026/12/14 16:20 已收回門禁卡，倉內物品清空，待確認押金明細。',completed:false},
         {
           id: 'rf-1',
           moveOutDate: '2026/12/14',
@@ -854,7 +864,7 @@
           unit: 'SD845',
           bankCode: '822',
           branchName: '中山分行',
-          branchKey: 'all',
+          branchKey: 'chongqing',
           accountName: '蘇秉宏',
           accountNo: 'DEMO00000002',
           depositAmount: '$3,700',
@@ -929,7 +939,7 @@
           unit: 'MD1551',
           bankCode: '700',
           branchName: '桃園水汴頭郵局',
-          branchKey: 'all',
+          branchKey: 'xinzhuang',
           accountName: '江文彥',
           accountNo: 'DEMO00000007',
           depositAmount: '$2,450',
@@ -1046,6 +1056,11 @@
       ]
     };
 
+    const operations = buildOperations(state);
+    function scopeOperations(key) {
+      for (const [name,rows] of Object.entries(operations))
+        state[name] = rows.filter(r => key === 'all' || r.branchKey === key);
+    }
     // Use one reporting date for the entire demo portfolio.
     function contractDay(date) {
       return Date.parse(date.replaceAll('/', '-') + 'T00:00:00Z') / 86400000;
@@ -1082,7 +1097,7 @@
     }
 
     function updateEmergencyBadgeUI() {
-      const activeList = getActiveEmergenciesForBranch('all');
+      const activeList = getActiveEmergenciesForBranch();
       const count = activeList.length;
       const badge = document.getElementById('emergency-badge');
       const btn = document.getElementById('emergency-btn');
@@ -1160,7 +1175,7 @@
       document.getElementById('refund-total-label').textContent = state.refundList.length;
       document.getElementById('refund-uncompleted-pill').textContent = `${uncompletedCount} 筆未完成`;
 
-      // Show all rows on dashboard card (prioritizing uncompleted first)
+      if (!state.refundList.length) { container.textContent='目前沒有退款紀錄'; return; }
       const sorted = [...state.refundList].sort((a, b) => Number(a.completed) - Number(b.completed));
 
       container.innerHTML = sorted.map(item => `
@@ -1296,6 +1311,9 @@
 
     function handleBranchChange(branchKey, notify = true) {
       state.branch = branchKey;
+      document.getElementById('branch-select').value = branchKey;
+      state.emergencyBranch = branchKey;
+      scopeOperations(branchKey);
       const b = state.branches[branchKey] || state.branches.all;
 
       document.getElementById('kpi-occ-rate').textContent = b.occRate;
@@ -1332,6 +1350,12 @@
 
       updateEmergencyBadgeUI();
       updateHeaderSummary();
+      renderOverdueList();
+      renderExpiringList();
+      renderRefundList();
+      renderAccessLogs();
+      renderWaitlist();
+      renderTodos();
       if (notify) showToast(`已切換據點：${b.name}`);
     }
 
@@ -1546,8 +1570,19 @@
         frame();
         cameraTimer=setInterval(frame,100);
       }
-      branch.onchange=target.onchange=changeCamera;
-      changeCamera();
+      function selectDoors() {
+        const key = Object.keys(state.branches).find(k=>state.branches[k].name===branch.value);
+        target.length = 2;
+        const units = key==='tucheng' ? [{unit:'QD360'},{unit:'QD418'}] :
+          operations.expiringList.filter(r=>r.branchKey===key).slice(0,2);
+        const vacant = operations.vacantUnits.find(r=>r.branchKey===key);
+        for(const r of [...units,vacant]) target.add(new Option('倉位 '+r.unit+(r===vacant?' (空倉)':' (智能電子鎖)'), '倉位門鎖|'+r.unit));
+        target.selectedIndex=0;
+        changeCamera();
+      }
+      branch.onchange=selectDoors;
+      target.onchange=changeCamera;
+      selectDoors();
     }
 
     function openUnlockModal() {
@@ -1567,9 +1602,7 @@
               <select id="unlock-target" class="w-full bg-[#0d1422] border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
                 <option value="大門|">大門 (主門禁遠端開啟)</option>
                 <option value="B1電動門|">B1電動門 (貨梯層門禁)</option>
-                <option value="倉位門鎖|QD360">倉位 QD360 (智能電子鎖)</option>
-                <option value="倉位門鎖|QD418">倉位 QD418 (智能電子鎖)</option>
-                <option value="倉位門鎖|TD105">倉位 TD105 (帶看展示空倉)</option>
+
               </select>
             </div>
           </div>
@@ -1606,8 +1639,9 @@
       const pad = n => String(n).padStart(2, '0');
       const timestamp = `2026/12/15 ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
 
-      state.rawAccessRecords.unshift({
-        seq: state.rawAccessRecords.length + 1,
+      operations.rawAccessRecords.unshift({
+        branchKey: Object.keys(state.branches).find(k=>state.branches[k].name===branch),
+        seq: operations.rawAccessRecords.length + 1,
         gate: branch,
         status: '遠端開門',
         name: '店長遠端操作',
@@ -1617,6 +1651,8 @@
         unit: unit || ''
       });
 
+      scopeOperations(state.branch);
+      renderAccessLogs();
       showToast(`已模擬遠端開啟：【${branch}】${dept} ${unit ? '(' + unit + ')' : ''}`);
     }
 
@@ -1628,7 +1664,7 @@
 
     function openEmergencyModal(reset = false) {
       if (reset) {
-        state.emergencyBranch = 'all';
+        state.emergencyBranch = state.branch;
         state.emergencyFilter = 'all';
       }
       const allBranchItems = state.emergencies.filter(e =>
@@ -1844,7 +1880,7 @@
 4. 空倉可用數：共 ${b.vacantTotal} 格
    - 上層：100才以下 ${b.vacantUpper.u100} / 101–220才 ${b.vacantUpper.u220} / 221才以上 ${b.vacantUpper.o221}
    - 下層：100才以下 ${b.vacantLower.u100} / 101–220才 ${b.vacantLower.u220} / 221才以上 ${b.vacantLower.o221}
-5. 營運清單（跨店）與異常追蹤（所選據點）：
+5. 營運清單與異常追蹤：
    - 逾期共 ${state.overdueList.length} 筆，待聯繫 ${pendingContacts()} 筆
    - 15天內即將到期：${expiringWithin(15).length} 筆
    - 待退款未完成：${state.refundList.filter(i => !i.completed).length} 筆 (總計 ${state.refundList.length} 筆)
@@ -1865,7 +1901,7 @@
             </table>
             <p class="mt-3">${state.branches[state.branch].name}合計 ${state.branches[state.branch].vacantTotal} 格</p>
           </div>
-          <p class="text-xs text-slate-400">下列 ${state.vacantUnits.length} 筆為跨店價格範例，非即時庫存。</p>
+          <p class="text-xs text-slate-400">空倉租金明細 · 共 ${state.vacantUnits.length} 格</p>
           <div class="overflow-x-auto rounded-xl border border-slate-800">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
@@ -1883,7 +1919,7 @@
               <tbody class="divide-y divide-slate-800/70">
                 ${state.vacantUnits.map(u => `
                   <tr class="hover:bg-slate-800/40">
-                    <td class="py-2.5 px-3 font-mono font-bold text-white">${u.unit}</td>
+                    <td class="py-2.5 px-3 font-mono font-bold text-white">${state.branch==='all'?state.branches[u.branchKey].name+' ':''}${u.unit}</td>
                     <td class="py-2.5 px-3 text-slate-300">${u.layer}</td>
                     <td class="py-2.5 px-3 font-semibold text-amber-300">${u.volume}</td>
                     <td class="py-2.5 px-3 font-mono text-slate-300">${u.dim}</td>
@@ -1969,7 +2005,7 @@
       }
       function render(rows) {
         list.replaceChildren();
-        const initial = initialTracking[customer.id];
+        const initial = customer.tracking ?? initialTracking[customer.id];
         if (initial) {
           const [time, channel, text] = initial;
           rows = [...rows, {at:`2026/${time} · ${channel}`, text}];
@@ -2019,8 +2055,8 @@
       'ex-4': [1, 14, 1450, '全家繳款'], 'ex-5': [6, 1, 2680, '中信分期']
     };
     function paymentHistory(item) {
-      if (!demoPlans[item.id]) return [];
-      const [months, count, rent, method] = demoPlans[item.id];
+      if (!item.history && !demoPlans[item.id]) return [];
+      const [months, count, rent, method] = item.history ?? demoPlans[item.id];
       return Array.from({length:count}, (_,i) => {
         const offset = item.termMonths - i * months;
         const start = rentalDate(rentalBoundary(item.leaseStart, offset - months));
@@ -2530,7 +2566,7 @@
         }
         if (!r.name || r.status==='遠端開門') continue;
         const key = JSON.stringify([r.gate,r.name,r.unit || r.cardNo]);
-        const dailyKey = JSON.stringify([r.name,r.unit,r.day]);
+        const dailyKey = JSON.stringify([r.gate,r.name,r.unit,r.day]);
         if (!daily.has(dailyKey)) daily.set(dailyKey,[]);
         daily.get(dailyKey).push(r);
         const app = r.status === '藍芽開門';
@@ -2781,12 +2817,14 @@
     function convertLeadToTodo(id) {
       const lead = state.leadsList.find(l => l.id === id);
       if (!lead) return;
-      state.todos.unshift({
+      operations.todos.unshift({
+        branchKey: lead.branchKey,
         id: 'td-' + Date.now(),
         category: '預約',
         text: `預約帶看 ${lead.volume} 倉位 - ${lead.name} (${lead.phone})`,
         completed: false
       });
+      scopeOperations(state.branch);
       setTodoFilter('預約');
       closeModal();
       showToast(`已將 ${lead.name} 加入「預約」代辦排程`);
@@ -2822,12 +2860,14 @@
       const cat = document.getElementById('new-todo-cat').value;
       const text = document.getElementById('new-todo-text').value.trim();
       if (!text) return;
-      state.todos.unshift({
+      operations.todos.unshift({
+        branchKey: state.branch,
         id: 'td-' + Date.now(),
         category: cat,
         text: text,
         completed: false
       });
+      scopeOperations(state.branch);
       setTodoFilter(cat);
       closeModal();
       showToast(`已新增至「${cat}」代辦排程`);
@@ -2858,12 +2898,6 @@
         }
       }
       handleBranchChange(state.branch, false);
-      renderOverdueList();
-      renderExpiringList();
-      renderRefundList();
-      renderAccessLogs();
-      renderWaitlist();
-      renderTodos();
     });
   </script>
 </body>

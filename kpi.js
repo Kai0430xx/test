@@ -1,5 +1,5 @@
 // Monthly demonstration ledger. All-site ratios use summed counts and amounts.
-function storeLedger(b, seed) {
+function storeLedger(b, seed, key) {
   const units = monthlyMetrics(b, 'occ');
   const volumes = monthlyMetrics(b, 'vol');
   const revenue = monthlyMetrics(b, 'cash');
@@ -30,8 +30,8 @@ function storeLedger(b, seed) {
     const monthly = Math.floor(renew * (.31 + n%7/100));
     const quarter = Math.floor(renew * .22);
     const half = Math.floor(renew * .15);
-    // The dashboard snapshot has one overdue balance, assigned to 土城 for this demo.
-    const unpaid = i === 11 ? Number(seed === 0) : n % 4;
+
+    const unpaid = i === 11 ? operations.overdueList.filter(r=>r.branchKey===key && r.unpaid>0).length : n % 4;
     return {
       month, enquiries, contacted, online, walkIn, visits,
       sold, soldVolume, exits, exitVolume: soldVolume + prevVolume - filled,
@@ -49,7 +49,7 @@ function storeLedger(b, seed) {
 
 function kpiLedger(branchKey = state.branch) {
   const stores = Object.entries(state.branches).filter(([key]) => key !== 'all');
-  const books = stores.map(([,b],i) => storeLedger(b,i));
+  const books = stores.map(([key,b],i) => storeLedger(b,i,key));
   if (branchKey !== 'all') return books[stores.findIndex(([key]) => key === branchKey)];
   return books[0].map((row,i) => Object.fromEntries(Object.keys(row).map(key =>
     [key, key === 'month' ? row.month : books.reduce((s,book) => s + book[i][key],0)])));
