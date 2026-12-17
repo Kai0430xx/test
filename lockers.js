@@ -90,13 +90,20 @@ const lockerPanel=(()=>{
       const finish=end-hour*(i+1);
       const begin=finish-(i%2?day:2*hour);
       const shortOrder={id:orderId(begin,4000+i),kind:i%2?'日租':'時租',start:begin,end:finish,amount:i%2?180:60,deposit:0,returned:0};
+      const history=[shortOrder];
+      if(i%3!==2){
+        const previous=new Date(begin);
+        previous.setUTCMonth(previous.getUTCMonth()-1);
+        history.unshift({id:orderId(+previous,5000+i),kind:'月租',start:+previous,end:begin-1000,amount:800,deposit:1000,returned:i%4===3?1000:0});
+      }
       chains.push({place,location:[place,zones[0],capacity-2].join(','),name:surname[i+3]+names[i],
-        phone:'0981-736-'+(132+i*53),orders:[shortOrder],last:shortOrder,short:true,closed:true,closedAt:finish-(6+i*2)*60000+32000});
+        phone:'0981-736-'+(132+i*53),orders:history,last:shortOrder,short:true,closed:true,closedAt:finish-(6+i*2)*60000+32000});
     });
     return chains;
   }
   const data=demo();
 
+  const refundEligible=r=>r.closed&&Number.isFinite(r.closedAt)&&r.closedAt>=r.last.start&&r.orders.some(o=>o.deposit>0);
   function refreshDeposit(r){
     r.balance=r.orders.reduce((sum,o)=>sum+o.deposit-o.returned,0);
     r.warning=(r.short||r.closed)&&r.balance>0;
@@ -180,7 +187,7 @@ const lockerPanel=(()=>{
   }
 
   async function loadForm(box,r){
-    const status=box.querySelector('p');
+    const status=box.querySelector('[role=status]');
     const button=(label,action)=>{
       const btn=document.createElement('button');
       btn.className='lk-refund';
@@ -236,14 +243,14 @@ const lockerPanel=(()=>{
         ${alert?`<div class="lk-balance ${r.warning?'warn':''}"><b>${alert}　${cash(r.balance)}</b>
           <p>收取訂單　${source.map(o=>o.id).join('、')}</p>
           ${r.warning&&r.short?'<p>末筆短租未另收押金。請核對退櫃及退款紀錄，避免漏退或重複退款。</p>':''}</div>`:''}
-        ${r.orders.some(o=>o.deposit)?'<section id="lk-form"><h4>Google 雲端退款資料</h4><p role="status">查詢中…</p></section>':''}
+        ${refundEligible(r)?`<section id="lk-form"><h4>Google 雲端退款資料</h4><p class="lk-checkout">${checkout(r)}</p><p role="status">查詢中…</p></section>`:''}
         <h4>本次訂單與歷次租期</h4>
         ${[...r.orders].reverse().map((o,i)=>`<section>
           <div><b>${i?'歷史':'本次'} · ${o.kind}</b><span>訂單編號　${o.id}</span></div>
           <p>${stamp(o.start)} ～ ${stamp(o.end)}</p>
           ${!i&&r.closed?`<p class="lk-checkout">${checkout(r)}</p>`:''}
           ${charges(o)}
-          ${o.deposit?`<button class="lk-refund" data-order="${o.id}">${o.returned?'改標為未退':'標記為已退'}</button>`:''}
+          ${o.deposit&&refundEligible(r)?`<button class="lk-refund" data-order="${o.id}">${o.returned?'改標為未退':'標記為已退'}</button>`:''}
         </section>`).join('')}
       </div>`, `${r.closed?'':'<button id="lk-close-rental">標退</button>'}<button id="lk-camera">開櫃</button>`);
     document.getElementById('lk-camera').onclick=()=>camera(r,refresh);
@@ -282,7 +289,7 @@ const lockerPanel=(()=>{
   function render(root,search=''){
     const records=data.filter(r=>!site||r.place===site);
     const rows=records.filter(r=>!r.closed);
-    const departures=records.filter(r=>r.short?r.orders.some(o=>o.deposit):r.closed);
+    const departures=records.filter(refundEligible);
     const pending=departures.filter(r=>r.warning).length;
     if(tab===2&&!pending)status=0;
     const inventory=stations.filter(([name])=>!site||name===site);
@@ -352,7 +359,7 @@ const lockerPanel=(()=>{
             const button=document.createElement('button');
             button.textContent=v;
             const line=document.createElement('small');
-            line.textContent=o.kind+(r.closed?' · 已退租':o.end<now?' · 已逾期':'')+(r.warning?(r.short?' · 長租轉短租':'')+' · 押金未退 '+cash(r.balance):tab===2&&!r.closed?' · 長租轉短租 · 押金已退':'');
+            line.textContent=o.kind+(r.closed?' · 已退租':o.end<now?' · 已逾期':'')+(r.warning?(r.short?' · 長租轉短租':'')+' · 押金未退 '+cash(r.balance):refundEligible(r)?(r.short?' · 長租轉短租':'')+' · 押金已退':'');
             const id=document.createElement('div');
             id.className='lk-id';
             id.textContent=o.id;
