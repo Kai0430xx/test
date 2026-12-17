@@ -254,6 +254,13 @@
       .expiry-row > span:last-child { grid-area:1/2; }
       .expiry-row > span:nth-child(3) { text-align:right; }
     }
+    #kpi-vacant-breakdown { width:100%; text-align:center; font-variant-numeric:tabular-nums; white-space:nowrap; }
+    #kpi-vacant-breakdown th { font-size:11px; font-weight:500; color:#cbd5e1; padding:4px 0; }
+    #kpi-vacant-breakdown th:first-child { text-align:left; }
+    #kpi-vacant-breakdown tbody tr { border-top:1px solid #ffffff18; }
+    #kpi-vacant-breakdown td { font-size:14px; font-weight:600; color:#f8fafc; }
+    #kpi-vacant-breakdown td.empty { color:#8995a7; }
+    #kpi-vacant-breakdown tr > :last-child { color:#fcd34d; background:#fbbf2410; width:15%; }
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-sky-500/30 selection:text-sky-200">
@@ -454,11 +461,13 @@
         </div>
 
         <div class="my-2">
-          <div id="kpi-vacant-count" class="text-3xl sm:text-[34px] font-bold tracking-tight text-amber-400">—</div>
-
+          <span id="kpi-vacant-count" class="text-3xl sm:text-[34px] font-bold tracking-tight text-amber-400">—</span>
+          <span class="text-sm text-slate-300">格</span>
         </div>
-
-        <div id="kpi-vacant-breakdown" class="text-[11px] text-slate-300 space-y-1 pt-1 border-t border-amber-500/15"></div>
+        <table id="kpi-vacant-breakdown" aria-label="空倉數量依樓層與材積分布">
+          <thead><tr><th>材積</th><th>≤100 才</th><th>101–220 才</th><th>≥221 才</th><th>合計</th></tr></thead>
+          <tbody></tbody>
+        </table>
       </div>
     </section>
 
@@ -1460,22 +1469,13 @@
       document.getElementById('kpi-cash-trend').textContent = b.cashTrend;
 
       document.getElementById('kpi-vacant-count').textContent = b.vacantTotal;
-      document.getElementById('kpi-vacant-breakdown').innerHTML = `
-        <div class="flex items-center justify-between">
-          <span>上層：100才以下: <strong class="text-white">${b.vacantUpper.u100}</strong></span>
-          <span class="text-slate-600">|</span>
-          <span>101–220才: <strong class="text-white">${b.vacantUpper.u220}</strong></span>
-          <span class="text-slate-600">|</span>
-          <span>221才以上: <strong class="text-white">${b.vacantUpper.o221}</strong></span>
-        </div>
-        <div class="flex items-center justify-between">
-          <span>下層：100才以下: <strong class="text-white">${b.vacantLower.u100}</strong></span>
-          <span class="text-slate-600">|</span>
-          <span>101–220才: <strong class="text-white">${b.vacantLower.u220}</strong></span>
-          <span class="text-slate-600">|</span>
-          <span>221才以上: <strong class="text-white">${b.vacantLower.o221}</strong></span>
-        </div>
-      `;
+      document.querySelector('#kpi-vacant-breakdown tbody').innerHTML =
+        [['上層', b.vacantUpper], ['下層', b.vacantLower]].map(([label,layer]) => {
+          const counts = [layer.u100,layer.u220,layer.o221];
+          return `<tr><th scope="row">${label}</th>
+            ${counts.map(n=>`<td class="${n?'':'empty'}">${n}</td>`).join('')}
+            <td>${counts.reduce((sum,n)=>sum+n,0)}</td></tr>`;
+        }).join('');
 
       updateEmergencyBadgeUI();
       updateHeaderSummary();
