@@ -29,6 +29,19 @@ function buildOperations(state) {
         }
       }
     }
+    const pastNames = ['林書瑋 黃怡君 陳彥安 周子涵 曾柏均','徐惠玲 蔡明志','吳怡欣 張育誠 陳彥廷','王思齊 蔡宜庭','許哲豪 孫靜宜','劉佳雯 張智翔 黃韋廷','高雅芳 曾國豪','鄭佳穎 洪振宇','邱奕辰 邵子芸 楊佳欣'];
+    pastNames[i].split(' ').forEach((accountName,j) => {
+      const n=i*7+j;
+      const moveOutDate=new Date(Date.UTC(2026,10-j,26-n%21)).toISOString().slice(0,10).replaceAll('-','/');
+      data.refundList.push({
+        id:'past-'+key+'-'+j, branchKey:key, accountName, moveOutDate,
+        unit:prefix+(j%2?'U':'D')+String(65+j+i).padStart(3,'0'), completed:true,
+        depositAmount:'$'+(2600+n%17*200).toLocaleString('en-US'),
+        bankCode:['012','013','822'][n%3], branchName:['營業部','信義分行','民生分行'][n%3],
+        accountNo:'DEMO'+String(501+n).padStart(8,'0'),hasEmptyPhoto:true,hasBankbookCopy:true,
+        photoNote:moveOutDate+' 已完成倉位點交，確認無遺留物並收回門禁卡。'
+      });
+    });
     if (!i) continue;
     const people=names.split(' ').map((name,j)=>({
       name,branchKey:key,unit:prefix+(j%2?'U':'D')+(12+i+j*3),phone:'09'+(10+i*7+j)+'-'+(311+i*23+j*41)+'-'+(853-i*37-j*31),

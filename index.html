@@ -422,7 +422,7 @@
       </div>
 
       <!-- Card 4: 空倉數量與列表 -->
-      <div class="kpi-amber rounded-2xl p-5 flex flex-col justify-between transition hover:-translate-y-0.5">
+      <div class="metric kpi-amber rounded-2xl p-5 flex flex-col justify-between transition hover:-translate-y-0.5">
         <div class="flex items-center gap-2.5">
           <div class="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-400">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
@@ -430,16 +430,13 @@
               <path d="M3.3 7l8.7 5 8.7-5M12 22V12" />
             </svg>
           </div>
-          <span class="text-base font-semibold text-slate-100">空倉數量與列表</span>
+          <span class="text-base font-semibold text-slate-100">空倉數量</span>
+          <button aria-label="查看空倉明細" onclick="openVacantUnitsModal()">明細 ›</button>
         </div>
 
         <div class="my-2">
           <div id="kpi-vacant-count" class="text-3xl sm:text-[34px] font-bold tracking-tight text-amber-400">—</div>
-          <button onclick="openVacantUnitsModal()"
-            class="mt-1 inline-flex items-center gap-1 text-xs font-medium text-slate-300 hover:text-amber-300 transition group">
-            <span>查看空倉分布及價格範例</span>
-            <span class="group-hover:translate-x-0.5 transition-transform">→</span>
-          </button>
+
         </div>
 
         <div id="kpi-vacant-breakdown" class="text-[11px] text-slate-300 space-y-1 pt-1 border-t border-amber-500/15"></div>
@@ -460,10 +457,7 @@
               <span><span id="overdue-uncontacted-badge">—</span> 筆待聯繫</span>
             </span>
           </div>
-          <button onclick="openAllOverdueModal()" class="text-xs font-medium text-slate-400 hover:text-sky-300 transition flex items-center gap-0.5 shrink-0">
-            <span>查看詳情</span>
-            <span>&gt;</span>
-          </button>
+
         </div>
 
         <div id="overdue-list-container" class="space-y-2 flex-1">
@@ -542,7 +536,7 @@
             </div>
           </div>
           <button onclick="openAccessDetailModal()" class="text-xs font-medium text-slate-400 hover:text-sky-300 transition flex items-center gap-0.5">
-            <span>點擊顯示詳細列表</span>
+            <span>完整明細</span>
             <span>&gt;</span>
           </button>
         </div>
@@ -644,7 +638,7 @@
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- ==================== APPLICATION LOGIC & STATE ==================== -->
-  <script src="./branches.js?v=2"></script>
+  <script src="./branches.js?v=3"></script>
   <script src="./kpi.js?v=5"></script>
   <script>
     // ---------- STATE DATA ----------
@@ -1175,17 +1169,22 @@
       container.innerHTML = filtered.map(item => followUpCard(item, 'expiring')).join('');
     }
 
+    function currentRefunds() {
+      return state.refundList.filter(r => !r.completed || r.moveOutDate.startsWith('2026/12/'));
+    }
+
     function renderRefundList() {
+      const current = currentRefunds();
       const container = document.getElementById('refund-list-container');
-      const uncompletedCount = state.refundList.filter(i => !i.completed).length;
-      document.getElementById('refund-total-label').textContent = state.refundList.length;
+      const uncompletedCount = current.filter(i => !i.completed).length;
+      document.getElementById('refund-total-label').textContent = current.length;
       document.getElementById('refund-uncompleted-pill').textContent = `${uncompletedCount} 筆未完成`;
 
-      if (!state.refundList.length) { container.textContent='目前沒有退款紀錄'; return; }
-      const sorted = [...state.refundList].sort((a, b) => Number(a.completed) - Number(b.completed));
+      if (!current.length) { container.textContent='目前沒有退款紀錄'; return; }
+      const sorted = [...current].sort((a, b) => Number(a.completed) - Number(b.completed));
 
       container.innerHTML = sorted.map(item => `
-        <div onclick="openRefundDetailModal('${item.id}')"
+        <div onclick="openRefundDetailModal('${item.id}', '', false)"
           class="dashboard-row flex items-center justify-between gap-2 cursor-pointer">
           <div class="flex items-center gap-2 min-w-0">
             <span class="font-semibold text-xs sm:text-sm text-white truncate">${item.accountName}</span>
@@ -1914,7 +1913,7 @@
 5. 營運清單與異常追蹤：
    - 逾期共 ${state.overdueList.length} 筆，待聯繫 ${pendingContacts()} 筆
    - 15天內即將到期：${expiringWithin(15).length} 筆
-   - 待退款未完成：${state.refundList.filter(i => !i.completed).length} 筆 (總計 ${state.refundList.length} 筆)
+   - 待退款未完成：${state.refundList.filter(i => !i.completed).length} 筆 (總計 ${currentRefunds().length} 筆)
    - 設備/網路異常未排除：${activeAlerts} 筆`;
     }
 
@@ -2309,28 +2308,6 @@
       document.getElementById('modal-body').scrollTop = 0;
     }
 
-    function openAllOverdueModal() {
-      const html = `
-        <div class="space-y-2.5">
-          <p class="text-xs text-slate-400">點擊任一客戶可檢視完整合約與催收備註：</p>
-          ${state.overdueList.map(i => `
-            <div onclick="openCustomerDetail('overdue', '${i.id}')" class="p-3 rounded-xl bg-slate-900/70 hover:bg-slate-800 border border-slate-800 flex items-center justify-between cursor-pointer">
-              <div class="flex items-center gap-2.5">
-                <span class="font-bold text-white">${i.name}</span>
-                <span class="px-2 py-0.5 rounded text-xs font-mono bg-slate-800 text-slate-300">${i.unit}</span>
-                <span class="text-xs text-slate-400">${i.phone}</span>
-              </div>
-              <div class="flex items-center gap-3 text-xs">
-                <span class="text-rose-400 font-semibold">${i.checked ? "已聯繫" : "待聯繫"} · 逾期 ${i.days} 天</span>
-                <span class="text-slate-200">未繳 $${i.unpaid.toLocaleString()}</span>
-              </div>
-            </div>
-          `).join('')}
-        </div>
-      `;
-      openModal(`逾期共 ${state.overdueList.length} 筆 · 待聯繫 ${pendingContacts()} 筆`, html);
-    }
-
     // 6. 示範 Refund Detail & Attachment Inspection Modal (Screenshot 3)
     function maskAccountNumber(acc) {
       if (acc.length <= 6) return acc;
@@ -2342,7 +2319,9 @@
       openRefundDetailModal(id);
     }
 
-    function openRefundDetailModal(id, previewTab = '') {
+    let refundSearch = null;
+    function openRefundDetailModal(id, previewTab = '', fromList = Boolean(refundSearch)) {
+      if (!fromList) refundSearch = null;
       const item = state.refundList.find(r => r.id === id);
       if (!item) return;
 
@@ -2436,6 +2415,13 @@
         </div>
       `;
       openModal(`退租退款核對詳情 - ${item.accountName} (${item.unit})`, html);
+      if (refundSearch) {
+        const back = document.createElement('button');
+        back.className = 'text-sky-300 text-sm';
+        back.textContent = '返回完整明細';
+        back.onclick = () => openAllRefundsModal(refundSearch);
+        document.getElementById('modal-footer').prepend(back);
+      }
       if (available) loadRefundPhoto(item, bank);
     }
 
@@ -2503,32 +2489,41 @@
       }
     }
 
-    function openAllRefundsModal() {
+    function openAllRefundsModal(search = {query:'',status:'all'}) {
+      refundSearch = search;
+      const rows = [...state.refundList].sort((a,b)=>b.moveOutDate.localeCompare(a.moveOutDate));
       const html = `
         <div class="space-y-3">
-          <p class="text-xs text-slate-400">示範 退租退款清單總覽（點擊任一列可檢視銀行帳號、倉庫淨空照與帳戶影本）：</p>
+          <div class="flex flex-wrap items-center gap-3">
+            <input id="refund-query" type="search" aria-label="倉位編號或姓名" placeholder="搜尋倉位編號或姓名"
+              class="flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2">
+            <select id="refund-status" aria-label="退款狀態" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2">
+              <option value="all">全部狀態</option><option value="pending">未完成</option><option value="done">已完成</option>
+            </select>
+          </div>
+          <p id="refund-count" role="status" class="text-xs text-slate-300"></p>
           <div class="overflow-x-auto rounded-xl border border-slate-800">
-            <table class="w-full text-left border-collapse text-xs">
+            <table id="refund-table" style="white-space:nowrap" class="w-full text-left border-collapse text-xs">
               <thead>
                 <tr class="bg-slate-900/90 text-slate-400 border-b border-slate-800">
                   <th class="py-2.5 px-3">退租日期</th>
                   <th class="py-2.5 px-3">倉位</th>
-                  <th class="py-2.5 px-3">銀行代碼</th>
-                  <th class="py-2.5 px-3">分行</th>
                   <th class="py-2.5 px-3">戶名</th>
+                  <th class="py-2.5 px-3">據點</th><th class="py-2.5 px-3">退款金額</th><th class="py-2.5 px-3">銀行代碼</th>
+                  <th class="py-2.5 px-3">分行</th>
                   <th class="py-2.5 px-3">匯款帳號</th>
                   <th class="py-2.5 px-3">帳戶影本</th>
                   <th class="py-2.5 px-3 text-right">狀態</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-800/70">
-                ${state.refundList.map(r => `
+                ${rows.map(r => `
                   <tr onclick="openRefundDetailModal('${r.id}')" class="hover:bg-slate-800/50 cursor-pointer">
                     <td class="py-2.5 px-3 font-mono text-slate-300">${r.moveOutDate}</td>
                     <td class="py-2.5 px-3 font-mono font-bold text-white">${r.unit}</td>
-                    <td class="py-2.5 px-3 font-mono text-slate-300">${r.bankCode}</td>
-                    <td class="py-2.5 px-3 text-slate-300">${r.branchName}</td>
                     <td class="py-2.5 px-3 font-semibold text-white">${r.accountName}</td>
+                    <td class="py-2.5 px-3 font-mono text-slate-300">${state.branches[r.branchKey].name}</td><td class="py-2.5 px-3">${r.depositAmount}</td><td class="py-2.5 px-3">${r.bankCode}</td>
+                    <td class="py-2.5 px-3 text-slate-300">${r.branchName}</td>
                     <td class="py-2.5 px-3 font-mono text-sky-300">${maskAccountNumber(r.accountNo)}</td>
                     <td class="py-2.5 px-3">
                       ${r.hasBankbookCopy
@@ -2548,7 +2543,29 @@
           </div>
         </div>
       `;
-      openModal('示範 退租退款清單完整明細', html);
+      openModal('退款清單 · 完整明細', html);
+      const query = document.getElementById('refund-query');
+      const status = document.getElementById('refund-status');
+      const table = document.getElementById('refund-table');
+      query.value = search.query;
+      status.value = search.status;
+      function filterRefunds() {
+        search.query = query.value;
+        search.status = status.value;
+        const term = query.value.trim().toLowerCase();
+        let count = 0;
+        rows.forEach((r,i) => {
+          const match = (status.value==='all' || r.completed === (status.value==='done')) &&
+            [r.unit,r.accountName].some(v=>v.toLowerCase().includes(term));
+          table.tBodies[0].rows[i].hidden = !match;
+          if (match) count++;
+        });
+        table.hidden = !count;
+        document.getElementById('refund-count').textContent = count ? `共 ${count} 筆` : '查無符合條件的退款紀錄';
+      }
+      query.oninput = status.onchange = filterRefunds;
+      filterRefunds();
+      document.getElementById('modal-body').scrollTop = 0;
     }
 
     // Pair before filtering so an overnight visit stays intact in either day's results.
