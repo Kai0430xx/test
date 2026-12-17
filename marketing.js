@@ -44,8 +44,7 @@ const renderMarketing = (() => {
     page.innerHTML=`
       <div class="mk-tools"><input type="search" placeholder="搜尋地址、種類、廣告型式或聯絡人" aria-label="搜尋開發紀錄">
       <button class="mk-primary">＋ 新增開發紀錄</button></div>
-      <div class="mk-tabs"></div><div class="mk-list"></div>
-      <p class="mk-foot">紀錄與照片僅儲存在此裝置的瀏覽器。清除網站資料後將無法復原。</p>`;
+      <div class="mk-tabs"></div><div class="mk-list"></div>`;
     const query=page.querySelector('input'),list=page.querySelector('.mk-list');
     let selected='全部';
     function draw(){
