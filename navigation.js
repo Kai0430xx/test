@@ -3,25 +3,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const menu = el('side-nav'), launch = el('nav-launch');
   const home = el('storage-page'), other = el('other-page');
   const pages = {
-    lockers: {
-      labels:['總櫃數','使用中','可用櫃位','維修中'],
-      values:[[48,32,1],[36,25,0],[24,19,1],[30,21,0],[42,31,2],[60,43,1],[54,42,0],[36,22,1],[48,38,0]],
-      metrics:([total,used,repair])=>[total,used,total-used-repair,repair]
-    },
+    lockers: {render:lockerPanel.render},
     workspace: {render:renderWorkspace},
     address: {render:renderAddress}
   };
   const sites = Object.entries(state.branches).filter(([k])=>k!=='all');
   function renderOverview(page) {
-    const config=pages[page];
-    if(config.render)return config.render(el("page-content"),state.branch,sites);
-    const rows=sites.map(([k,b],index)=>({key:k,name:b.name,n:config.metrics(config.values[index])}))
-      .filter(r=>state.branch==='all'||state.branch===r.key);
-    el('page-content').innerHTML=`
-      <div class="overview">${config.labels.map((label,i)=>`<div>${label}<strong>${rows.reduce((sum,r)=>sum+r.n[i],0)}</strong></div>`).join('')}</div>
-      <div class="site-data"><table><thead><tr><th>據點</th>${config.labels.map(s=>`<th>${s}</th>`).join('')}</tr></thead>
-      <tbody>${rows.map(r=>`<tr><td>${r.name}</td>${r.n.map(n=>`<td>${n}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
-      <p class="text-xs text-slate-400 mt-4">虛擬資料 · 2026/12/16</p>`;
+    pages[page].render(el('page-content'),state.branch,sites);
   }
   function drawer(open) {
     menu.classList.toggle('open',open);
@@ -35,8 +23,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if(e.key==='Escape' && menu.classList.contains('open')) el('nav-close').click();
   });
   const filter=el('page-site');
-  filter.innerHTML=el('branch-select').innerHTML;
+
   filter.onchange=()=>{
+    if(location.hash==='#lockers'){
+      lockerPanel.selectSite(filter.value);
+      renderOverview('lockers');
+      return;
+    }
     handleBranchChange(filter.value,false);
     if(location.hash==='#tasks') taskBoard.mount();
     if(location.hash==='#marketing') renderMarketing();
@@ -55,7 +48,11 @@ document.addEventListener('DOMContentLoaded', () => {
     other.hidden=!home.hidden;
     document.title=active.textContent.trim()+(pages[page]||page==='storage'?'儀表板':'');
     el('page-title').textContent=document.title;
-    filter.value=state.branch;
+    if(page==='lockers')lockerPanel.setup(filter);
+    else {
+      filter.innerHTML=el('branch-select').innerHTML;
+      filter.value=state.branch;
+    }
     if(page==='tasks') taskBoard.mount();
     else if(page==='marketing') renderMarketing();
     else if(home.hidden) renderOverview(page);
