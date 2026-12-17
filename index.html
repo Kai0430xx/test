@@ -259,7 +259,6 @@
     #kpi-vacant-breakdown tr > :first-child { text-align:left; }
     #kpi-vacant-breakdown td { padding:4px 0; font-weight:600; font-size:13px; }
     #kpi-vacant-breakdown tbody tr { border-top:1px solid #ffffff1c; }
-    #kpi-vacant-breakdown tr > :last-child { color:#fcd34d; background:#fbbf2410; width:13%; }
     #vac-search { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
     #vac-search :is(input,select,button) { padding:8px; border-radius:8px; border:1px solid #40516c; background:#101b30; font-size:14px; }
     #vac-search input { width:78px; }
@@ -1472,16 +1471,12 @@
       document.getElementById('kpi-vacant-count').textContent = b.vacantTotal;
       const layers = vacancyLayers(b);
       const counts = layers.map(layer => vacancyCounts(state.vacantUnits.filter(u=>u.layer===layer)));
-      if (layers.length>1) {
-        layers.push('合計');
-        counts.push(vacancyCounts(state.vacantUnits));
-      }
       document.getElementById('kpi-vacant-breakdown').innerHTML = `
         <table aria-label="各層空倉格數，材積單位為才">
-          <thead><tr><th>才數</th>${vacancyBands.map(band=>`<th>${band.label}</th>`).join('')}<th>合計</th></tr></thead>
+          <thead><tr><th>才數</th>${vacancyBands.map(band=>`<th>${band.label}</th>`).join('')}</tr></thead>
           <tbody>${layers.map((label,i)=>`<tr><th scope="row">${label}</th>
             ${counts[i].map(n=>`<td style="color:${n?'#f8fafc':'#8995a7'}">${n}</td>`).join('')}
-            <td>${counts[i].reduce((a,b)=>a+b,0)}</td></tr>`).join('')}</tbody>
+            </tr>`).join('')}</tbody>
         </table>`;
 
       updateEmergencyBadgeUI();
