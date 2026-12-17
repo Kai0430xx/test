@@ -48,3 +48,4 @@
 .lk-feed canvas{width:100%;border-radius:10px}
 #lk-result{color:#77dfc8}
 #lk-camera:hover,#lk-open:hover,#lk-close-rental:hover{filter:brightness(1.15)}
+#lk-form .lk-refund{margin-right:8px} #lk-form #refund-preview{margin-top:12px} #lk-form>p[role=status]{color:#84d9fd}

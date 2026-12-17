@@ -26,3 +26,7 @@ site 為登記店，signedAt 為簽約店，使用現有據點代碼。capacity 
 
 借址詳情另讀取合約的 taxId（八位字串）、address（公司地址）、principal（負責人）、contact（聯繫人）、history（過往租約陣列，每筆含 start、end、fee）及 mail。
 信件處理及備註由同一 API 接收 PATCH JSON，內容含 id、site 與 mail。mail 包含 method（自取或轉寄）及 note，轉寄另有 address、recipient、phone。切換自取時移除舊轉寄欄位。伺服器需驗證使用者對該合約的寫入權限，成功後回傳 2xx。展示環境只在瀏覽器本機儲存。
+
+## 快存櫃退款資料
+
+公開展示僅使用虛擬資料。在受保護的部署中設定 `<meta name="locker-refund-api" content="/api/locker-refund">`。開啟有押金的訂單時以 GET 查詢，參數 order 可重複，包含同次連續承租的各期訂單編號。後端須驗證登入、據點與訂單存取權，再從非公開 Google 表單回覆試算表比對訂單。找不到回覆請回傳 JSON null，權限或讀取錯誤請回傳非 2xx。找到時回傳 JSON 物件，欄位為 orderId、submittedAt、accountName、bankCode、branchName、accountNo、note、bankImage、emptyImage。帳號及銀行代碼使用字串，兩個附件為受權限保護的同源圖片路徑（以 / 開頭），缺少時留空。資料及圖片回應應使用 Cache-Control: no-store。不得將 Google 憑證或客戶資料存入公開網站。此介面唯讀，退租與押金標記仍為瀏覽器本機紀錄。

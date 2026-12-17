@@ -2622,22 +2622,7 @@
       const bank = previewTab === 'bankbook';
       const available = bank ? item.hasBankbookCopy : previewTab === 'photo' && item.hasEmptyPhoto;
       const label = bank ? '帳戶影本' : '倉庫淨空照';
-      const previewBoxHtml = available ? `
-        <section id="refund-preview" class="space-y-3 p-4 rounded-xl bg-slate-900/80">
-          <div class="flex items-center gap-3 flex-wrap text-sm">
-            <strong>${label} · ${item.unit}</strong>
-            ${bank ? `<button id="copy-photo" disabled class="px-3 py-2 rounded-xl bg-emerald-500/25 text-emerald-300">複製影本圖片</button>
-              <button id="copy-number" class="text-sky-300">複製完整帳號</button>` : ''}
-            <a hidden download="${item.unit}-${label}.png" class="text-sky-300">下載照片</a>
-          </div>
-          <p role="status" class="text-xs text-slate-400">照片載入中…</p>
-          <div style="overflow:auto;max-height:60vh">
-            <button hidden aria-label="放大或縮小照片" aria-pressed="false" style="width:100%;cursor:zoom-in">
-              <img class="w-full rounded-xl" alt="${item.unit} ${label}">
-            </button>
-          </div>
-        </section>` : '';
-
+      const previewBoxHtml = available ? refundPreview(item,bank,label) : '';
       const html = `
         <div class="space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 p-4 rounded-xl bg-slate-900/80 border border-slate-800">
@@ -2716,6 +2701,25 @@
       if (available) loadRefundPhoto(item, bank);
     }
 
+    function refundPreview(item,bank,label){
+      return `
+        <section id="refund-preview" class="space-y-3 p-4 rounded-xl bg-slate-900/80">
+          <div class="flex items-center gap-3 flex-wrap text-sm">
+            <strong>${label} · ${item.unit}</strong>
+            ${bank ? `<button id="copy-photo" disabled class="px-3 py-2 rounded-xl bg-emerald-500/25 text-emerald-300">複製影本圖片</button>
+              <button id="copy-number" class="text-sky-300">複製完整帳號</button>` : ''}
+            <a hidden download="${item.unit}-${label}.png" class="text-sky-300">下載照片</a>
+          </div>
+          <p role="status" class="text-xs text-slate-400">照片載入中…</p>
+          <div style="overflow:auto;max-height:60vh">
+            <button hidden aria-label="放大或縮小照片" aria-pressed="false" style="width:100%;cursor:zoom-in">
+              <img class="w-full rounded-xl" alt="${item.unit} ${label}">
+            </button>
+          </div>
+        </section>`;
+
+    }
+
     async function loadRefundPhoto(item, bank) {
       const panel = document.getElementById('refund-preview');
       const status = panel.querySelector('[role=status]');
@@ -2735,19 +2739,21 @@
       try {
         if (bank) {
           const paper = new Image();
-          paper.src = 'passbook.png';
+          paper.src = item.bankImage || 'passbook.png';
           await paper.decode();
           const canvas = document.createElement('canvas');
           canvas.width = paper.naturalWidth;
           canvas.height = paper.naturalHeight;
           const ctx = canvas.getContext('2d');
           ctx.drawImage(paper, 0, 0);
-          ctx.scale(canvas.width / 1000, canvas.height / 500);
+          if (!item.bankImage) {
+            ctx.scale(canvas.width / 1000, canvas.height / 500);
           ctx.fillStyle = '#18473a';
           ctx.font = 'bold 34px sans-serif';
           ctx.fillText('銀行　' + item.bankCode + '　' + item.branchName, 90, 170, 820);
           ctx.fillText('戶名　' + item.accountName, 90, 260, 820);
           ctx.fillText('帳號　' + item.accountNo, 90, 350, 820);
+          }
           photo.src = canvas.toDataURL();
           const png = await new Promise(resolve => canvas.toBlob(resolve));
           const copy = panel.querySelector('#copy-photo');
@@ -2761,7 +2767,7 @@
             }
           };
         } else {
-          photo.src = 'empty-unit.png';
+          photo.src = item.emptyImage || 'empty-unit.png';
         }
         await photo.decode();
         if (!panel.isConnected) return;

@@ -84,7 +84,7 @@ const lockerPanel=(()=>{
       const end=now-(i+1)*day-1000;
       const start=new Date(end+1000);
       start.setUTCMonth(start.getUTCMonth()-1);
-      const last={id:orderId(+start,3000+i),kind:'月租',start:+start,end,amount:800,deposit:1000,returned:1000};
+      const last={id:orderId(+start,3000+i),kind:'月租',start:+start,end,amount:800,deposit:1000,returned:i%3===2?1000:0};
       chains.push({place,location:[place,zones[0],first.includes(String(capacity))?capacity-1:capacity].join(','),name:surname[i]+names[12+i],
         phone:'0936-257-'+(521+i*31),orders:[last],last,closed:true,closedAt:end-(19+i*7)*60000+16000});
       const finish=end-hour*(i+1);
@@ -99,7 +99,7 @@ const lockerPanel=(()=>{
 
   function refreshDeposit(r){
     r.balance=r.orders.reduce((sum,o)=>sum+o.deposit-o.returned,0);
-    r.warning=r.short&&r.balance>0;
+    r.warning=(r.short||r.closed)&&r.balance>0;
   }
   const storageKey=id=>'locker-refund:'+id;
   const checkoutKey=r=>'locker-checkout:'+r.last.id;
@@ -151,15 +151,96 @@ const lockerPanel=(()=>{
     };
   }
 
+  const refundApi=document.querySelector('meta[name="locker-refund-api"]')?.content;
+  function localUrl(path){
+    const url=new URL(path,location.href);
+    if(url.origin!==location.origin||!path.startsWith('/'))throw Error('Invalid refund URL');
+    return url;
+  }
+
+  async function readForm(r){
+    const ids=r.orders.map(o=>o.id);
+    if(refundApi){
+      const url=localUrl(refundApi);
+      ids.forEach(id=>url.searchParams.append('order',id));
+      const res=await fetch(url,{cache:'no-store',redirect:'error'});
+      if(!res.ok)throw Error('Refund lookup failed');
+      const form=await res.json();
+      if(form===null)return null;
+      if(!ids.includes(form.orderId)||typeof form.accountNo!=='string'||!form.accountNo)throw Error('Invalid response');
+      for(const key of ['bankImage','emptyImage']){
+        if(form[key])form[key]=localUrl(form[key]).href;
+      }
+      return form;
+    }
+    const index=data.indexOf(r);
+    if(!r.closed||r.closedAt>=now||stations.findIndex(([place])=>place===r.place)%3===1)return null;
+    return {accountName:r.name,accountNo:String(801000000000+index*3791),
+      orderId:r.last.id,bankCode:'013',branchName:'國泰世華銀行 敦南分行',
+      submittedAt:stamp(r.closedAt),bankImage:r.place==='南港北流場'||index%3!==1,emptyImage:true,
+      note:'請匯至本人帳戶，退款後請以簡訊通知。'};
+  }
+
+  async function loadForm(box,r){
+    const status=box.querySelector('p');
+    if(!refundApi)box.querySelector('h4').textContent='Google 雲端退款資料（示範）';
+    const button=(label,action)=>{
+      const btn=document.createElement('button');
+      btn.className='lk-refund';
+      btn.textContent=label;
+      btn.onclick=action;
+      box.append(btn);
+      return btn;
+    };
+    let item;
+    try{item=await readForm(r)}
+    catch{
+      status.textContent='無法讀取退款資料，請稍後重試。';
+      button('重新查詢',()=>{box.lastChild.remove();status.textContent='查詢中…';loadForm(box,r)});
+      return;
+    }
+    if(!box.isConnected)return;
+    if(!item){status.textContent='客人尚未填寫退款資料';return}
+    status.textContent='已填寫　'+(item.submittedAt||'');
+    const line=text=>{
+      const p=document.createElement('p');
+      p.textContent=text;
+      box.append(p);
+      return p;
+    };
+    line('填表訂單　'+item.orderId);
+    line('戶名　'+item.accountName);
+    line('銀行　'+item.bankCode+' '+item.branchName);
+    const account=line('帳號　'+maskAccountNumber(item.accountNo));
+    if(item.note)line('備註　'+item.note);
+    let visible=false;
+    const toggle=button('顯示帳號',()=>{
+      visible=!visible;
+      account.textContent='帳號　'+(visible?item.accountNo:maskAccountNumber(item.accountNo));
+      toggle.textContent=visible?'隱藏帳號':'顯示帳號';
+    });
+    function preview(bank){
+      box.querySelector('#refund-preview')?.remove();
+      const photo={...item,unit:r.location};
+      if(!refundApi){delete photo.bankImage;delete photo.emptyImage}
+      box.insertAdjacentHTML('beforeend',refundPreview(photo,bank,bank?'帳戶影本':'櫃位淨空照'));
+      loadRefundPhoto(photo,bank);
+    }
+    if(item.emptyImage)button('查看櫃位淨空照',()=>preview(false));
+    if(item.bankImage)button('查看帳戶影本',()=>preview(true));
+    else line('未提供帳戶影本');
+  }
+
   function detail(r,refresh){
     const source=r.orders.filter(o=>o.deposit>o.returned);
-    const alert=r.warning?'長租轉短租 · 請核對押金':r.balance?(r.closed?'押金尚未退還':'押金保管中'):'';
+    const alert=r.warning&&r.short?'長租轉短租 · 請核對押金':r.balance?(r.closed?'押金尚未退還':'押金保管中'):'';
     openModal('快存櫃訂單詳情 · '+r.last.id,`
       <div class="lk-detail">
         <div class="ar-company"><h3>${r.name}　${r.phone}</h3><p>${r.location}</p></div>
         ${alert?`<div class="lk-balance ${r.warning?'warn':''}"><b>${alert}　${cash(r.balance)}</b>
           <p>收取訂單　${source.map(o=>o.id).join('、')}</p>
-          ${r.warning?'<p>末筆短租未另收押金。請核對退櫃及退款紀錄，避免漏退或重複退款。</p>':''}</div>`:''}
+          ${r.warning&&r.short?'<p>末筆短租未另收押金。請核對退櫃及退款紀錄，避免漏退或重複退款。</p>':''}</div>`:''}
+        ${r.orders.some(o=>o.deposit)?'<section id="lk-form"><h4>Google 雲端退款資料</h4><p role="status">查詢中…</p></section>':''}
         <h4>本次訂單與歷次租期</h4>
         ${[...r.orders].reverse().map((o,i)=>`<section>
           <div><b>${i?'歷史':'本次'} · ${o.kind}</b><span>訂單編號　${o.id}</span></div>
@@ -177,11 +258,14 @@ const lockerPanel=(()=>{
       catch{window.alert('退租紀錄無法儲存，請確認瀏覽器允許本機儲存。');return}
       r.closed=true;
       r.closedAt=time;
+      refreshDeposit(r);
       refresh();
       detail(r,refresh);
     };
     const body=document.getElementById('modal-body');
     body.scrollTop=0;
+    const form=body.querySelector('#lk-form');
+    if(form)loadForm(form,r);
     for(const btn of body.querySelectorAll('.lk-refund')){
       btn.onclick=()=>{
         const o=r.orders.find(o=>o.id===btn.dataset.order);
@@ -272,7 +356,7 @@ const lockerPanel=(()=>{
             const button=document.createElement('button');
             button.textContent=v;
             const line=document.createElement('small');
-            line.textContent=o.kind+(r.closed?' · 已退租':o.end<now?' · 已逾期':'')+(r.warning?' · 長租轉短租 · 押金未退 '+cash(r.balance):tab===2&&!r.closed?' · 長租轉短租 · 押金已退':'');
+            line.textContent=o.kind+(r.closed?' · 已退租':o.end<now?' · 已逾期':'')+(r.warning?(r.short?' · 長租轉短租':'')+' · 押金未退 '+cash(r.balance):tab===2&&!r.closed?' · 長租轉短租 · 押金已退':'');
             const id=document.createElement('div');
             id.className='lk-id';
             id.textContent=o.id;
