@@ -111,7 +111,7 @@ const lockerPanel=(()=>{
       if(!customers.has(r.phone))customers.set(r.phone,customers.size+1);
       r.customerId=customers.get(r.phone);
       r.orders.forEach((o,i)=>{
-        const kiosk=r!==current&&r!==past&&(n*7+i*3)%10<4;
+        const kiosk=['時租','日租'].includes(o.kind)&&r!==current&&r!==past&&(n*7+i*3)%10<4;
         o.channel=kiosk?'機台租':'App 租';
         if(kiosk)o.pin=String(100000+((n*3+i)*7919+382741)%900000);
       });
@@ -435,8 +435,14 @@ const lockerPanel=(()=>{
           if(i===0){
             const button=document.createElement('button');
             button.textContent=v;
+            if(r.short){
+              const badge=document.createElement('span');
+              badge.className='lk-channel'+(o.pin?' lk-kiosk':'');
+              badge.textContent=o.channel;
+              button.append(badge);
+            }
             const line=document.createElement('small');
-            line.textContent=o.channel+' · '+o.kind+(r.closed?' · 已退租':o.end<now?' · 已逾期':'')+(r.warning?(r.short?' · 長租轉短租':'')+' · 押金未退 '+cash(r.balance):refundEligible(r)?(r.short?' · 長租轉短租':'')+' · 押金已退':'');
+            line.textContent=o.kind+(r.closed?' · 已退租':o.end<now?' · 已逾期':'')+(r.warning?(r.short?' · 長租轉短租':'')+' · 押金未退 '+cash(r.balance):refundEligible(r)?(r.short?' · 長租轉短租':'')+' · 押金已退':'');
             const id=document.createElement('div');
             id.className='lk-id';
             id.textContent=o.id;

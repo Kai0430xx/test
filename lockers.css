@@ -58,3 +58,5 @@
 .lk-channel{font-size:12px;background:#203e58;color:#9bdcff;border-radius:5px;padding:3px 8px}
 .lk-detail .lk-pin{letter-spacing:.15em;color:#ffda89;font-variant-numeric:tabular-nums}
 .lk-charges .lk-saving{color:#71dfbd}
+.lk td button .lk-channel{display:inline-block;vertical-align:middle;margin-left:7px;white-space:nowrap;font-size:11px;padding:1px 6px}
+.lk td button .lk-kiosk{background:#38305b;color:#dbccff}
