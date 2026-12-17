@@ -19,7 +19,7 @@ const lockerPanel=(()=>{
   const cash=n=>'NT$ '+n.toLocaleString('zh-TW');
   const names='雅雯 冠宇 承翰 心妤 惠婷 子晴 宇翔 佳穎 詠安 柏廷 家豪 宜庭 書瑋 佩珊 明哲 奕辰 欣怡 俊傑 筱涵 品蓁 立群 宥辰 思涵'.split(' ');
   const surname='陳林黃張李王吳劉蔡楊許鄭謝洪郭邱曾廖賴周徐';
-  const headings=['櫃位資訊 / 訂單編號','姓名','電話','開始時間','結束時間','金額'];
+  const headings=['櫃位資訊 / 訂單編號','姓名','電話','開始時間','結束時間','訂單原始合計'];
   let site='',tab=0,status=0,days=30;
   function setup(select){
     select.replaceChildren(new Option('全部場站',''));
@@ -75,6 +75,7 @@ const lockerPanel=(()=>{
           order('日租',start-day,start,180);
         }
         order(plan,start,end,amount,!short&&!carried?1000:0);
+        if(late)orders.at(-1).lateFee=short?30+i*10:150;
         chains.push({place,location,name,phone,orders,last:orders.at(-1),short});
       }
     });
@@ -113,6 +114,16 @@ const lockerPanel=(()=>{
 
   const checkout=r=>'退租時間 '+stamp(r.closedAt);
 
+  const orderTotal=o=>o.amount+o.deposit+(o.lateFee||0);
+  function charges(o){
+    return `<dl class="lk-charges">
+      <dt>租金</dt><dd>${cash(o.amount)}</dd>
+      ${o.deposit?`<dt>押金（${o.returned?'已退':'未退'}）</dt><dd>${cash(o.deposit)}</dd>`:''}
+      ${o.lateFee?`<dt>滯納金</dt><dd>${cash(o.lateFee)}</dd>`:''}
+      <dt>訂單原始合計</dt><dd>${cash(orderTotal(o))}</dd>
+    </dl>`;
+  }
+
   function detail(r,refresh){
     const source=r.orders.filter(o=>o.deposit>o.returned);
     const alert=r.warning?'長租轉短租 · 退櫃時核對押金':r.balance?(r.closed?'押金尚未退還':'押金保管中'):'';
@@ -124,11 +135,11 @@ const lockerPanel=(()=>{
           ${r.warning?'<p>末筆短租未另收押金。請核對退櫃及退款紀錄，避免漏退或重複退款。</p>':''}</div>`:''}
         <h4>本次訂單與歷次租期</h4>
         ${[...r.orders].reverse().map((o,i)=>`<section>
-          <div><b>${i?'歷史':'本次'} · ${o.kind}</b><span>訂單編號　${o.id}</span><strong>租金 ${cash(o.amount)}</strong></div>
+          <div><b>${i?'歷史':'本次'} · ${o.kind}</b><span>訂單編號　${o.id}</span></div>
           <p>${stamp(o.start)} ～ ${stamp(o.end)}</p>
           ${!i&&r.closed?`<p class="lk-checkout">${checkout(r)}</p>`:''}
-          ${o.deposit?`<p class="lk-paid">此筆收取押金 ${cash(o.deposit)}　${o.returned===o.deposit?'已全額退還':'尚未退還 '+cash(o.deposit-o.returned)}</p>
-          <button class="lk-refund" data-order="${o.id}">${o.returned?'改標為未退':'標記為已退'}</button>`:'<p>此筆未收押金</p>'}
+          ${charges(o)}
+          ${o.deposit?`<button class="lk-refund" data-order="${o.id}">${o.returned?'改標為未退':'標記為已退'}</button>`:''}
         </section>`).join('')}
       </div>`);
     const body=document.getElementById('modal-body');
@@ -216,7 +227,7 @@ const lockerPanel=(()=>{
         tr.onclick=()=>detail(r,()=>render(root,input.value));
         if(r.warning)tr.className='lk-warning';
         const o=r.last;
-        [r.location,r.name,r.phone,stamp(o.start),stamp(o.end),cash(o.amount)].forEach((v,i)=>{
+        [r.location,r.name,r.phone,stamp(o.start),stamp(o.end),cash(orderTotal(o))].forEach((v,i)=>{
           const cell=tr.insertCell();
           cell.dataset.label=headings[i];
           if(i===0){

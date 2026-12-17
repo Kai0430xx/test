@@ -38,3 +38,6 @@
 .lk-detail{overflow-wrap:anywhere}
 .lk .lk-status{flex-wrap:wrap}
 .lk-checkout{color:#77dfc8;font-size:13px;margin-top:5px;white-space:normal;font-variant-numeric:tabular-nums}
+.lk-charges{display:grid;grid-template-columns:1fr auto;gap:7px 12px;margin-top:14px;font-size:14px}
+.lk-charges dd{text-align:right;color:#edf6ff;font-variant-numeric:tabular-nums}
+.lk-charges :nth-last-child(-n+2){border-top:1px solid #30435f;padding-top:9px;color:#85dcff;font-weight:600}
