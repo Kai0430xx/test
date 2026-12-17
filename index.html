@@ -1423,11 +1423,14 @@
 
     function renderTodos() {
       const container = document.getElementById('todo-list-container');
-      const currentTasks=schedule.onDate(state.todos,schedule.today());
-      for(const cat of todoCategories){
-        document.getElementById('todo-tab-'+cat).setAttribute('aria-pressed',state.todoFilter===cat);
+      const pending = schedule.onDate(state.todos, schedule.today()).filter(t => !t.completed);
+      for (const cat of todoCategories) {
+        const tab = document.getElementById('todo-tab-' + cat);
+        const count = pending.filter(t => t.category === cat).length;
+        tab.textContent = count ? `${cat} ${count}` : cat;
+        tab.setAttribute('aria-pressed', state.todoFilter === cat);
       }
-      const filtered = currentTasks.filter(t => !t.completed && t.category === state.todoFilter);
+      const filtered = pending.filter(t => t.category === state.todoFilter);
 
       if (filtered.length === 0) {
         container.innerHTML = `
