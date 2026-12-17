@@ -1427,7 +1427,7 @@
       for (const cat of todoCategories) {
         const tab = document.getElementById('todo-tab-' + cat);
         const count = pending.filter(t => t.category === cat).length;
-        tab.textContent = count ? `${cat} ${count}` : cat;
+        tab.textContent = count ? `${cat}（${count}）` : cat;
         tab.setAttribute('aria-pressed', state.todoFilter === cat);
       }
       const filtered = pending.filter(t => t.category === state.todoFilter);
