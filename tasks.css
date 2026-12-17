@@ -1,0 +1,68 @@
+#task-board {color:#dce6f6;font-size:14px}
+.tb-tools,.tb-switch,.tb-switch button,.tb-summary,.tb-meta,.tb-person,.tb-columns h2{display:flex;align-items:center;gap:10px}
+.tb-tools{flex-wrap:wrap;gap:14px}
+.tb-switch{padding:4px;border-radius:10px;background:#0e1828;border:1px solid #27374e;gap:2px}
+.tb-switch button{border-radius:7px;padding:7px 14px;color:#a2b2ca}
+.tb-switch svg{width:16px;fill:none;stroke:currentColor;stroke-width:1.6}
+.tb-switch button[aria-pressed=true]{background:#1b3e58;color:#8edbff}
+.tb-add{padding:11px 17px;border-radius:9px;color:#042438;background:#79d4fd;font-weight:700}
+.tb-add:hover{background:#a0e2ff}
+.tb-tools label{color:#b6c8df;white-space:nowrap}
+#task-board input[type=checkbox]{cursor:pointer;accent-color:#38bdf8;width:16px;height:16px;vertical-align:middle;color-scheme:dark}
+#tb-query,.task-fields :is(input,select){color-scheme:dark;background:#101b2f;border:1px solid #344762;border-radius:9px;padding:10px 12px;color:#e6efff;min-width:0}
+#tb-query{margin-left:auto;flex:0 1 238px}
+.tb-summary{margin:22px 0 16px;font-size:13px;color:#9eafc7}
+.tb-summary progress{width:110px;height:6px;border:none;border-radius:12px;overflow:hidden;accent-color:#34d399}
+.tb-summary progress::-webkit-progress-bar{background:#293951}
+.tb-summary progress::-webkit-progress-value{background:#34d399}
+.tb-columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.tb-columns>section{--dot:#87a3c7;padding:14px;background:#0e192b;border:1px solid #203048;border-radius:15px;min-width:0}
+.tb-columns>section:nth-child(2){--dot:#38bdf8}
+.tb-columns>section:last-child{--dot:#34d399}
+.tb-columns h2{padding:0 4px 6px;font-size:16px;font-weight:600;min-height:36px}
+.tb-columns h2:before{content:'';width:9px;height:9px;background:var(--dot);border-radius:50%}
+.tb-columns h2 span{color:#a4b5ce;font-size:12px;background:#1c2d45;padding:2px 8px;border-radius:12px}
+.tb-columns h2 button{margin-left:auto;font-size:19px;color:#b1cae2;padding:0 6px}
+.tb-columns h2 button:hover{background:#25425e;border-radius:7px}
+.tb-columns p{padding:30px 0;color:#91a4bf;text-align:center;font-size:13px}
+.tb-card{display:flex;gap:11px;align-items:flex-start;background:#17253b;border:1px solid #2a3d57;box-shadow:0 3px 6px #06132740;border-radius:11px;padding:16px;margin-top:12px}
+.tb-card:hover{border-color:#5688ac;background:#1b2c46}
+.tb-card input{flex:none;margin-top:3px}
+.tb-body{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere;cursor:grab}
+.tb-body b{display:block;font-weight:550;line-height:1.6;color:#f0f6ff}
+.tb-note:not(:empty){display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#acbfd6;font-size:13px;margin-top:6px}
+.tb-meta,.tb-person{flex-wrap:wrap;font-size:12px;color:#afc2db;margin-top:14px;gap:8px}
+.tb-meta span{padding:3px 8px;border-radius:6px}
+.tb-tag{color:#c9adff;background:#372c54}
+.tb-tag[data-cat="預約"]{background:#473724;color:#ffd382}
+.tb-tag[data-cat="日常"]{background:#183f53;color:#87dcff}
+.tb-priority{background:#4c293a;color:#ffadbf}
+.tb-person i{display:grid;place-items:center;border-radius:50%;width:24px;height:24px;background:#29526d;color:#c8edff;font-style:normal}
+.tb-person small{margin-left:auto;color:#92a8c4;font-size:12px}
+.tb-columns section:last-child b{color:#96abc5;text-decoration:line-through}
+.tb-columns section.over{outline:2px dashed #52bffc}
+.tb-card.dragging{opacity:.45}
+.task-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;color:#c6d7ed;font-size:13px}
+.task-fields :is(input,select){display:block;width:100%;margin-top:6px}
+.as-list .tb-columns{grid-template-columns:1fr}
+@media(min-width:940px){
+ .as-list .tb-card{align-items:center;padding:10px 16px}
+ .as-list .tb-body{display:grid;grid-template-columns:1fr 230px 210px;align-items:center;gap:5px 18px}
+ .as-list .tb-note{grid-row:2;grid-column:1}
+ .as-list .tb-meta,.as-list .tb-person{margin-top:0}
+}
+@media(max-width:900px){
+ .tb-columns{grid-template-columns:1fr}
+ .tb-tools{gap:9px}
+ #tb-query{order:2;flex:1 1 100%}
+ .tb-add{margin-left:auto}
+}
+@media(max-width:560px){
+ .task-fields{grid-template-columns:1fr}
+ .tb-switch button{padding:7px 10px}
+ .tb-add{order:1;padding:11px}
+ #tb-cat,.tb-tools label{order:3}
+ .tb-tools label{margin-left:auto}
+ .as-list .tb-person,.as-list .tb-note{display:none}
+ .as-list .tb-card{margin-top:4px;padding:10px}
+}

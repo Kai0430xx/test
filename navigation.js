@@ -2,8 +2,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const el = id => document.getElementById(id);
   const menu = el('side-nav'), launch = el('nav-launch');
   const home = el('storage-page'), other = el('other-page');
-  const panel = el('todo-list-container').parentElement;
-  const original = panel.parentElement;
   const pages = {
     lockers: {
       labels:['總櫃數','使用中','可用櫃位','維修中'],
@@ -47,6 +45,7 @@ document.addEventListener('DOMContentLoaded', () => {
   filter.innerHTML=el('branch-select').innerHTML;
   filter.onchange=()=>{
     handleBranchChange(filter.value,false);
+    if(location.hash==='#tasks') taskBoard.mount();
     if(location.hash==='#marketing') renderMarketing();
     if (pages[location.hash.slice(1)]) renderOverview(location.hash.slice(1));
   };
@@ -59,20 +58,14 @@ document.addEventListener('DOMContentLoaded', () => {
     links.forEach(a=>a.removeAttribute('aria-current'));
     active.setAttribute('aria-current','page');
     if(pages[page]||page==='storage') menu.querySelector('details').open=true;
-    if(panel.parentElement!==original) original.append(panel);
     home.hidden=page!=='storage';
     other.hidden=!home.hidden;
     document.title=active.textContent.trim()+(pages[page]||page==='storage'?'儀表板':'');
     el('page-title').textContent=document.title;
     filter.value=state.branch;
-    if(page==='tasks') {
-      el('page-content').replaceChildren(panel);
-      panel.querySelector('h2').textContent='排程清單';
-    } else {
-      panel.querySelector('h2').textContent='代辦排程';
-      if(page==='marketing') renderMarketing();
-      else if(home.hidden) renderOverview(page);
-    }
+    if(page==='tasks') taskBoard.mount();
+    else if(page==='marketing') renderMarketing();
+    else if(home.hidden) renderOverview(page);
     window.scrollTo(0,0);
   }
   menu.addEventListener('click',e=>{if(e.target.closest('a'))drawer(false)});
