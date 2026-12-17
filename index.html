@@ -235,6 +235,25 @@
     #modal-body .grid.gap-3.text-xs, #modal-body p.text-xs { line-height:1.7; }
     #gate-query input { margin-top:6px; }
     #gate-results td { padding-block:12px; }
+    .expiry-head { display:flex; align-items:center; justify-content:space-between; gap:4px; white-space:nowrap; }
+    .expiry-head .exp-tab { padding-inline:6px; }
+    #expiry-short { display:none; background:#112338; color:#7dd3fc; border:1px solid #33475e; border-radius:8px; padding:5px; font-size:12px; }
+    @container (max-width: 345px) {
+      .expiry-head .inline-flex { display:none; }
+      #expiry-short { display:block; }
+      .expiry-head h2 { font-size:14px; }
+    }
+    @container (max-width: 300px) {
+      .expiry-suffix { display:none; }
+    }
+    #expiry-results { container-type:inline-size; }
+    .expiry-row { display:grid; width:100%; grid-template-columns:1.25fr 1fr 1fr 1fr; gap:12px; align-items:center; padding:14px; text-align:left; font-size:13px; }
+    .expiry-row small { display:block; color:#a8bad0; font-size:12px; margin-top:4px; }
+    @container (max-width: 560px) {
+      .expiry-row { grid-template-columns:1fr 1fr; padding:12px; gap:10px 4px; }
+      .expiry-row > span:last-child { grid-area:1/2; }
+      .expiry-row > span:nth-child(3) { text-align:right; }
+    }
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-sky-500/30 selection:text-sky-200">
@@ -466,13 +485,9 @@
       </div>
 
       <!-- Panel 2: 即將到期列表 -->
-      <div class="panel-card rounded-2xl p-5 flex flex-col">
-        <div class="flex items-center justify-between gap-2 mb-3.5 flex-wrap">
-          <h2 class="text-base font-bold text-white">即將到期列表 (<span id="expiring-header-count">—</span>筆)</h2>
-
-          <button onclick="openExpiryList()" class="text-xs font-medium text-slate-400 hover:text-sky-300 transition">完整明細 &gt;</button>
-        </div>
-        <div class="mb-3.5">
+      <div class="panel-card rounded-2xl p-5 flex flex-col" style="container-type:inline-size">
+        <div class="expiry-head mb-3.5">
+          <h2 class="text-base font-bold text-white">即將到期<span class="expiry-suffix">列表</span> (<span id="expiring-header-count">—</span>筆)</h2>
             <div class="inline-flex rounded-lg bg-[#0d1422] p-0.5 border border-slate-700/70">
               <button onclick="setExpiringFilter('15')" id="exp-tab-15"
                 class="exp-tab px-2.5 py-1 rounded-md text-xs font-semibold bg-sky-500/20 text-sky-300 border border-sky-400/40 transition">
@@ -487,6 +502,10 @@
                 3天內
               </button>
             </div>
+          <select id="expiry-short" aria-label="首頁到期範圍" onchange="setExpiringFilter(this.value)">
+            <option value="15">15天內</option><option value="7">7天內</option><option value="3">3天內</option>
+          </select>
+          <button onclick="openExpiryList()" class="text-xs font-medium text-slate-400 hover:text-sky-300 transition">完整明細 &gt;</button>
         </div>
 
         <div id="expiring-list-container" class="space-y-2 flex-1">
@@ -1172,12 +1191,10 @@
       updateHeaderSummary();
     }
 
-    function openExpiryList(period='all',query='') {
+    function openExpiryList(period='15',query='') {
       openModal('即將到期 · 完整明細', `
         <div class="flex flex-wrap gap-3">
           <select id="expiry-period" aria-label="到期範圍" class="bg-slate-900 rounded-lg border border-slate-700 px-3 py-2">
-            <option value="all">全部到期日</option>
-            <option value="later">15 天以後</option>
             ${[15,30,60,90].map(n=>`<option value="${n}">${n} 天內</option>`).join('')}
           </select>
           <input id="expiry-query" type="search" aria-label="搜尋姓名或倉位" placeholder="搜尋姓名或倉位" class="flex-1 min-w-0 bg-slate-900 rounded-lg border border-slate-700 px-3 py-2">
@@ -1192,13 +1209,15 @@
       function refresh() {
         const q = input.value.trim().toLowerCase();
         const rows = state.expiringList.filter(r =>
-          (range.value==='all' || (range.value==='later' ? r.daysLeft>15 : r.daysLeft<=Number(range.value))) &&
+          r.daysLeft<=Number(range.value) &&
           (r.name.includes(q) || r.unit.toLowerCase().includes(q))
         ).sort((a,b)=>a.daysLeft-b.daysLeft);
         document.getElementById('expiry-count').textContent = rows.length ? '共 '+rows.length+' 筆' : '查無符合條件的合約';
-        results.innerHTML = rows.map(r=>`<button type="button" class="dashboard-row w-full flex items-center justify-between gap-2 text-left">
-          <span><strong class="text-white">${r.name}</strong>　${r.unit}<br><small class="text-slate-400">${state.branches[r.branchKey].name}</small></span>
-          <span class="text-right text-xs">${r.dueDate} 到期<br><strong class="text-amber-300">剩 ${r.daysLeft} 天</strong></span>
+        results.innerHTML = rows.map(r=>`<button type="button" class="dashboard-row expiry-row">
+          <span><strong class="text-white">${r.name}</strong>　${r.unit}<small>${state.branches[r.branchKey].name}</small></span>
+          <span>${r.termMonths} 個月合約<small>${paymentHistory(r)[0]?.method || '未登錄'}</small></span>
+          <span class="${r.checked?'text-emerald-300':'text-slate-300'}">${r.checked?'已聯繫':'待聯繫'}<small>${r.phone}</small></span>
+          <span class="text-right"><strong class="${r.daysLeft<=3?'text-rose-300':'text-amber-300'}">剩 ${r.daysLeft} 天</strong><small>${r.dueDate} 到期</small></span>
         </button>`).join('');
         rows.forEach((r,i)=>results.children[i].onclick=()=>{
           openCustomerDetail('expiring',r.id);
@@ -1494,6 +1513,7 @@
 
     function setExpiringFilter(days) {
       state.expiringFilter = days;
+      document.getElementById('expiry-short').value = days;
       document.querySelectorAll('.exp-tab').forEach(btn => {
         btn.className = 'exp-tab px-2.5 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-slate-200 transition';
       });
