@@ -1,17 +1,17 @@
 const lockerPanel=(()=>{
   // Station inventories are independent of the storage branches.
   const stations=[
-    ['南港北流場',['1F-A'],['18','66','28','81','02'],72,32,1],
-    ['台北小巨蛋場',['冰上樂園2F','9號出入口'],['12','16'],36,25,0],
-    ['桂林萬家福場',['2F-1','5F-1'],['14','20'],24,19,1],
-    ['新莊民安場',['B1'],['29'],30,21,0],
-    ['台北車站場',['B1-1','B3-1'],['43','105','14'],60,43,1],
-    ['桃園經國場',['1F'],['07'],42,31,2],
-    ['南港車站場',['B1AF'],['42'],54,42,0],
-    ['耕莘專校場',['1F'],['22'],36,22,1],
-    ['台南民生場',['1F'],['03','05'],48,38,0],
-    ['台北京站場',['1F'],['18'],36,24,1],
-    ['峨眉停車場',['1F-C'],['47'],48,28,0]
+    ['南港北流場',['1F-A'],['18','66','28','81','02'],72,32],
+    ['台北小巨蛋場',['冰上樂園2F','9號出入口'],['12','16'],36,25],
+    ['桂林萬家福場',['2F-1','5F-1'],['14','20'],24,19],
+    ['新莊民安場',['B1'],['29'],30,21],
+    ['台北車站場',['B1-1','B3-1'],['43','105','14'],60,43],
+    ['桃園經國場',['1F'],['07'],42,31],
+    ['南港車站場',['B1AF'],['42'],54,42],
+    ['耕莘專校場',['1F'],['22'],36,22],
+    ['台南民生場',['1F'],['03','05'],48,38],
+    ['台北京站場',['1F'],['18'],36,24],
+    ['峨眉停車場',['1F-C'],['47'],48,28]
   ];
   const now=Date.UTC(2026,11,17,17);
   const hour=3600000, day=24*hour;
@@ -296,7 +296,6 @@ const lockerPanel=(()=>{
     if(tab===2&&!pending&&status===1)status=0;
     const inventory=stations.filter(([name])=>!site||name===site);
     const total=inventory.reduce((s,a)=>s+a[3],0);
-    const repair=inventory.reduce((s,a)=>s+a[5],0);
     const groups=[records.filter(r=>r.short),records.filter(r=>!r.short),departures];
     const summary=[
       ['短租',groups[0].length+' 筆','時租 · 日租'],
@@ -304,7 +303,7 @@ const lockerPanel=(()=>{
       ['退租清單(長租)',departures.length+' 筆','']
     ];
     root.innerHTML=`<section class="address-page lk">
-      <div class="lk-stock">總櫃數 <b>${total}</b>　 使用中 <b>${rows.length}</b>　 可用櫃位 <b>${total-rows.length-repair}</b>　 維修中 <b>${repair}</b></div>
+      <div class="lk-stock">總櫃數 <b>${total}</b>　 使用中 <b>${rows.length}</b>　 可用櫃位 <b>${total-rows.length}</b></div>
       <div class="ar-tabs">${summary.map(([title,count,hint],i)=>{
         const card=`<button class="lk-tab"><span>${title}</span><strong>${count}</strong><small>${hint}</small></button>`;
         return i===2?`<div class="lk-exits">${card}${pending?`<button class="lk-check">待核對 ${pending} 筆</button>`:''}</div>`:card;
