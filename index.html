@@ -1177,7 +1177,7 @@
       const status = overdue ? `逾期 ${item.days} 天${balance}` : `${item.dueDate.slice(5)} 到期 · 剩 ${item.daysLeft} 天`;
       return `<div class="dashboard-row follow-card ${overdue ? 'late' : ''}">
         <input type="checkbox" class="custom-cb" ${item.checked ? 'checked' : ''}
-          onchange="${overdue ? 'toggleOverdueCheck' : 'toggleExpiringCheck'}('${item.id}')" aria-label="標記${item.name}已聯繫">
+          onchange="toggleContact('${type}','${item.id}')" aria-label="標記${item.name}已聯繫">
         <button type="button" onclick="openCustomerDetail('${type}', '${item.id}')">
           <strong>${item.name}</strong><span>${item.unit}</span><b>${status}</b>
         </button>
@@ -1493,21 +1493,29 @@
       showToast(`年度圖表已選取 ${val.replace('-', '年')}月`);
     }
 
-    function toggleOverdueCheck(id) {
-      const item = state.overdueList.find(i => i.id === id);
-      if (item) {
-        item.checked = !item.checked;
-        renderOverdueList();
-        showToast(item.checked ? `已標記聯繫：${item.name} (${item.unit})` : `已取消標記：${item.name}`);
-      }
+    function contactKey(item) {
+      return ['storeasy','contact',item.branchKey,item.id,item.leaseStart].join(':');
+    }
+    for (const item of [...operations.overdueList,...operations.expiringList]) {
+      try {
+        const saved = localStorage.getItem(contactKey(item));
+        if (saved !== null) item.checked = saved === 'true';
+      } catch { /* Keep the initial status when storage is unavailable. */ }
     }
 
-    function toggleExpiringCheck(id) {
-      const item = state.expiringList.find(i => i.id === id);
-      if (item) {
-        item.checked = !item.checked;
-        renderExpiringList();
-        showToast(item.checked ? `已標記到期聯繫：${item.name} (${item.unit})` : `已取消標記：${item.name}`);
+    function toggleContact(type,id) {
+      const overdue = type === 'overdue';
+      const item = (overdue ? state.overdueList : state.expiringList).find(i=>i.id===id);
+      if (!item) return;
+      item.checked = !item.checked;
+      if (overdue) renderOverdueList();
+      else renderExpiringList();
+      updateHeaderSummary();
+      try {
+        localStorage.setItem(contactKey(item), String(item.checked));
+        showToast(item.name + (item.checked ? ' 已標記聯繫' : ' 已取消聯繫標記'));
+      } catch {
+        showToast('已更新狀態，但無法儲存至此瀏覽器。');
       }
     }
 
@@ -2294,9 +2302,10 @@
             </div>
             <div class="p-3 rounded-xl bg-slate-900/50 border border-slate-800">
               <span class="text-slate-400 block mb-1">店長聯繫狀態</span>
-              <span class="${item.checked ? 'text-emerald-400' : 'text-amber-300'} font-semibold">
-                ${item.checked ? '✓ 已完成電話/訊息聯繫' : '● 尚未標記聯繫'}
-              </span>
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span id="contact-state" role="status" class="font-semibold"></span>
+                <button type="button" id="contact-toggle" class="px-3 py-2 rounded-lg bg-sky-400 text-slate-950 font-semibold"></button>
+              </div>
             </div>
           </div>
           ${trackingPanel()}
@@ -2310,6 +2319,23 @@
         <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition">關閉</button>
       `;
       openModal(`客戶詳細資料 - ${item.name} (${item.unit})`, html, footer);
+      const contact = document.getElementById('contact-toggle');
+      const label = document.getElementById('contact-state');
+      function refreshContact() {
+        label.textContent = item.checked ? '✓ 已完成電話／訊息聯繫' : '● 尚未標記聯繫';
+        label.style.color = item.checked ? '#34d399' : '#fcd34d';
+        contact.textContent = item.checked ? '取消標記' : '標記已聯繫';
+      }
+      refreshContact();
+      contact.onclick = () => {
+        toggleContact(type,id);
+        refreshContact();
+        const panel = document.querySelector('#modal-body .rental');
+        const expanded = panel.querySelector('details')?.open;
+        panel.outerHTML = rentalPanel(item);
+        if (expanded) document.querySelector('#modal-body .rental details').open = true;
+        bindHistory(type,item);
+      };
       bindTracking(item);
       bindHistory(type, item);
       document.getElementById('modal-body').scrollTop = 0;
