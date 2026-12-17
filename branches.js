@@ -83,5 +83,23 @@ function buildOperations(state) {
       }
     }
   }
+  // Longer leases are searchable without expanding the dashboard's 15-day window.
+  const tenants = [
+    '林思涵 許博文 陳宇庭 黃家綺','施冠宇 葉佳蓉 方筱雅 吳宗翰','張凱翔 溫品妤 李詩穎 江志遠',
+    '高詠晴 劉昱安 梁家銘 陳姵君','周奕辰 蘇郁晴 董庭瑄 王俊廷','賴志豪 黃湘婷 邱文傑 吳雅欣',
+    '蔡雨彤 宋佳恩 趙承翰 鄭家瑋','林鈺婷 馬柏霖 徐思妤 何宥安','謝育誠 陳美琪 廖佳怡 楊子豪'
+  ];
+  Object.entries(profiles).forEach(([key,[prefix]],i) => {
+    tenants[i].split(' ').forEach((name,j) => {
+      const n=i*4+j, termMonths=[1,3,6,12][j];
+      const start=new Date(Date.UTC(2027,[0,0,1,4][j]-termMonths,[4,19,20,8][j]+i));
+      const note=['希望於到期前一週以簡訊提醒。','請先寄續約報價至登記信箱。','平日下午方便接聽電話。','續約前需確認公司發票資料。'][j];
+      data.expiringList.push({id:'future-'+key+'-'+j,branchKey:key,name,unit:prefix+(j%2?'U':'D')+(51+j+i),
+        phone:'09'+(32+n)+'-'+(713-n*11)+'-'+(214+n*19),email:'member'+(528+n*73)+'@example.com',
+        leaseStart:start.toISOString().slice(0,10),termMonths,checked:false,unpaid:0,erpNote:note,note,
+        history:[termMonths,[8,3,2,1][j],1550+n%13*150,['轉帳','信用卡','中信分期','國泰分期'][j]],
+        tracking:['12/'+(13+j%3)+' '+(11+i)+':20','電話',note]});
+    });
+  });
   return data;
 }

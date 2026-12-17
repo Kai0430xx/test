@@ -470,8 +470,9 @@
         <div class="flex items-center justify-between gap-2 mb-3.5 flex-wrap">
           <h2 class="text-base font-bold text-white">即將到期列表 (<span id="expiring-header-count">—</span>筆)</h2>
 
-          <!-- Filter Tabs: 15天內 / 7天內 / 3天內 + Badge -->
-          <div class="flex items-center gap-1.5">
+          <button onclick="openExpiryList()" class="text-xs font-medium text-slate-400 hover:text-sky-300 transition">完整明細 &gt;</button>
+        </div>
+        <div class="mb-3.5">
             <div class="inline-flex rounded-lg bg-[#0d1422] p-0.5 border border-slate-700/70">
               <button onclick="setExpiringFilter('15')" id="exp-tab-15"
                 class="exp-tab px-2.5 py-1 rounded-md text-xs font-semibold bg-sky-500/20 text-sky-300 border border-sky-400/40 transition">
@@ -486,8 +487,6 @@
                 3天內
               </button>
             </div>
-            <span id="expiring-badge" class="px-2 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700">—</span>
-          </div>
         </div>
 
         <div id="expiring-list-container" class="space-y-2 flex-1">
@@ -638,7 +637,7 @@
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- ==================== APPLICATION LOGIC & STATE ==================== -->
-  <script src="./branches.js?v=3"></script>
+  <script src="./branches.js?v=4"></script>
   <script src="./kpi.js?v=5"></script>
   <script>
     // ---------- STATE DATA ----------
@@ -1173,13 +1172,54 @@
       updateHeaderSummary();
     }
 
+    function openExpiryList(period='all',query='') {
+      openModal('即將到期 · 完整明細', `
+        <div class="flex flex-wrap gap-3">
+          <select id="expiry-period" aria-label="到期範圍" class="bg-slate-900 rounded-lg border border-slate-700 px-3 py-2">
+            <option value="all">全部到期日</option>
+            <option value="later">15 天以後</option>
+            ${[15,30,60,90].map(n=>`<option value="${n}">${n} 天內</option>`).join('')}
+          </select>
+          <input id="expiry-query" type="search" aria-label="搜尋姓名或倉位" placeholder="搜尋姓名或倉位" class="flex-1 min-w-0 bg-slate-900 rounded-lg border border-slate-700 px-3 py-2">
+        </div>
+        <p id="expiry-count" role="status" class="text-xs text-slate-300"></p>
+        <div id="expiry-results" class="space-y-3"></div>`);
+      const range = document.getElementById('expiry-period');
+      const input = document.getElementById('expiry-query');
+      const results = document.getElementById('expiry-results');
+      range.value = period;
+      input.value = query;
+      function refresh() {
+        const q = input.value.trim().toLowerCase();
+        const rows = state.expiringList.filter(r =>
+          (range.value==='all' || (range.value==='later' ? r.daysLeft>15 : r.daysLeft<=Number(range.value))) &&
+          (r.name.includes(q) || r.unit.toLowerCase().includes(q))
+        ).sort((a,b)=>a.daysLeft-b.daysLeft);
+        document.getElementById('expiry-count').textContent = rows.length ? '共 '+rows.length+' 筆' : '查無符合條件的合約';
+        results.innerHTML = rows.map(r=>`<button type="button" class="dashboard-row w-full flex items-center justify-between gap-2 text-left">
+          <span><strong class="text-white">${r.name}</strong>　${r.unit}<br><small class="text-slate-400">${state.branches[r.branchKey].name}</small></span>
+          <span class="text-right text-xs">${r.dueDate} 到期<br><strong class="text-amber-300">剩 ${r.daysLeft} 天</strong></span>
+        </button>`).join('');
+        rows.forEach((r,i)=>results.children[i].onclick=()=>{
+          openCustomerDetail('expiring',r.id);
+          const back=document.createElement('button');
+          back.className='text-xs text-sky-300';
+          back.textContent='返回完整明細';
+          back.onclick=()=>openExpiryList(range.value,input.value);
+          document.getElementById('modal-footer').prepend(back);
+        });
+      }
+      input.oninput=range.onchange=refresh;
+      refresh();
+      document.getElementById('modal-body').scrollTop=0;
+    }
+
     function renderExpiringList() {
       const container = document.getElementById('expiring-list-container');
 
       const filtered = expiringWithin(Number(state.expiringFilter));
       const displayCount = filtered.length;
       document.getElementById('expiring-header-count').textContent = displayCount;
-      document.getElementById('expiring-badge').textContent = `${displayCount}筆`;
 
       if (filtered.length === 0) {
         container.innerHTML = `<div class="h-full flex items-center justify-center text-xs text-slate-500 py-8">此篩選條件下無即將到期合約</div>`;
