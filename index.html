@@ -212,9 +212,9 @@
       #modal-body:has(#monthly-report),#modal-footer:has(#copy-kpi) { padding:10px; }
       #monthly-report td,#monthly-report th { font-size:12px; padding:7px; min-width:102px; }
     }
-    #access-date-picker { padding-right: 36px; }
-    #access-date-picker::-webkit-calendar-picker-indicator { display: none; }
-    #access-date-picker + svg {
+    :is(#access-date-picker,#gate-query input[type=date]) { padding-right: 36px; }
+    :is(#access-date-picker,#gate-query input[type=date])::-webkit-calendar-picker-indicator { display: none; }
+    :is(#access-date-picker,#gate-query input[type=date]) + svg {
       position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
       pointer-events: none; color: #7dd3fc;
     }
@@ -2964,6 +2964,15 @@
         </form>
         <div id="gate-results" class="space-y-3 mt-4 text-xs"></div>`);
       const form = document.getElementById('gate-query');
+      const calendar = document.querySelector('#access-date-picker + svg');
+      for (const date of form.querySelectorAll('input[type=date]')) {
+        const wrap = document.createElement('span');
+        wrap.style.cssText = 'position:relative;display:block;margin-top:6px';
+        date.before(wrap);
+        wrap.append(date,calendar.cloneNode(true));
+        date.style.cursor = 'pointer';
+        date.onclick = () => date.showPicker?.();
+      }
       const {customer,from,until,filter} = form.elements;
       customer.value = initialSearch;
       let exactField = initialSearch ? 'name' : '';
