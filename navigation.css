@@ -1,0 +1,54 @@
+:root { --rail:206px; }
+body { padding-left:var(--rail); }
+#side-nav {
+  position:fixed; inset:0 auto 0 0; z-index:40; width:var(--rail); overflow:auto;
+  padding:24px 12px; background:#0e1728; border-right:1px solid #27364c; color:#bdcbe1;
+}
+#side-nav .brand { display:flex; align-items:center; gap:10px; padding:0 10px 24px; color:white; font-size:19px; font-weight:700; }
+#side-nav .brand svg { width:28px; height:28px; color:#7dd3fc; }
+#side-nav svg,#nav-launch svg { width:18px; height:18px; stroke:currentColor; stroke-width:1.7; fill:none; stroke-linejoin:round; stroke-linecap:round; flex:none; }
+#side-nav a,#side-nav summary,#nav-launch {
+  display:flex; align-items:center; gap:10px; padding:12px 10px; border-radius:10px; cursor:pointer; font-size:14px;
+}
+#side-nav summary { color:#f1f5f9; font-weight:600; list-style:none; }
+#side-nav summary::-webkit-details-marker {display:none}
+#side-nav summary:after { content:'';width:7px;height:7px;border:solid #94a3b8;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);margin-left:auto; }
+#side-nav details[open] summary:after { transform:rotate(45deg); }
+#side-nav details { padding-block:10px 16px; border-block:1px solid #25334b; margin-bottom:12px; }
+#side-nav details a { margin:4px 0 0 10px; }
+#side-nav :is(a,summary):hover { background:#1a2b44; color:white; }
+#side-nav a[aria-current] { background:#143650; color:#90daff; box-shadow:inset 3px 0 #38bdf8; font-weight:600; }
+#nav-launch,#nav-scrim,#side-nav button {display:none}
+#storage-page[hidden],#other-page[hidden],#nav-scrim[hidden] { display:none; }
+#other-page { padding:28px clamp(14px,3vw,44px); max-width:1320px; margin:auto; }
+#other-page header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; margin-bottom:24px; }
+#other-page h1 { color:white; font-size:clamp(21px,2.4vw,28px); font-weight:700; }
+#other-page select { color:#e2e8f0; background:#162033; border:1px solid #334155; padding:10px 14px; border-radius:10px; font-size:14px; }
+#other-page .overview { display:grid; grid-template-columns:repeat(auto-fit,minmax(135px,1fr)); gap:12px; margin-bottom:24px; }
+#other-page .overview div { background:linear-gradient(135deg,#172943,#111b2f);border:1px solid #2e435e;padding:18px;border-radius:14px;color:#c5d5eb;font-size:13px; }
+#other-page .overview strong {display:block;font-size:26px;color:#7dd3fc;margin-top:8px;font-variant-numeric:tabular-nums}
+#other-page .overview div:last-child strong {color:#fcd34d}
+#other-page .site-data {overflow:auto;border:1px solid #283955;border-radius:14px}
+#other-page table { width:100%; white-space:nowrap; background:#131e32; text-align:right; font-size:14px; color:#d6e3f7; }
+#other-page :is(th,td) { padding:15px; border-bottom:1px solid #283955; }
+#other-page th { background:#1a2b43; color:#b6c8e0;font-weight:500; }
+#other-page tr > :first-child { text-align:left;position:sticky;left:0;background:inherit; }
+#other-page tbody tr { background:#131e32; }
+#other-page thead tr { background:#1a2b43; }
+#other-page #todo-list-container .truncate {white-space:normal;overflow-wrap:anywhere}
+#other-page [title="新增代辦事項"] { width:auto; padding:16px 10px; }
+#other-page [title="新增代辦事項"]:after {content:'新增排程';margin-left:4px}
+@media(min-width:1280px) and (max-width:1499px) {
+  #storage-page {padding-inline:16px}
+  #storage-page .panel-card,#storage-page .metric {padding:15px}
+  .header-actions {gap:6px}
+  .header-actions > button {padding-inline:10px}
+}
+@media(max-width:1279px) {
+  body {padding-left:0}
+  #nav-launch {display:flex; margin:10px 16px 0; color:#a5dcff; background:#13253b; padding:8px 12px;}
+  #side-nav {visibility:hidden;width:230px}
+  #side-nav.open {visibility:visible}
+  #side-nav button { display:block;margin-left:auto;padding:6px; }
+  #nav-scrim {display:block;position:fixed;inset:0;background:#020817b0;z-index:39;}
+}
