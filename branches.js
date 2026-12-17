@@ -1,7 +1,7 @@
 // Each row owns its customer IDs, unit prefix, operational load and local work.
 function buildOperations(state) {
   const profiles = {
-    tucheng:['T'],
+    tucheng:['Q'],
     chongqing:['CQ','楊舒涵 林秉叡 陳佳琪 何健豪 宋怡婷 吳家珊 許庭維',2,2,'入口雨遮修繕驗收','古董家具','需確認貨梯寬度'],
     zhonghe3:['ZH','莊志偉 蘇品妍 游雅惠 張宏宇 王婉琪 彭哲維',1,2,'測試一樓門禁備援電池','網拍包材','每週三固定補貨'],
     xinzhuang:['XZ','鄭子恩 方惠玲 陳威廷 洪詩雅 李冠霖 葉玉珍',1,1,'地下室除濕機排水檢查','露營用品','希望靠近停車區'],
@@ -102,7 +102,7 @@ function buildOperations(state) {
       const n=i*4+j, termMonths=[1,3,6,12][j];
       const start=new Date(Date.UTC(2027,[0,0,1,4][j]-termMonths,[4,19,20,8][j]+i));
       const note=['希望於到期前一週以簡訊提醒。','請先寄續約報價至登記信箱。','平日下午方便接聽電話。','續約前需確認公司發票資料。'][j];
-      data.expiringList.push({id:'future-'+key+'-'+j,branchKey:key,name,unit:prefix+(j%2 && key!=='kaohsiung'?'U':'D')+(51+j+i),
+      data.expiringList.push({id:'future-'+key+'-'+j,branchKey:key,name,unit:prefix+(j%2 && key!=='kaohsiung'?'U':'D')+String(51+j+i).padStart(3,'0'),
         phone:'09'+(32+n)+'-'+(713-n*11)+'-'+(214+n*19),email:'member'+(528+n*73)+'@example.com',
         leaseStart:start.toISOString().slice(0,10),termMonths,checked:false,unpaid:0,erpNote:note,note,
         history:[termMonths,[8,3,2,1][j],1550+n%13*150,['轉帳','信用卡','中信分期','國泰分期'][j]],

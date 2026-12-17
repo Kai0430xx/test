@@ -14,7 +14,7 @@
   "asOf": "2026-12-16",
   "capacity": {"tucheng": 25},
   "contracts": [
-    {"id":"BR-1001","site":"tucheng","signedAt":"banqiao","manager":"吳品蓁",
+    {"id":"QR001","site":"tucheng","signedAt":"banqiao","manager":"吳品蓁",
      "company":"沐禾設計顧問有限公司","phone":"0923-783-125",
      "start":"2026-12-02","end":"2027-12-01","fee":12000,"closed":null}
   ]
@@ -22,4 +22,4 @@
 ```
 
 site 為登記店，signedAt 為簽約店，使用現有據點代碼。capacity 為各登記店的總名額。
-月新增依起租日統計，月退租依實際退租日統計。即將到期含當天及未來 30 天。
+月新增依起租日統計，月退租依實際退租日統計。即將到期含當天，可選未來 7、15、30、60 天，預設 30 天。

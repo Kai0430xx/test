@@ -12,7 +12,6 @@
 .ar-info h2{font-size:17px;font-weight:650;color:white}
 .ar-source{margin-top:16px}
 #other-page .address-page :is(td,th){padding:15px 12px;text-align:left;font-size:13px}
-#other-page .address-page :is(td,th):nth-child(6){text-align:right}
 .address-page td:nth-child(3){color:white;font-weight:600}
 .address-page td:nth-child(2){color:#92d7ff}
 .address-page td small{display:block;color:#74d6c4;margin-top:3px}
@@ -28,4 +27,14 @@
  #other-page .address-page td{display:block;position:static;white-space:normal;padding:5px 0 5px 70px;border:0;text-align:left!important;overflow-wrap:anywhere}
  .address-page td:before{content:attr(data-label);float:left;margin-left:-70px;color:#93a9c5;font-weight:400}
  #other-page .address-page td[colspan]{padding:10px;text-align:center!important}
+}
+.ar-days:not([hidden]){display:flex;gap:3px;background:#0c1728;padding:3px;border-radius:9px;border:1px solid #293b55}
+.ar-days button{color:#afc4df;font-size:13px;padding:6px 12px;border-radius:6px}
+.ar-days button:hover{background:#1f3048}
+.ar-days button[aria-pressed=true]{color:#8edbff;background:#153853;box-shadow:inset 0 0 0 1px #29739c}
+.ar-info span{margin-left:auto}
+@media(max-width:800px){
+ .ar-days:not([hidden]){order:3;width:100%}
+ .ar-days button{flex:1;padding:6px 1px}
+ .ar-info span{margin-left:0}
 }

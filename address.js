@@ -5,7 +5,8 @@ const renderAddress=(()=>{
   const iso=time=>new Date(time).toISOString().slice(0,10);
   const display=date=>date.replaceAll('-','/');
   const shortDate=date=>display(date).slice(5);
-  let selected=0;
+  const windows=[7,15,30,60];
+  let selected=0, days=30;
 
   // One contract belongs to its registered site even when signed elsewhere.
   function demo(){
@@ -32,7 +33,7 @@ const renderAddress=(()=>{
         let start;
         if(moved)start=Date.UTC(2025,11,5+(j-used)*4+i%3);
         else if(j<added)start=Date.UTC(2026,11,2+2*j+i%4);
-        else if(j<added+soon)start=Date.UTC(2025,11,18+(j-added)*3+i%5);
+        else if(j<added+soon)start=Date.UTC(2025,11,18+Math.round((j-added)*25/Math.max(1,soon-1))+i%3);
         else start=Date.UTC(2026,0,19+(j*41+13*i)%315);
         const end=new Date(start);
         end.setUTCFullYear(end.getUTCFullYear()+1);
@@ -40,7 +41,7 @@ const renderAddress=(()=>{
         const [signedAt,signer]=cross?profiles[[5,6,3,2,7,0,1,8,4][i]]:[site,manager];
         const digits=String(100000000+(n*731791+23783125)%100000000).slice(1);
         contracts.push({
-          site,signedAt,manager:signer,id:'BR-'+String(n+1001),
+          site,signedAt,manager:signer,id:site==='tucheng'?'QR'+String(j+1).padStart(3,'0'):'BR-'+String(n+1001),
           company:brands[n%brands.length]+industries[n%industries.length]+'有限公司',
           phone:'09'+digits.slice(0,2)+'-'+digits.slice(2,5)+'-'+digits.slice(5),
           start:iso(start),end:iso(+end-day),closed:moved?iso(+end-day):null,
@@ -55,7 +56,7 @@ const renderAddress=(()=>{
     const {asOf,capacity,contracts}=data;
     if(iso(Date.parse(asOf))!==asOf)throw Error("Invalid ERP date");
     const month=asOf.slice(0,7);
-    const limit=iso(Date.parse(asOf)+30*day);
+
     const registered=r=>branch==='all'||r.site===branch;
     const active=r=>r.start<=asOf&&r.end>=asOf&&(!r.closed||r.closed>asOf);
     const thisMonth=date=>date?.startsWith(month+'-')&&date<=asOf;
@@ -69,9 +70,9 @@ const renderAddress=(()=>{
       running.sort((a,b)=>b.start.localeCompare(a.start)),
       visible.filter(r=>thisMonth(r.start)).sort((a,b)=>b.start.localeCompare(a.start)),
       visible.filter(r=>thisMonth(r.closed)).sort((a,b)=>b.closed.localeCompare(a.closed)),
-      running.filter(r=>r.end<=limit).sort((a,b)=>a.end.localeCompare(b.end))
+      [...running].sort((a,b)=>a.end.localeCompare(b.end))
     ];
-    return {groups,free:total-local,local,limit};
+    return {groups,free:total-local,local};
   }
 
   return async function render(root,branch,sites){
@@ -91,25 +92,37 @@ const renderAddress=(()=>{
         if(!response.ok)throw Error('ERP');
         data=await response.json();
       }else data=demo();
-      const {groups,free,local,limit}=model(data,branch);
+      const {groups,free,local}=model(data,branch);
       const {asOf}=data;
-      const captions=['',shortDate(asOf.slice(0,8)+'01')+' 至今起租',shortDate(asOf.slice(0,8)+'01')+' 至今退租','30 天內 · 至 '+shortDate(limit)];
+      const captions=['',shortDate(asOf.slice(0,8)+'01')+' 至今起租',shortDate(asOf.slice(0,8)+'01')+' 至今退租',''];
       page.innerHTML=`<div class="ar-tabs">${labels.map((label,i)=>`
         <button type="button"><span>${label}</span><strong>${groups[i].length}</strong>
         <small>${i===0?'可出租 <b>'+free+'</b> 個名額':captions[i]}</small></button>`).join('')}</div>
-        <div class="ar-info"><h2 aria-live="polite"></h2><span></span></div>
+        <div class="ar-info"><h2 aria-live="polite"></h2>
+          <div class="ar-days" role="group" aria-label="到期天數" hidden>
+            ${windows.map(n=>`<button type="button">${n} 天內</button>`).join('')}
+          </div><span></span></div>
         <div class="site-data"><table><thead><tr>${headings.map(h=>'<th scope="col">'+h+'</th>').join('')}</tr></thead><tbody></tbody></table></div>
         <p class="ar-source"></p>`;
       page.querySelector('.ar-source').textContent=(endpoint?'ERP':'虛擬資料 · 尚未連接 ERP')+'　'+display(asOf);
       const tabs=page.querySelectorAll('.ar-tabs button');
+      const picker=page.querySelector('.ar-days');
+      const filters=picker.querySelectorAll('button');
+      filters.forEach((button,i)=>button.onclick=()=>{days=windows[i];draw(3)});
       function draw(index){
         selected=index;
         tabs.forEach((tab,i)=>tab.setAttribute('aria-pressed',i===index));
-        const rows=groups[index];
+        picker.hidden=index!==3;
+        filters.forEach((button,i)=>button.setAttribute('aria-pressed',windows[i]===days));
+        const limit=iso(Date.parse(asOf)+days*day);
+        const expiring=groups[3].filter(r=>r.end<=limit);
+        tabs[3].querySelector('strong').textContent=expiring.length;
+        tabs[3].querySelector('small').textContent=days+' 天內 · 至 '+shortDate(limit);
+        const rows=index===3?expiring:groups[index];
         page.querySelector('h2').textContent=labels[index]+'（'+rows.length+'）';
         const other=rows.filter(r=>branch!=='all'&&r.site!==branch).length;
         page.querySelector('.ar-info span').textContent=branch==='all'?'跨店簽約依編號計算一次':
-          '本店登記 '+(index===0?local:rows.length-other)+' 家　·　本店代簽他店 '+other+' 家';
+          '本店登記 '+(index===0?local:rows.length-other)+' 家　·　本店簽約、他店登記 '+other+' 家';
         const body=page.querySelector('tbody');
         body.replaceChildren();
         for(const r of rows){
@@ -121,7 +134,7 @@ const renderAddress=(()=>{
             cell.textContent=v;
             if(i===6&&r.site!==r.signedAt){
               const tag=document.createElement('small');
-              tag.textContent=names.get(r.signedAt)+' 代簽';
+              tag.textContent=names.get(r.signedAt);
               cell.append(tag);
             }
           });

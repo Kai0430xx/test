@@ -370,14 +370,14 @@
             class="appearance-none bg-[#162033] hover:bg-[#1c2942] text-slate-200 text-sm font-medium rounded-xl pl-3.5 pr-9 py-2.5 border border-slate-700/80 focus:outline-none focus:border-sky-400 transition cursor-pointer">
             <option value="all">全部據點</option>
             <option value="tucheng" selected>土城金城店</option>
-            <option value="chongqing">台北重慶店場</option>
+            <option value="chongqing">台北重慶店</option>
             <option value="zhonghe3">中和三店</option>
             <option value="xinzhuang">新莊公園店</option>
             <option value="kaohsiung">高雄復興店</option>
-            <option value="banqiao">板橋分行</option>
-            <option value="zhongxiao">忠孝分行</option>
-            <option value="museum">科博館分行</option>
-            <option value="hsinchu">新竹西大</option>
+            <option value="banqiao">板橋店</option>
+            <option value="zhongxiao">忠孝店</option>
+            <option value="museum">科博館店</option>
+            <option value="hsinchu">新竹西大店</option>
           </select>
           <svg class="w-4 h-4 text-slate-400 pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
@@ -785,7 +785,7 @@
           occChange: 2.1, volChange: 1.9, growth: 5.1
         },
         chongqing: {
-          name: '台北重慶店場', upper: [24, 1, 2, 1], lower: [26, 1, 1, 0],
+          name: '台北重慶店', upper: [24, 1, 2, 1], lower: [26, 1, 1, 0],
           filled: 420, volume: 550, received: 248000, amount: 285000,
           occChange: 1.2, volChange: 1.5, growth: 3.8
         },
@@ -805,22 +805,22 @@
           occChange: 1.6, volChange: 2.4, growth: 4.5
         },
         banqiao: {
-          name: '板橋分行', upper: [46, 1, 2, 1], lower: [54, 2, 2, 1],
+          name: '板橋店', upper: [46, 1, 2, 1], lower: [54, 2, 2, 1],
           filled: 805, volume: 1000, received: 452000, amount: 505000,
           occChange: 1.8, volChange: 2.1, growth: 4.6
         },
         zhongxiao: {
-          name: '忠孝分行', upper: [42, 1, 2, 1], lower: [48, 1, 1, 0],
+          name: '忠孝店', upper: [42, 1, 2, 1], lower: [48, 1, 1, 0],
           filled: 739, volume: 900, received: 498000, amount: 547200,
           occChange: 2.0, volChange: 2.5, growth: 5.4
         },
         museum: {
-          name: '科博館分行', upper: [38, 2, 3, 1], lower: [42, 1, 2, 1],
+          name: '科博館店', upper: [38, 2, 3, 1], lower: [42, 1, 2, 1],
           filled: 608, volume: 800, received: 193480, amount: 359400,
           occChange: 1.1, volChange: 1.4, growth: 3.1
         },
         hsinchu: {
-          name: '新竹西大', upper: [46, 2, 2, 1], lower: [54, 2, 3, 1],
+          name: '新竹西大店', upper: [46, 2, 2, 1], lower: [54, 2, 3, 1],
           filled: 792, volume: 1000, received: 286350, amount: 462200,
           occChange: 1.7, volChange: 2.0, growth: 4.3
         },
@@ -829,17 +829,17 @@
       // Emergency Bot Alerts
       emergencies: [
         {id:'em-8',category:'water',type:'漏水警報',branchKey:'tucheng',branchLabel:'土城金城店',location:'2F 空調排水口',time:'2026/12/16 08:42:16',rawMsg:'土城金城店 2F 排水口感測器觸發',detail:'請確認冷凝水排水管是否堵塞，並檢查鄰近倉位及走道地面。',resolved:false},
-        {id:'em-6', category:'water', type:'漏水警報', branchKey:'banqiao',branchLabel:'板橋分行',location:'B2 貨梯口',time:'2026/12/15 15:48:02',rawMsg:'板橋分行 B2 貨梯口漏水感測器觸發',detail:'請確認貨梯前地面及鄰近倉位是否積水，並檢查排水溝。',resolved:false},
-        {id:'em-7', category:'ip',type:'無IP回報 (斷線)',branchKey:'hsinchu',branchLabel:'新竹西大',location:'2F 讀卡機',time:'2026/12/15 09:34:18',rawMsg:'新竹西大 2F 讀卡機連線逾時',detail:'請檢查二樓交換器與讀卡機網路燈號。',resolved:false},
+        {id:'em-6', category:'water', type:'漏水警報', branchKey:'banqiao',branchLabel:'板橋店',location:'B2 貨梯口',time:'2026/12/15 15:48:02',rawMsg:'板橋店 B2 貨梯口漏水感測器觸發',detail:'請確認貨梯前地面及鄰近倉位是否積水，並檢查排水溝。',resolved:false},
+        {id:'em-7', category:'ip',type:'無IP回報 (斷線)',branchKey:'hsinchu',branchLabel:'新竹西大店',location:'2F 讀卡機',time:'2026/12/15 09:34:18',rawMsg:'新竹西大店 2F 讀卡機連線逾時',detail:'請檢查二樓交換器與讀卡機網路燈號。',resolved:false},
         {
           id: 'em-1',
           category: 'ip',
           type: '無IP回報 (斷線)',
           branchKey: 'chongqing',
-          branchLabel: '台北重慶店場,B1',
+          branchLabel: '台北重慶店,B1',
           location: 'B1 主機房路由器',
           time: '2026/12/15 上午 01:03',
-          rawMsg: '無IP回報(no dup in 180mins): 分店 = 台北重慶店場,B1',
+          rawMsg: '無IP回報(no dup in 180mins): 分店 = 台北重慶店,B1',
           detail: 'B1 區網路閘道器超過 180 分鐘未回傳心跳封包，請確認中華電信數據機或 PoE 交換器供電狀態。',
           resolved: false
         },
@@ -895,25 +895,25 @@
 
       // Overdue List (Anonymized Mock Data)
       overdueList: [
-        { id: 'ov-1', outcome: 'transfer', email: 'poting.chen@example.com', name: '陳柏廷', unit: 'TD171A', unpaid: 0, checked: true, phone: '0918-362-745', idNo: 'TEST****01', leaseStart: '2026-06-15', termMonths: 6, note: '已簡訊通知，客戶回覆今日下班後轉帳續約。' },
-        { id: 'ov-2', outcome: 'invoice', email: 'ya.wen.liu@example.com', name: '劉雅雯', unit: 'TU011', unpaid: 0, checked: true, phone: '0932-857-461', idNo: 'TEST****02', leaseStart: '2026-09-15', termMonths: 3, note: '電話聯繫確認續約季繳，系統帳單產生中。' },
-        { id: 'ov-3', email: 'chunhao.kuo@example.com', name: '郭俊豪', unit: 'TU056', unpaid: 0, checked: false, phone: '0986-413-528', idNo: 'TEST****03', leaseStart: '2026-03-15', termMonths: 9, note: '尚未聯繫，請於今日 17:00 前去電確認是否續租或退倉。' },
-        { id: 'ov-4', email: 'iting.lin@example.com', name: '林宜庭', unit: 'JD571', unpaid: 0, checked: false, phone: '0921-685-394', idNo: 'TEST****04', leaseStart: '2026-11-15', termMonths: 1, note: '月繳客戶，尚未回覆 LINE 官方帳號訊息。' },
-        { id: 'ov-5', email: 'chihkai.chang@example.com', name: '張志凱', unit: 'CU765', unpaid: 6320, checked: false, phone: '0975-246-813', idNo: 'TEST****05', leaseStart: '2025-11-01', termMonths: 12, note: '已寄發存證信函通知，門禁權限已暫停鎖倉，需店長專案追蹤。' }
+        { id: 'ov-1', outcome: 'transfer', email: 'poting.chen@example.com', name: '陳柏廷', unit: 'QD171', unpaid: 0, checked: true, phone: '0918-362-745', idNo: 'TEST****01', leaseStart: '2026-06-15', termMonths: 6, note: '已簡訊通知，客戶回覆今日下班後轉帳續約。' },
+        { id: 'ov-2', outcome: 'invoice', email: 'ya.wen.liu@example.com', name: '劉雅雯', unit: 'QU011', unpaid: 0, checked: true, phone: '0932-857-461', idNo: 'TEST****02', leaseStart: '2026-09-15', termMonths: 3, note: '電話聯繫確認續約季繳，系統帳單產生中。' },
+        { id: 'ov-3', email: 'chunhao.kuo@example.com', name: '郭俊豪', unit: 'QU056', unpaid: 0, checked: false, phone: '0986-413-528', idNo: 'TEST****03', leaseStart: '2026-03-15', termMonths: 9, note: '尚未聯繫，請於今日 17:00 前去電確認是否續租或退倉。' },
+        { id: 'ov-4', email: 'iting.lin@example.com', name: '林宜庭', unit: 'QD571', unpaid: 0, checked: false, phone: '0921-685-394', idNo: 'TEST****04', leaseStart: '2026-11-15', termMonths: 1, note: '月繳客戶，尚未回覆 LINE 官方帳號訊息。' },
+        { id: 'ov-5', email: 'chihkai.chang@example.com', name: '張志凱', unit: 'QU765', unpaid: 6320, checked: false, phone: '0975-246-813', idNo: 'TEST****05', leaseStart: '2025-11-01', termMonths: 12, note: '已寄發存證信函通知，門禁權限已暫停鎖倉，需店長專案追蹤。' }
       ],
 
       // Expiring List (Anonymized Mock Data)
       expiringList: [
-        { id: 'ex-1', outcome: 'visit', email: 'tzu.ching.huang@example.com', name: '黃子晴', unit: 'TD102B', leaseStart: '2026-06-18', termMonths: 6, checked: true, phone: '0912-764-839', plan: '半年繳 ($2,450/月)', note: '已致電確認，預計 12/17 至現場辦理續約半年。' },
-        { id: 'ex-2', email: 'chiayu.hsu@example.com', name: '許家瑜', unit: 'TB084', leaseStart: '2026-09-20', termMonths: 3, checked: false, phone: '0958-314-762', plan: '季繳 ($1,850/月)', note: '尚未聯繫，可推薦年繳 85 折優惠方案。' },
-        { id: 'ex-3', need: 'receipt', email: 'chenghan.tsai@example.com', name: '蔡承翰', unit: 'TC145', leaseStart: '2025-12-22', termMonths: 12, checked: false, phone: '0937-528-416', plan: '年繳 ($3,400/月)', note: '公司行號存放文件，需提前開立三聯式發票。' },
-        { id: 'ex-4', email: 'chia.jung.wu@example.com', name: '吳佳蓉', unit: 'TD088', leaseStart: '2026-11-25', termMonths: 1, checked: false, phone: '0966-851-237', plan: '月繳 ($1,450/月)', note: '15天內到期名單，待發送續約提醒簡訊。' },
-        { id: 'ex-5', need: 'upgrade', email: 'mingche.yang@example.com', name: '楊明哲', unit: 'TU092', leaseStart: '2026-06-29', termMonths: 6, checked: false, phone: '0982-467-153', plan: '半年繳 ($2,680/月)', note: '預計年末搬家整理，可能轉租更大材積倉位。' }
+        { id: 'ex-1', outcome: 'visit', email: 'tzu.ching.huang@example.com', name: '黃子晴', unit: 'QD102', leaseStart: '2026-06-18', termMonths: 6, checked: true, phone: '0912-764-839', plan: '半年繳 ($2,450/月)', note: '已致電確認，預計 12/17 至現場辦理續約半年。' },
+        { id: 'ex-2', email: 'chiayu.hsu@example.com', name: '許家瑜', unit: 'QD084', leaseStart: '2026-09-20', termMonths: 3, checked: false, phone: '0958-314-762', plan: '季繳 ($1,850/月)', note: '尚未聯繫，可推薦年繳 85 折優惠方案。' },
+        { id: 'ex-3', need: 'receipt', email: 'chenghan.tsai@example.com', name: '蔡承翰', unit: 'QD145', leaseStart: '2025-12-22', termMonths: 12, checked: false, phone: '0937-528-416', plan: '年繳 ($3,400/月)', note: '公司行號存放文件，需提前開立三聯式發票。' },
+        { id: 'ex-4', email: 'chia.jung.wu@example.com', name: '吳佳蓉', unit: 'QD088', leaseStart: '2026-11-25', termMonths: 1, checked: false, phone: '0966-851-237', plan: '月繳 ($1,450/月)', note: '15天內到期名單，待發送續約提醒簡訊。' },
+        { id: 'ex-5', need: 'upgrade', email: 'mingche.yang@example.com', name: '楊明哲', unit: 'QU092', leaseStart: '2026-06-29', termMonths: 6, checked: false, phone: '0982-467-153', plan: '半年繳 ($2,680/月)', note: '預計年末搬家整理，可能轉租更大材積倉位。' }
       ],
 
       // 3. Pending Refunds List (Anonymized Mock 示範 Data)
       refundList: [
-        {id:'rf-9',moveOutDate:'2026/12/16',unit:'TD079',bankCode:'013',branchName:'海山分行',branchKey:'tucheng',
+        {id:'rf-9',moveOutDate:'2026/12/16',unit:'QD079',bankCode:'013',branchName:'海山分行',branchKey:'tucheng',
           accountName:'鄭宜臻',accountNo:'DEMO00000009',depositAmount:'$4,600',hasEmptyPhoto:true,hasBankbookCopy:true,
           photoNote:'2026/12/16 09:35 已核對退倉照片與帳戶戶名，待財務安排匯款。',completed:false},
         {id:'rf-10',moveOutDate:'2026/12/14',unit:'BQD082',bankCode:'812',branchName:'板橋分行',branchKey:'banqiao',
@@ -952,7 +952,7 @@
         {
           id: 'rf-3',
           moveOutDate: '2026/12/15',
-          unit: 'QD280',
+          unit: 'BQD280',
           bankCode: '822',
           branchName: '板橋分行',
           branchKey: 'banqiao',
@@ -982,7 +982,7 @@
         {
           id: 'rf-5',
           moveOutDate: '2026/12/15',
-          unit: 'KD977',
+          unit: 'QD977',
           bankCode: '822',
           branchName: '土城分行',
           branchKey: 'tucheng',
@@ -1112,8 +1112,8 @@
 
       // Todo Schedule
       todos: [
-        { id: 'td-1', category: '店務', text: '14:00 預約帶看 - 倉位 TD124 (林先生)', owner: '林子晴', due: '2026-12-16', priority: '優先', started: true, completed: false },
-        { id: 'td-2', category: '店務', text: '16:30 簽約入倉 - 倉位 TU088 (周小姐)', owner: '陳柏翰', due: '2026-12-16', priority: '一般', started: false, completed: false },
+        { id: 'td-1', category: '店務', text: '14:00 預約帶看 - 倉位 QD124 (林先生)', owner: '林子晴', due: '2026-12-16', priority: '優先', started: true, completed: false },
+        { id: 'td-2', category: '店務', text: '16:30 簽約入倉 - 倉位 QU088 (周小姐)', owner: '陳柏翰', due: '2026-12-16', priority: '一般', started: false, completed: false },
         { id: 'td-3', repeat:'每天', category: '工務/IT', text: '每日倉區安全巡檢、門禁系統檢查', owner: '陳柏翰', due: '2026-12-16', priority: '一般', started: false, completed: true },
         { id: 'td-4', repeat:'工作日', category: '店務', text: '逾期客戶電話催收追蹤', owner: '林子晴', due: '2026-12-17', priority: '優先', started: true, completed: false },
         { id: 'td-5', category: '店務', text: '清潔與環境消毒維護', owner: '許雅雯', due: '2026-12-16', priority: '一般', started: false, completed: true },
@@ -1124,12 +1124,12 @@
 
       // Vacant Units Pricing Table
       vacantUnits: [
-        { unit: 'TD105', layer: '下層', volume: '60 才', dim: '90 x 100 x 190 cm', m1: '$1,450', m3: '$4,130', m6: '$7,830', m12: '$14,790' },
-        { unit: 'TU022', layer: '上層', volume: '90 才', dim: '110 x 120 x 190 cm', m1: '$1,850', m3: '$5,270', m6: '$9,990', m12: '$18,870' },
-        { unit: 'TB091', layer: '下層', volume: '120 才', dim: '120 x 150 x 190 cm', m1: '$2,680', m3: '$7,640', m6: '$14,470', m12: '$27,340' },
-        { unit: 'TU064', layer: '上層', volume: '160 才', dim: '140 x 160 x 190 cm', m1: '$3,200', m3: '$9,120', m6: '$17,280', m12: '$32,640' },
-        { unit: 'TC118', layer: '下層', volume: '240 才', dim: '180 x 200 x 190 cm', m1: '$4,800', m3: '$13,680', m6: '$25,920', m12: '$48,960' },
-        { unit: 'TU135', layer: '上層', volume: '260 才', dim: '180 x 220 x 190 cm', m1: '$5,100', m3: '$14,535', m6: '$27,540', m12: '$52,020' }
+        { unit: 'QD105', layer: '下層', volume: '60 才', dim: '90 x 100 x 190 cm', m1: '$1,450', m3: '$4,130', m6: '$7,830', m12: '$14,790' },
+        { unit: 'QU022', layer: '上層', volume: '90 才', dim: '110 x 120 x 190 cm', m1: '$1,850', m3: '$5,270', m6: '$9,990', m12: '$18,870' },
+        { unit: 'QD091', layer: '下層', volume: '120 才', dim: '120 x 150 x 190 cm', m1: '$2,680', m3: '$7,640', m6: '$14,470', m12: '$27,340' },
+        { unit: 'QU064', layer: '上層', volume: '160 才', dim: '140 x 160 x 190 cm', m1: '$3,200', m3: '$9,120', m6: '$17,280', m12: '$32,640' },
+        { unit: 'QD118', layer: '下層', volume: '240 才', dim: '180 x 200 x 190 cm', m1: '$4,800', m3: '$13,680', m6: '$25,920', m12: '$48,960' },
+        { unit: 'QU135', layer: '上層', volume: '260 才', dim: '180 x 220 x 190 cm', m1: '$5,100', m3: '$14,535', m6: '$27,540', m12: '$52,020' }
       ]
     };
 
@@ -1464,8 +1464,8 @@
       if (!item) return;
       const lead = state.leadsList.find(l => l.id === item.leadId);
       const details = {
-        'td-1':'林先生預約參觀 TD124，請先確認看倉動線，準備倉位尺寸與租金試算。',
-        'td-2':'周小姐預計簽約入倉，請備妥 TU088 合約、清點鑰匙並協助設定門禁。',
+        'td-1':'林先生預約參觀 QD124，請先確認看倉動線，準備倉位尺寸與租金試算。',
+        'td-2':'周小姐預計簽約入倉，請備妥 QU088 合約、清點鑰匙並協助設定門禁。',
         'td-3':'巡查出入口與走道，測試門禁讀卡機，記下需要報修的位置。',
         'td-4':'核對入帳後聯繫仍有欠款的客戶，將結果及下次聯絡時間寫入追蹤紀錄。',
         'td-5':'清潔公共走道及推車，消毒門把和電梯按鍵。',
