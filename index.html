@@ -1134,7 +1134,7 @@
     const todoCategories=['店務','工務/IT','開發','主管交辦'];
     const todoColumns=[...todoCategories,'已完成'];
     const todoOptions=todoCategories.map(cat=>`<option>${cat}</option>`).join('');
-    for(const cat of todoColumns){
+    for(const cat of todoCategories){
       const btn=document.createElement('button');
       btn.id='todo-tab-'+cat;
       btn.textContent=cat;
@@ -1424,20 +1424,15 @@
     function renderTodos() {
       const container = document.getElementById('todo-list-container');
       const currentTasks=schedule.onDate(state.todos,schedule.today());
-      for(const cat of todoColumns){
+      for(const cat of todoCategories){
         document.getElementById('todo-tab-'+cat).setAttribute('aria-pressed',state.todoFilter===cat);
       }
-      let filtered;
-      if (state.todoFilter === '已完成') {
-        filtered = currentTasks.filter(t => t.completed);
-      } else {
-        filtered = currentTasks.filter(t => !t.completed && t.category === state.todoFilter);
-      }
+      const filtered = currentTasks.filter(t => !t.completed && t.category === state.todoFilter);
 
       if (filtered.length === 0) {
         container.innerHTML = `
           <div class="h-36 flex flex-col items-center justify-center text-xs text-slate-500 border border-dashed border-slate-800 rounded-xl">
-            <span>${state.todoFilter === '已完成' ? '目前尚無已完成項目' : '此分類目前無待辦事項'}</span>
+            <span>此分類今天沒有待辦事項</span>
           </div>`;
         return;
       }
@@ -1639,7 +1634,7 @@
     }
 
     function setTodoFilter(cat) {
-      state.todoFilter = cat;
+      if(todoCategories.includes(cat)) state.todoFilter = cat;
       renderTodos();
     }
 
@@ -1652,7 +1647,7 @@
         saveTodoChanges();
         setTodoFilter(item.completed?state.todoFilter:item.category);
         if (item.completed) {
-          showToast(`已完成項目，已移至「已完成」分頁`);
+          showToast(`任務已完成，可在代辦排程查看`);
         } else {
           showToast(`已取消完成，項目已跳回「${item.category}」分頁`);
         }
