@@ -163,8 +163,9 @@
     }
     button[form=reminder]:disabled { opacity:.45; cursor:not-allowed; }
     #modal-footer:has([form=reminder]) { flex-wrap:wrap; }
-    .follow-card { display:flex; align-items:center; background:#142136; border:1px solid #293951; border-radius:12px; padding:0 10px; gap:10px; font-size:12px; }
-    .follow-card:hover { border-color:#4794bf; }
+    .dashboard-row { min-height:48px; padding:10px; background:#142136; border:1px solid #293951; border-radius:12px; transition:background .15s,border-color .15s; }
+    .dashboard-row.follow-card { display:flex; align-items:center; padding-block:0; gap:10px; font-size:12px; }
+    .dashboard-row:hover, .dashboard-row:focus-within { background:#1e2c45; border-color:#4794bf; }
     .follow-card button { flex:1; display:flex; align-items:center; gap:8px; min-width:0; padding:14px 0; color:#b7c6d9; }
     .follow-card strong { color:white; font-size:14px; white-space:nowrap; }
     .follow-card b { margin-left:auto; text-align:right; color:#fcd34d; }
@@ -221,8 +222,13 @@
     .tracking #tracking-form { padding:18px 0; border-block:1px solid #2c4059; margin-bottom:18px; }
     .tracking [role=status]:not(:empty) { margin-top:8px; }
     body > .space-y-5 > section { margin-top:26px; row-gap:20px; }
-    section [id$="-list-container"].space-y-2 > * + * { margin-top:12px; }
-    #access-list-container > div, #waitlist-container > div { padding-block:14px; }
+    section [id$="list-container"].space-y-2 > * + * { margin-top:12px; }
+    #waitlist-container { container-type:inline-size; }
+    #waitlist-container .dashboard-row { display:grid; grid-template-columns:auto 1fr auto auto; gap:8px; align-items:center; }
+    @container (max-width: 345px) {
+      #waitlist-container .dashboard-row { grid-template-columns:1fr auto; }
+      #waitlist-container .dashboard-row > div:nth-child(even) { text-align:right; }
+    }
     #modal-body .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top:22px; }
     #modal-body .space-y-3 > :not([hidden]) ~ :not([hidden]) { margin-top:16px; }
     #modal-body .grid.gap-3 { row-gap:16px; }
@@ -541,7 +547,7 @@
           </button>
         </div>
 
-        <div style="max-height: 305px;overflow:auto" id="access-list-container" class="divide-y divide-slate-800/80 flex-1">
+        <div style="max-height: 305px;overflow:auto" id="access-list-container" class="space-y-2 flex-1">
           <!-- Populated by JS -->
         </div>
       </div>
@@ -566,7 +572,7 @@
           </div>
         </div>
 
-        <div id="waitlist-container" class="divide-y divide-slate-800/80 flex-1">
+        <div id="waitlist-container" class="space-y-2 flex-1">
           <!-- Populated by JS -->
         </div>
       </div>
@@ -1137,7 +1143,7 @@
       const overdue = type === 'overdue';
       const balance = item.unpaid ? ` · 未繳 $${item.unpaid.toLocaleString()}` : '';
       const status = overdue ? `逾期 ${item.days} 天${balance}` : `${item.dueDate.slice(5)} 到期 · 剩 ${item.daysLeft} 天`;
-      return `<div class="follow-card ${overdue ? 'late' : ''}">
+      return `<div class="dashboard-row follow-card ${overdue ? 'late' : ''}">
         <input type="checkbox" class="custom-cb" ${item.checked ? 'checked' : ''}
           onchange="${overdue ? 'toggleOverdueCheck' : 'toggleExpiringCheck'}('${item.id}')" aria-label="標記${item.name}已聯繫">
         <button type="button" onclick="openCustomerDetail('${type}', '${item.id}')">
@@ -1180,11 +1186,7 @@
 
       container.innerHTML = sorted.map(item => `
         <div onclick="openRefundDetailModal('${item.id}')"
-          class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border transition cursor-pointer ${
-            item.completed
-              ? 'bg-emerald-950/20 border-emerald-500/20 hover:bg-emerald-950/35'
-              : 'bg-amber-950/25 border-amber-500/35 hover:bg-amber-950/40'
-          }">
+          class="dashboard-row flex items-center justify-between gap-2 cursor-pointer">
           <div class="flex items-center gap-2 min-w-0">
             <span class="font-semibold text-xs sm:text-sm text-white truncate">${item.accountName}</span>
             <span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-medium bg-slate-800/90 text-slate-300 border border-slate-700/80 shrink-0">
@@ -1235,7 +1237,7 @@
 
       container.innerHTML = summaryRows.map(item => `
         <div onclick="openAccessDetailModal('${item.name}')"
-          class="py-2.5 px-2 flex items-center justify-between gap-2 hover:bg-slate-800/40 rounded-lg transition cursor-pointer">
+          class="dashboard-row flex items-center justify-between gap-2 cursor-pointer">
           <div class="flex items-center gap-2 min-w-0">
             <span class="font-semibold text-sm text-white truncate">${item.name}</span>
             <span class="px-2 py-0.5 rounded-md text-xs font-mono bg-slate-800/90 text-slate-300 border border-slate-700/80 shrink-0">
@@ -1260,11 +1262,11 @@
 
       container.innerHTML = filtered.map(item => `
         <div onclick="openLeadDetailModal('${item.id}')"
-          class="py-2.5 px-2 grid grid-cols-12 items-center gap-2 hover:bg-slate-800/40 rounded-lg transition cursor-pointer text-xs">
-          <div class="col-span-3 font-semibold text-sm text-white truncate">${item.name}</div>
-          <div class="col-span-4 font-mono text-slate-300 tracking-wide">${item.phone}</div>
-          <div class="col-span-2 text-center font-semibold text-amber-300">${item.volume}</div>
-          <div class="col-span-3 text-right text-slate-300">需求日 <span class="text-white font-medium">${item.neededDate}</span></div>
+          class="dashboard-row cursor-pointer text-xs">
+          <div class="font-semibold text-sm text-white truncate">${item.name}</div>
+          <div class="font-mono text-slate-300 tracking-wide">${item.phone}</div>
+          <div class="font-semibold text-amber-300">${item.volume}</div>
+          <div class="text-right text-slate-300">需求日 <span class="text-white font-medium">${item.neededDate}</span></div>
         </div>
       `).join('');
     }
@@ -1293,7 +1295,7 @@
       };
 
       container.innerHTML = filtered.map(item => `
-        <label class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-[#172236]/80 hover:bg-[#1e2c45] border border-slate-800/80 transition cursor-pointer select-none">
+        <label class="dashboard-row flex items-center gap-2.5 cursor-pointer select-none">
           <input type="checkbox" ${item.completed ? 'checked' : ''}
             onchange="toggleTodoItem('${item.id}')"
             class="custom-cb" />
