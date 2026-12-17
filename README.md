@@ -23,3 +23,6 @@
 
 site 為登記店，signedAt 為簽約店，使用現有據點代碼。capacity 為各登記店的總名額。
 月新增依起租日統計，月退租依實際退租日統計。即將到期含當天，可選未來 7、15、30、60 天，預設 30 天。
+
+借址詳情另讀取合約的 taxId（八位字串）、address（公司地址）、principal（負責人）、contact（聯繫人）、history（過往租約陣列，每筆含 start、end、fee）及 mail。
+信件處理及備註由同一 API 接收 PATCH JSON，內容含 id、site 與 mail。mail 包含 method（自取或轉寄）及 note，轉寄另有 address、recipient、phone。切換自取時移除舊轉寄欄位。伺服器需驗證使用者對該合約的寫入權限，成功後回傳 2xx。展示環境只在瀏覽器本機儲存。
