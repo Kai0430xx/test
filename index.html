@@ -2125,13 +2125,11 @@
           <tbody></tbody>
         </table></div>`,
         `<button type="reset" form="vac-search" class="text-sm text-sky-300">重設條件</button>
-         <button id="vac-jump" class="px-4 py-2 rounded-xl text-sm bg-sky-400 text-slate-950 font-semibold">查看結果</button>
          <button onclick="closeModal()" class="text-sm text-slate-300">關閉</button>`);
       const form = document.getElementById('vac-search');
       const f = form.elements;
       const table = document.getElementById('vac-table');
       const count = document.getElementById('vac-count');
-      const jump = document.getElementById('vac-jump');
       const sites = [...f.site], levels = [...f.level];
       const monthly = (u,key)=>Number(u[key].replace(/[$,]/g,''))/Number(key.slice(1));
       const monthlyPrice = (u,key)=>'$'+monthly(u,key).toLocaleString('en-US',{maximumFractionDigits:2});
@@ -2165,7 +2163,6 @@
           .sort((a,b)=>(metric(a)-metric(b))*(sort.startsWith('-')?-1:1));
         const storesFound = new Set(matches.map(u=>u.branchKey)).size;
         count.textContent = error || (matches.length ? `符合 ${matches.length} 格 · ${storesFound} 個據點 · 元／月` : '無符合條件的空倉，請放寬篩選範圍。');
-        jump.textContent = '查看結果（'+matches.length+'）';
         table.hidden = !matches.length;
         table.querySelectorAll('[data-plan]').forEach(th=>th.classList.toggle('price',th.dataset.plan===plan));
         table.tBodies[0].innerHTML = matches.map(u=>`<tr>
@@ -2187,10 +2184,9 @@
       };
       form.oninput=refresh;
       f.order.onchange=refresh;
-      form.onsubmit=e=>{e.preventDefault();jump.click();};
+      form.onsubmit=e=>e.preventDefault();
       const body=document.getElementById('modal-body');
       form.onreset=()=>setTimeout(()=>{refresh();body.scrollTop=0;},0);
-      jump.onclick=()=>count.scrollIntoView({block:'start'});
       refresh();
       body.scrollTop=0;
     }
