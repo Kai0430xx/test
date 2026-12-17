@@ -55,3 +55,6 @@
 .lk-period select,.lk-period input[type=date]{width:auto;margin:0;border:1px solid #354963;border-radius:8px;background:#101c2e;color:#e5effc;color-scheme:dark;padding:7px 9px}
 .lk-period select{margin-left:6px}
 .lk-period output{color:#85dcff}
+.lk-channel{font-size:12px;background:#203e58;color:#9bdcff;border-radius:5px;padding:3px 8px}
+.lk-detail .lk-pin{letter-spacing:.15em;color:#ffda89;font-variant-numeric:tabular-nums}
+.lk-charges .lk-saving{color:#71dfbd}

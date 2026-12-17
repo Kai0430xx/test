@@ -19,7 +19,7 @@ const lockerPanel=(()=>{
   const cash=n=>'NT$ '+n.toLocaleString('zh-TW');
   const names='雅雯 冠宇 承翰 心妤 惠婷 子晴 宇翔 佳穎 詠安 柏廷 家豪 宜庭 書瑋 佩珊 明哲 奕辰 欣怡 俊傑 筱涵 品蓁 立群 宥辰 思涵'.split(' ');
   const surname='陳林黃張李王吳劉蔡楊許鄭謝洪郭邱曾廖賴周徐';
-  const headings=['櫃位資訊 / 訂單編號','姓名','電話','開始時間','結束時間','訂單原始合計'];
+  const headings=['櫃位資訊 / 訂單編號','姓名','電話','開始時間','結束時間','訂單合計'];
   let site='',tab=0,status=1;
   const ranges=new Map();
   const today=Math.floor(now/day)*day;
@@ -101,9 +101,34 @@ const lockerPanel=(()=>{
       chains.push({place,location:[place,zones[0],capacity-2].join(','),name:surname[i+3]+names[i],
         phone:'0981-736-'+(132+i*53),orders:history,last:shortOrder,short:true,closed:true,closedAt:finish-(6+i*2)*60000+32000});
     });
+    // One returning customer has a past rental at another station.
+    const past=chains.find(r=>r.closed&&r.short&&r.place===stations[1][0]);
+    const current=chains[2];
+    past.name=current.name;
+    past.phone=current.phone;
+    const customers=new Map();
+    chains.forEach((r,n)=>{
+      if(!customers.has(r.phone))customers.set(r.phone,customers.size+1);
+      r.customerId=customers.get(r.phone);
+      r.orders.forEach((o,i)=>{
+        const kiosk=r!==current&&r!==past&&(n*7+i*3)%10<4;
+        o.channel=kiosk?'機台租':'App 租';
+        if(kiosk)o.pin=String(100000+((n*3+i)*7919+382741)%900000);
+      });
+    });
     return chains;
   }
   const data=demo();
+  // Evaluate every rental before narrowing the list by station, term or date.
+  const firstApp=new Map();
+  for(const {customerId,orders} of data){
+    for(const order of orders){
+      if(order.channel!=='App 租')continue;
+      const first=firstApp.get(customerId);
+      if(!first||order.start<first.start)firstApp.set(customerId,order);
+    }
+  }
+  for(const first of firstApp.values())first.discount=50;
 
   const refundEligible=r=>r.closed&&Number.isFinite(r.closedAt)&&r.closedAt>=r.last.start&&r.orders.some(o=>o.deposit>0);
   function refreshDeposit(r){
@@ -132,13 +157,14 @@ const lockerPanel=(()=>{
 
   const checkout=r=>'退租時間 '+stamp(r.closedAt);
 
-  const orderTotal=o=>o.amount+o.deposit+(o.lateFee||0);
+  const orderTotal=o=>o.amount-(o.discount||0)+o.deposit+(o.lateFee||0);
   function charges(o){
     return `<dl class="lk-charges">
       <dt>租金</dt><dd>${cash(o.amount)}</dd>
+      ${o.discount?`<dt class="lk-saving">App 首租折扣</dt><dd class="lk-saving">−${cash(o.discount)}</dd>`:''}
       ${o.deposit?`<dt>押金（${o.returned?'已退':'未退'}）</dt><dd>${cash(o.deposit)}</dd>`:''}
       ${o.lateFee?`<dt>滯納金</dt><dd>${cash(o.lateFee)}</dd>`:''}
-      <dt>訂單原始合計</dt><dd>${cash(orderTotal(o))}</dd>
+      <dt>訂單合計</dt><dd>${cash(orderTotal(o))}</dd>
     </dl>`;
   }
 
@@ -248,7 +274,8 @@ const lockerPanel=(()=>{
         ${refundEligible(r)?`<section id="lk-form"><h4>Google 雲端退款資料</h4><p class="lk-checkout">${checkout(r)}</p><p role="status">查詢中…</p></section>`:''}
         <h4>本次訂單與歷次租期</h4>
         ${[...r.orders].reverse().map((o,i)=>`<section>
-          <div><b>${i?'歷史':'本次'} · ${o.kind}</b><span>訂單編號　${o.id}</span></div>
+          <div><b>${i?'歷史':'本次'} · ${o.kind}</b><span class="lk-channel">${o.channel}</span><span>訂單編號　${o.id}</span></div>
+          ${o.pin?`<p>開櫃密碼　<b class="lk-pin">${o.pin}</b></p>`:''}
           <p>${stamp(o.start)} ～ ${stamp(o.end)}</p>
           ${!i&&r.closed?`<p class="lk-checkout">${checkout(r)}</p>`:''}
           ${charges(o)}
@@ -409,7 +436,7 @@ const lockerPanel=(()=>{
             const button=document.createElement('button');
             button.textContent=v;
             const line=document.createElement('small');
-            line.textContent=o.kind+(r.closed?' · 已退租':o.end<now?' · 已逾期':'')+(r.warning?(r.short?' · 長租轉短租':'')+' · 押金未退 '+cash(r.balance):refundEligible(r)?(r.short?' · 長租轉短租':'')+' · 押金已退':'');
+            line.textContent=o.channel+' · '+o.kind+(r.closed?' · 已退租':o.end<now?' · 已逾期':'')+(r.warning?(r.short?' · 長租轉短租':'')+' · 押金未退 '+cash(r.balance):refundEligible(r)?(r.short?' · 長租轉短租':'')+' · 押金已退':'');
             const id=document.createElement('div');
             id.className='lk-id';
             id.textContent=o.id;
