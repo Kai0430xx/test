@@ -259,11 +259,52 @@
     #kpi-vacant-breakdown tr > :first-child { text-align:left; }
     #kpi-vacant-breakdown td { padding:4px 0; font-weight:600; font-size:13px; }
     #kpi-vacant-breakdown tbody tr { border-top:1px solid #ffffff1c; }
-    #vac-search { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
-    #vac-search :is(input,select,button) { padding:8px; border-radius:8px; border:1px solid #40516c; background:#101b30; font-size:14px; }
-    #vac-search input { width:78px; }
-    #vac-search button { color:#7dd3fc; }
-    #vac-table { white-space:nowrap; }
+    #vac-search { display:grid; gap:16px; font-size:13px; }
+    #vac-search fieldset { min-width:0; }
+    #vac-search legend, .vac-heading { font-weight:600; color:#f1f5f9; margin-bottom:8px; }
+    #vac-search :is(input[type=number],select), #vac-sort {
+      min-width:0; width:100%; padding:8px; color:#f1f5f9; background:#0c1627;
+      border:1px solid #3c4c64; border-radius:8px; font-size:13px;
+    }
+    #vac-search input:focus, #vac-search select:focus { outline:2px solid #38bdf8; }
+    #vac-search button { color:#7dd3fc; padding:3px 6px; font-size:12px; }
+    .vac-line { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    .vac-line:not(#vac-layers) > :first-child { margin-right:auto; }
+    .vac-sites { display:grid; grid-template-columns:repeat(auto-fit,minmax(125px,1fr)); gap:6px; }
+    .vac-choice { display:flex; align-items:center; gap:6px; cursor:pointer; border:1px solid #35425a; border-radius:8px; padding:7px 9px; color:#cbd5e1; }
+    .vac-choice:has(:checked) { background:#12334b; color:#bae6fd; border-color:#287aa4; }
+    .vac-choice input { accent-color:#38bdf8; width:15px; height:15px; }
+    .vac-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px 20px; }
+    .vac-range { display:grid; grid-template-columns:1fr auto 1fr; gap:7px; align-items:center; }
+    .vac-dim { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+    #vac-search select.vac-price { display:inline-block; width:auto; padding:2px 6px; margin-right:5px; }
+    #vac-search .vac-preset { display:flex; gap:4px; margin-top:6px; flex-wrap:wrap; }
+    #vac-search .vac-preset button { border-radius:6px; background:#1c2e47; }
+    #vac-search .vac-preset button[aria-pressed=true] { color:white; background:#036997; }
+    #vac-sort { width:auto; }
+    #vac-count { color:#7dd3fc; font-weight:600; }
+    #vac-table { width:100%; white-space:nowrap; font-size:13px; text-align:right; }
+    #vac-table :is(td,th) { padding:10px 7px; border-bottom:1px solid #29374c; }
+    #vac-table th { background:#1e2a40; color:#bccbe0; font-size:12px; font-weight:500; }
+    #vac-table :is(th,td):first-child { text-align:left; }
+    #vac-table small { display:block; color:#aabbd2; }
+    #vac-table .price { color:#6ee7b7; font-weight:600; }
+    #vac-table tbody tr:hover { background:#1c2c43; }
+    @media(max-width:740px) {
+      #modal-body:has(#vac-search) { padding:14px; }
+      #modal-backdrop:has(#vac-search) { padding:6px; }
+      .vac-grid { grid-template-columns:1fr; gap:12px; }
+      .vac-sites { grid-template-columns:repeat(2,1fr); }
+      #vac-search .vac-choice { font-size:12px; padding:7px 5px; }
+      #vac-table thead { display:none; }
+      #vac-table tbody,#vac-table { display:block; }
+      #vac-table tr { display:grid; grid-template-columns:repeat(4,1fr); border:1px solid #35425a; border-radius:10px; padding:8px; margin-bottom:10px; }
+      #vac-table td { padding:4px 1px; text-align:center; border:0; font-size:12px; }
+      #vac-table td:first-child { grid-column:span 2; }
+      #vac-table td:nth-child(4) { grid-column:1/-1; text-align:left; color:#cbd5e1; border-bottom:1px solid #35425a; }
+      #vac-table td[data-label]::before { content:attr(data-label); display:block; color:#aabbd2; font-size:11px; }
+      #vac-table td:nth-child(4)::before { display:inline; margin-right:6px; }
+    }
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-sky-500/30 selection:text-sky-200">
@@ -665,7 +706,7 @@
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- ==================== APPLICATION LOGIC & STATE ==================== -->
-  <script src="./branches.js?v=5"></script>
+  <script src="./branches.js?v=6"></script>
   <script src="./kpi.js?v=5"></script>
   <script>
     // ---------- STATE DATA ----------
@@ -2045,80 +2086,114 @@
     }
 
     function openVacantUnitsModal() {
-      const branch = state.branches[state.branch];
-      const layers = vacancyLayers(branch);
-      const html = `
-        <div class="space-y-3">
-          <form id="vac-search">
-            <select name="layer" aria-label="倉位層別">
-              ${layers.length>1?'<option value="">全部層別</option>':''}
-              ${layers.map(layer=>`<option>${layer}</option>`).join('')}
-            </select>
-            <select name="sizeRange" aria-label="材積範圍">
-              <option value="">全部材積</option>
-              ${vacancyBands.map(({label,min,max})=>`<option value="${min},${max}">${min===0?'50 才以下':max===Infinity?'200 才以上':label+' 才'}</option>`).join('')}
-              <option value="custom">自訂材積</option>
-            </select>
-            <span id="vac-custom" hidden><input type="number" name="low" min="0" placeholder="最小" aria-label="最小材積"> ～ <input type="number" name="high" min="0" placeholder="最大" aria-label="最大材積"> 才</span>
-            <select name="order" aria-label="排序"><option value="volume">材積由小到大</option><option value="rent">月租由低到高</option></select>
-            <button type="reset">重設</button>
-          </form>
-          <p id="vac-count" role="status" class="text-sm text-sky-300"></p>
-          <div class="overflow-x-auto rounded-xl border border-slate-800">
-            <table id="vac-table" class="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr class="bg-slate-900/90 text-slate-400 border-b border-slate-800">
-                  <th class="py-2.5 px-3 font-semibold">倉位號碼</th>
-                  <th class="py-2.5 px-3 font-semibold">層別</th>
-                  <th class="py-2.5 px-3 font-semibold">材積(才)</th>
-                  <th class="py-2.5 px-3 font-semibold">尺寸(cm)</th>
-                  <th class="py-2.5 px-3 font-semibold">月繳</th>
-                  <th class="py-2.5 px-3 font-semibold">季繳</th>
-                  <th class="py-2.5 px-3 font-semibold">半年繳</th>
-                  <th class="py-2.5 px-3 font-semibold text-amber-300">年繳</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-800/70">
-                ${state.vacantUnits.map(u => `
-                  <tr class="hover:bg-slate-800/40">
-                    <td class="py-2.5 px-3 font-mono font-bold text-white">${state.branch==='all'?state.branches[u.branchKey].name+' ':''}${u.unit}</td>
-                    <td class="py-2.5 px-3 text-slate-300">${u.layer}</td>
-                    <td class="py-2.5 px-3 font-semibold text-amber-300">${u.volume}</td>
-                    <td class="py-2.5 px-3 font-mono text-slate-300">${u.dim}</td>
-                    <td class="py-2.5 px-3 text-slate-200">${u.m1}</td>
-                    <td class="py-2.5 px-3 text-slate-200">${u.m3}</td>
-                    <td class="py-2.5 px-3 text-slate-200">${u.m6}</td>
-                    <td class="py-2.5 px-3 font-semibold text-emerald-400">${u.m12}</td>
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
+      const stores = Object.entries(state.branches).filter(([key])=>key!=='all');
+      const plans = {m1:'月繳',m3:'季繳',m6:'半年繳',m12:'年繳'};
+      const choice = (name,key,label,on) => `<label class="vac-choice"><input type="checkbox" name="${name}" value="${key}" ${on?'checked':''}>${label}</label>`;
+      const number = (key,label,placeholder) => `<input type="number" name="${key}" min="0" step="any" inputmode="decimal" aria-label="${label}" placeholder="${placeholder}">`;
+      const range = (key,label) => `<div class="vac-range">${number(key+'Min',label+'下限','最低（含）')}<span>～</span>${number(key+'Max',label+'上限','最高（含）')}</div>`;
+      openModal('空倉明細 · 跨店找倉', `
+        <form id="vac-search">
+          <div>
+            <div class="vac-line vac-heading"><span>查詢據點 <span id="vac-selected" class="text-sky-300"></span></span>
+              <button type="button" id="vac-all">全選</button><button type="button" id="vac-none">清空</button>
+            </div>
+            <div class="vac-sites">${stores.map(([key,b])=>choice('site',key,b.name,state.branch==='all'||key===state.branch)).join('')}</div>
           </div>
+          <div class="vac-grid">
+            <fieldset><legend>材積（才）</legend>${range('volume','材積')}
+              <div class="vac-preset">${vacancyBands.map((band,i)=>`<button type="button" data-band="${i}">${band.label}</button>`).join('')}</div>
+            </fieldset>
+            <fieldset><legend><select class="vac-price" name="plan" aria-label="租金繳別">${Object.entries(plans).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>租金（元／月）</legend>
+              ${range('price','租金')}
+              <p class="text-xs text-slate-400 mt-2">各繳別均顯示每月金額，範圍可只填一端。</p>
+            </fieldset>
+            <fieldset><legend>最小尺寸（公分）</legend><div class="vac-dim">${['寬','深','高'].map((v,i)=>number('dim'+i,'最低'+v+'度',v+' ≥')).join('')}</div></fieldset>
+            <fieldset><legend>層別</legend><div class="vac-line" id="vac-layers" style="display:flex">
+              ${['上層','下層'].map(v=>choice('level',v,v,true)).join('')}
+            </div></fieldset>
+          </div>
+        </form>
+        <div class="vac-line">
+          <span role="status" id="vac-count"></span>
+          <select id="vac-sort" form="vac-search" name="order" aria-label="排序">
+            <option value="volume">材積由小到大</option><option value="-volume">材積由大到小</option>
+            <option value="rent">月租由低到高</option><option value="-rent">月租由高到低</option>
+          </select>
         </div>
-      `;
-      openModal('空倉明細 · '+branch.name, html);
+        <div style="overflow:auto"><table id="vac-table">
+          <thead><tr><th>據點／倉號</th><th>層別</th><th>材積</th><th>寬 × 深 × 高 (cm)</th>
+          ${Object.entries(plans).map(([key,label])=>`<th data-plan="${key}">${label}</th>`).join('')}</tr></thead>
+          <tbody></tbody>
+        </table></div>`,
+        `<button type="reset" form="vac-search" class="text-sm text-sky-300">重設條件</button>
+         <button id="vac-jump" class="px-4 py-2 rounded-xl text-sm bg-sky-400 text-slate-950 font-semibold">查看結果</button>
+         <button onclick="closeModal()" class="text-sm text-slate-300">關閉</button>`);
       const form = document.getElementById('vac-search');
-      const {layer,sizeRange,order,low,high}=form.elements;
+      const f = form.elements;
       const table = document.getElementById('vac-table');
-      const body = table.tBodies[0];
-      const rows = state.vacantUnits.map((u,i)=>({row:body.rows[i],layer:u.layer,volume:parseFloat(u.volume),rent:Number(u.m1.replace(/[$,]/g,''))}));
+      const count = document.getElementById('vac-count');
+      const jump = document.getElementById('vac-jump');
+      const sites = [...f.site], levels = [...f.level];
+      const monthly = (u,key)=>Number(u[key].replace(/[$,]/g,''))/Number(key.slice(1));
+      const monthlyPrice = (u,key)=>'$'+monthly(u,key).toLocaleString('en-US',{maximumFractionDigits:2});
+      const inventory = operations.vacantUnits.map(u=>({...u, size:parseFloat(u.volume),dims:u.dim.split(' x ').map(parseFloat)}));
       function refresh() {
-        const custom = sizeRange.value==='custom';
-        document.getElementById('vac-custom').hidden = !custom;
-        const [min,max] = custom ? [low.value,high.value] : sizeRange.value.split(',');
-        const invalid = min<0 || max<0 || (max && Number(min)>Number(max));
-        const matches = rows.filter(u=>(!layer.value || u.layer===layer.value) &&
-          u.volume>=Number(min) && (!max || u.volume<=Number(max)))
-          .sort((a,b)=>a[order.value]-b[order.value]);
-        document.getElementById('vac-count').textContent = invalid ? '請確認材積上下限' :
-          matches.length ? `符合 ${matches.length} 格 ／ 共 ${branch.vacantTotal} 格` : '目前沒有符合條件的空倉';
-        table.hidden=Boolean(invalid || !matches.length);
-        body.replaceChildren(...matches.map(u=>u.row));
+        const selected = sites.filter(el=>el.checked).map(el=>el.value);
+        document.getElementById('vac-selected').textContent = '（'+selected.length+'）';
+        for (const el of levels) {
+          const available = !selected.length || selected.some(key=>vacancyLayers(state.branches[key]).includes(el.value));
+          el.parentElement.style.display = available?'':'none';
+          el.disabled = !available;
+        }
+        const active = levels.filter(el=>!el.disabled && el.checked).map(el=>el.value);
+        const value = (key, fallback=0)=>f[key].value==='' ? fallback : f[key].valueAsNumber;
+        const min=value('volumeMin'),max=value('volumeMax',Infinity);
+        const low=value('priceMin'),high=value('priceMax',Infinity);
+        const plan=f.plan.value;
+        const limits=[0,1,2].map(i=>value('dim'+i));
+        form.querySelectorAll('[data-band]').forEach((btn,i)=>{
+          const band=vacancyBands[i];
+          btn.setAttribute('aria-pressed',String(min===band.min&&max===band.max));
+        });
+        const error = !selected.length?'請勾選據點':!active.length?'請勾選層別':
+          form.querySelector('input:invalid')?'請輸入非負數值':min>max?'材積下限不可大於上限':low>high?'租金下限不可大於上限':'';
+        const rent = u=>monthly(u,plan);
+        const sort = f.order.value;
+        const metric = sort.endsWith('rent') ? rent : u=>u.size;
+        const matches = error ? [] : inventory.filter(u=>selected.includes(u.branchKey) && active.includes(u.layer) &&
+          u.size>=min && u.size<=max && rent(u)>=low && rent(u)<=high &&
+          limits.every((limit,i)=>u.dims[i]>=limit))
+          .sort((a,b)=>(metric(a)-metric(b))*(sort.startsWith('-')?-1:1));
+        const storesFound = new Set(matches.map(u=>u.branchKey)).size;
+        count.textContent = error || (matches.length ? `符合 ${matches.length} 格 · ${storesFound} 個據點 · 元／月` : '無符合條件的空倉，請放寬篩選範圍。');
+        jump.textContent = '查看結果（'+matches.length+'）';
+        table.hidden = !matches.length;
+        table.querySelectorAll('[data-plan]').forEach(th=>th.classList.toggle('price',th.dataset.plan===plan));
+        table.tBodies[0].innerHTML = matches.map(u=>`<tr>
+          <td><strong>${state.branches[u.branchKey].name}</strong><small>${u.unit}</small></td>
+          <td>${u.layer}</td><td class="text-amber-300">${u.volume}</td>
+          <td data-label="寬 × 深 × 高">${u.dims.join(' × ')} cm</td>
+          ${Object.entries(plans).map(([key,label])=>`<td data-label="${label}" class="${key===plan?'price':''}">${monthlyPrice(u,key)}</td>`).join('')}
+        </tr>`).join('');
       }
+      form.querySelectorAll('[data-band]').forEach((btn,i)=>btn.onclick=()=>{
+        const band=vacancyBands[i], clear=btn.getAttribute('aria-pressed')==='true';
+        f.volumeMin.value=clear?'':band.min||'';
+        f.volumeMax.value=clear||!Number.isFinite(band.max)?'':band.max;
+        refresh();
+      });
+      for (const id of ['vac-all','vac-none']) document.getElementById(id).onclick=()=>{
+        sites.forEach(el=>el.checked=id==='vac-all');
+        refresh();
+      };
       form.oninput=refresh;
-      form.onsubmit=e=>e.preventDefault();
-      form.onreset=()=>setTimeout(refresh,0);
+      f.order.onchange=refresh;
+      form.onsubmit=e=>{e.preventDefault();jump.click();};
+      const body=document.getElementById('modal-body');
+      form.onreset=()=>setTimeout(()=>{refresh();body.scrollTop=0;},0);
+      jump.onclick=()=>count.scrollIntoView({block:'start'});
       refresh();
+      body.scrollTop=0;
     }
 
     // Rental dates include the final covered day.
