@@ -1,12 +1,12 @@
 const taskBoard = (() => {
   const el=id=>document.getElementById(id);
-  const labels=['待處理','進行中','已完成'];
-  const stage=t=>t.completed?2:t.started?1:0;
+  const column=t=>t.completed?'已完成':t.category;
   let list=false;
 
   function fields(create=false){
     return `<div class="task-fields">
       ${create && state.branch==='all'?'<label>據點<select id="task-site"></select></label>':''}
+      ${create?'':'<label>分類<select id="edit-todo-cat">'+todoOptions+'</select></label>'}
       <label>負責人<input id="task-owner" placeholder="尚未指派" maxlength="30" list="task-people"></label>
       <datalist id="task-people"></datalist>
       <label>截止日期<input id="task-date" type="date"></label>
@@ -26,6 +26,7 @@ const taskBoard = (() => {
     for(const name of new Set(state.todos.map(row=>row.owner).filter(Boolean))){
       el('task-people').append(new Option(name,name));
     }
+    if(el('edit-todo-cat'))el('edit-todo-cat').value=t.category;
     el('task-owner').value=t.owner||'';
     const date=el('task-date'),repeat=el('task-repeat'),end=el('task-end');
     date.value=t.due||(!t.id && location.hash==='#tasks'?schedule.selected:'');
@@ -53,13 +54,13 @@ const taskBoard = (() => {
     date.setCustomValidity(repeat==='工作日' && date.value && new Date(date.value).getUTCDay()%6===0?'首次執行日請選週一至週五':'');
     if(!date.reportValidity()||(repeat&&!end.reportValidity()))return null;
     if(location.hash==='#tasks')schedule.select(date.value);
-    return {repeat,until:repeat?end.value:'',modified:true,owner:el('task-owner').value.trim(),due:el('task-date').value,
+    return {category:(el('edit-todo-cat')||el('new-todo-cat')).value,repeat,until:repeat?end.value:'',modified:true,owner:el('task-owner').value.trim(),due:el('task-date').value,
       priority:el('task-priority').value,started:el('task-stage').selectedIndex===1};
   }
 
-  function add(column=0){
-    openAddTodoModal(column===1);
-    if(el('tb-cat').value)el('new-todo-cat').value=el('tb-cat').value;
+  function add(category){
+    openAddTodoModal();
+    el('new-todo-cat').value=category||el('tb-cat').value||todoCategories[0];
     if(el('tb-urgent').checked)el('task-priority').value='優先';
     el('new-todo-text').focus();
   }
@@ -70,7 +71,7 @@ const taskBoard = (() => {
         <div class="tb-switch"><button aria-label="看板"><svg viewBox="0 0 18 18"><path d="M2 3h5v12H2zM11 3h5v8h-5z"/></svg>看板</button>
         <button aria-label="清單"><svg viewBox="0 0 18 18"><path d="M1 4h2m2 0h12M1 9h2m2 0h12M1 14h2m2 0h12"/></svg>清單</button></div>
         <input type="search" id="tb-query" aria-label="搜尋排程" placeholder="搜尋任務、負責人或備註">
-        <select id="tb-cat" aria-label="篩選分類"><option value="">全部分類</option><option>預約</option><option>日常</option><option>其他</option></select>
+        <select id="tb-cat" aria-label="篩選分類"><option value="">全部分類</option>${todoOptions}</select>
         <label><input type="checkbox" id="tb-urgent"> 只看優先</label>
         <button class="tb-add">＋ 新增任務</button>
       </div>
@@ -86,14 +87,14 @@ const taskBoard = (() => {
     refresh();
   }
 
-  function move(t,index){
-    if(index===stage(t))return;
-    if(index!==2)t.started=index===1;
-    t.completed=index===2;
+  function move(t,target){
+    if(target===column(t))return;
+    t.completed=target==='已完成';
+    if(!t.completed)t.category=target;
     t.modified=true;
     schedule.remember(t);
     if(!saveTodoChanges())showToast('無法儲存，請確認瀏覽器設定');
-    renderTodos();
+    setTodoFilter(target);
     refresh();
   }
 
@@ -109,11 +110,11 @@ const taskBoard = (() => {
     const get=q=>node.querySelector(q);
     get('input').checked=t.completed;
     get('input').setAttribute('aria-label',(t.completed?'取消完成 ':'完成 ')+t.text);
-    get('input').onchange=()=>move(t,t.completed?Number(!!t.started):2);
+    get('input').onchange=()=>move(t,t.completed?t.category:'已完成');
     get('button').onclick=()=>openTodoDetail(t.id);
     get('b').textContent=t.text;
     get('.tb-note').textContent=t.managerNote||'';
-    get('.tb-tag').textContent=t.category;
+    get('.tb-tag').textContent=t.completed?t.category:t.started?'進行中':'待處理';
     get('.tb-tag').dataset.cat=t.category;
     get('.tb-priority').hidden=t.priority!=='優先';
     get('time').textContent=(t.due?t.due.replaceAll('-','/'):'')+(t.repeat?'　↻ '+t.repeat:'');
@@ -148,15 +149,15 @@ const taskBoard = (() => {
     board.querySelectorAll('.tb-switch button').forEach((btn,i)=>btn.setAttribute('aria-pressed',list===!!i));
     const columns=board.querySelector('.tb-columns');
     columns.replaceChildren();
-    labels.forEach((label,i)=>{
-      const group=rows.filter(t=>stage(t)===i);
+    todoColumns.forEach(label=>{
+      const group=rows.filter(t=>column(t)===label);
       const col=document.createElement('section');
       col.innerHTML=`<h2>${label}<span>${group.length}</span></h2>`;
-      if(i<2){
+      if(label!=='已完成'){
         const plus=document.createElement('button');
         plus.textContent='＋';
         plus.title='新增'+label+'任務';
-        plus.onclick=()=>add(i);
+        plus.onclick=()=>add(label);
         col.firstChild.append(plus);
       }
       for(const t of group)col.append(card(t));
@@ -174,7 +175,7 @@ const taskBoard = (() => {
         e.preventDefault();col.classList.remove('over');
         const id=e.dataTransfer.getData('application/x-storeasy-task');
         const t=rows.find(row=>row.id===id);
-        if(t)move(t,i);
+        if(t)move(t,label);
       };
       columns.append(col);
     });

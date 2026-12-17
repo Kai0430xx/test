@@ -25,8 +25,9 @@ const schedule=(()=>{
   // Only persist overrides. An open-ended series never needs a generated end date.
   function occurrence(t,date){
     if(t.due===date)return t;
+    const override=t.instances?.[date];
     return {...t,id:t.id+'@'+date,origin:t.id,due:date,started:false,completed:false,
-      managerNote:'',...t.instances?.[date]};
+      managerNote:'',...override,category:todoCategories.includes(override?.category)?override.category:t.category};
   }
   function find(id){
     const [key,date]=id.split('@');
@@ -39,8 +40,8 @@ const schedule=(()=>{
     parent.modified=true;
     parent.until=t.until;
     parent.instances??={};
-    const {completed,started,managerNote,owner,priority}=t;
-    parent.instances[t.due]={completed,started,managerNote,owner,priority};
+    const {completed,started,managerNote,owner,priority,category}=t;
+    parent.instances[t.due]={completed,started,managerNote,owner,priority,category};
   }
   function current(t,date=today()){
     if(!series(t)||date<=t.due)return t;
@@ -64,7 +65,7 @@ const schedule=(()=>{
       </section><section class="sc-agenda"><div class="sc-head">
       <h2>${month+1} 月 ${selectedDate.getUTCDate()} 日（${weekday[selectedDate.getUTCDay()]}）</h2>
       <button>＋ 新增任務</button></div><div class="sc-items"></div></section>`;
-    function choose(day){selected=day;refresh()}
+    function choose(day){selected=day;renderTodos();refresh()}
     root.querySelectorAll('.sc-month button').forEach((button,i)=>{
       button.onclick=()=>{
         const target=first(selected);
@@ -104,10 +105,10 @@ const schedule=(()=>{
         const input=row.firstChild;
         input.checked=t.completed;
         input.setAttribute('aria-label',(t.completed?'取消完成 ':'完成 ')+t.text);
-        input.onchange=()=>move(t,t.completed?Number(!!t.started):2);
+        input.onchange=()=>move(t,t.completed?t.category:'已完成');
         row.lastChild.onclick=()=>openTodoDetail(t.id);
         row.querySelector('b').textContent=t.text;
-        row.querySelector('small').textContent=[t.completed?'已完成':t.started?'進行中':'待處理',t.owner||'尚未指派',t.repeat?'↻ '+t.repeat:'',t.priority==='優先'?'優先':'',state.branch==='all'?state.branches[t.branchKey].name:''].filter(Boolean).join(' · ');
+        row.querySelector('small').textContent=[t.category,t.completed?'已完成':t.started?'進行中':'待處理',t.owner||'尚未指派',t.repeat?'↻ '+t.repeat:'',t.priority==='優先'?'優先':'',state.branch==='all'?state.branches[t.branchKey].name:''].filter(Boolean).join(' · ');
         items.append(row);
       }
       if(!matches.length)items.innerHTML='<p>這天沒有符合條件的任務</p>';

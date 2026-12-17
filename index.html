@@ -674,25 +674,7 @@
             </button>
           </div>
 
-          <!-- Filter Tabs: 預約 / 日常 / 其他 / 已完成 -->
-          <div class="inline-flex rounded-lg bg-[#0d1422] p-0.5 border border-slate-700/70">
-            <button onclick="setTodoFilter('預約')" id="todo-tab-預約"
-              class="todo-tab px-2.5 py-1 rounded-md text-xs font-semibold bg-sky-500/20 text-sky-300 border border-sky-400/40 transition">
-              預約
-            </button>
-            <button onclick="setTodoFilter('日常')" id="todo-tab-日常"
-              class="todo-tab px-2.5 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-slate-200 transition">
-              日常
-            </button>
-            <button onclick="setTodoFilter('其他')" id="todo-tab-其他"
-              class="todo-tab px-2.5 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-slate-200 transition">
-              其他
-            </button>
-            <button onclick="setTodoFilter('已完成')" id="todo-tab-已完成"
-              class="todo-tab px-2.5 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-slate-200 transition">
-              已完成
-            </button>
-          </div>
+          <div id="todo-tabs"></div>
         </div>
 
         <div id="todo-list-container" class="space-y-2 flex-1">
@@ -785,7 +767,7 @@
       month: '2026-12',
       expiringFilter: '15',
       waitlistFilter: 'waitlist',
-      todoFilter: '預約',
+      todoFilter: '店務',
       accessDate: '2026-12-15',
       emergencyFilter: 'all',
       emergencyBranch: 'tucheng',
@@ -1128,13 +1110,14 @@
 
       // Todo Schedule
       todos: [
-        { id: 'td-1', category: '預約', text: '14:00 預約帶看 - 倉位 TD124 (林先生)', owner: '林子晴', due: '2026-12-16', priority: '優先', started: true, completed: false },
-        { id: 'td-2', category: '預約', text: '16:30 簽約入倉 - 倉位 TU088 (周小姐)', owner: '陳柏翰', due: '2026-12-16', priority: '一般', started: false, completed: false },
-        { id: 'td-3', repeat:'每天', category: '日常', text: '每日倉區安全巡檢、門禁系統檢查', owner: '陳柏翰', due: '2026-12-16', priority: '一般', started: false, completed: true },
-        { id: 'td-4', repeat:'工作日', category: '日常', text: '逾期客戶電話催收追蹤', owner: '林子晴', due: '2026-12-17', priority: '優先', started: true, completed: false },
-        { id: 'td-5', category: '日常', text: '清潔與環境消毒維護', owner: '許雅雯', due: '2026-12-16', priority: '一般', started: false, completed: true },
-        { id: 'td-6', repeat:'每月', category: '其他', text: '盤點紙箱與鎖頭耗材庫存', owner: '許雅雯', due: '2026-12-18', priority: '一般', started: false, completed: false },
-        { id: 'td-7', category: '其他', text: '核對消防安檢年度申報文件', owner: '陳柏翰', due: '2026-12-21', priority: '優先', started: false, completed: false }
+        { id: 'td-1', category: '店務', text: '14:00 預約帶看 - 倉位 TD124 (林先生)', owner: '林子晴', due: '2026-12-16', priority: '優先', started: true, completed: false },
+        { id: 'td-2', category: '店務', text: '16:30 簽約入倉 - 倉位 TU088 (周小姐)', owner: '陳柏翰', due: '2026-12-16', priority: '一般', started: false, completed: false },
+        { id: 'td-3', repeat:'每天', category: '工務/IT', text: '每日倉區安全巡檢、門禁系統檢查', owner: '陳柏翰', due: '2026-12-16', priority: '一般', started: false, completed: true },
+        { id: 'td-4', repeat:'工作日', category: '店務', text: '逾期客戶電話催收追蹤', owner: '林子晴', due: '2026-12-17', priority: '優先', started: true, completed: false },
+        { id: 'td-5', category: '店務', text: '清潔與環境消毒維護', owner: '許雅雯', due: '2026-12-16', priority: '一般', started: false, completed: true },
+        { id: 'td-6', repeat:'每月', category: '店務', text: '盤點紙箱與鎖頭耗材庫存', owner: '許雅雯', due: '2026-12-18', priority: '一般', started: false, completed: false },
+        { id: 'td-8', category: '開發', text: '金城路社區電梯廣告提案回訪', detail:'確認管委會是否收到海報樣稿，詢問可刊登時間與費用。', owner:'許雅雯', due:'2026-12-18', priority:'一般', started:true, completed:false },
+        { id: 'td-7', category: '主管交辦', text: '核對消防安檢年度申報文件', owner: '陳柏翰', due: '2026-12-21', priority: '優先', started: false, completed: false }
       ],
 
       // Vacant Units Pricing Table
@@ -1148,6 +1131,16 @@
       ]
     };
 
+    const todoCategories=['店務','工務/IT','開發','主管交辦'];
+    const todoColumns=[...todoCategories,'已完成'];
+    const todoOptions=todoCategories.map(cat=>`<option>${cat}</option>`).join('');
+    for(const cat of todoColumns){
+      const btn=document.createElement('button');
+      btn.id='todo-tab-'+cat;
+      btn.textContent=cat;
+      btn.onclick=()=>setTodoFilter(cat);
+      document.getElementById('todo-tabs').append(btn);
+    }
     const operations = buildOperations(state);
     const todoKey = 'storeasy:todos:v1';
     function saveTodoChanges() {
@@ -1161,13 +1154,15 @@
       for (const t of saved.reverse()) {
         const existing = operations.todos.find(row=>row.id===t.id && row.branchKey===t.branchKey);
         if (existing) {
+          if(todoCategories.includes(t.category))existing.category=t.category;
           if(t.modified) {
             for(const key of ['owner','due','priority','started','modified','repeat','until','instances']) existing[key]=t[key];
           }
           existing.managerNote = t.managerNote;
           existing.completed = Boolean(t.completed);
         } else if (t.custom && /^td-[0-9]+$/.test(t.id) && Object.hasOwn(state.branches,t.branchKey)
-          && ['預約','日常','其他'].includes(t.category) && typeof t.text==='string') {
+          && [...todoCategories,'預約','日常','其他'].includes(t.category) && typeof t.text==='string') {
+          if(!todoCategories.includes(t.category)) t.category='店務';
           operations.todos.unshift(t);
         }
       }
@@ -1428,7 +1423,10 @@
 
     function renderTodos() {
       const container = document.getElementById('todo-list-container');
-      const currentTasks=state.todos.map(t=>schedule.current(t));
+      const currentTasks=state.todos.map(t=>schedule.current(t,schedule.selected));
+      for(const cat of todoColumns){
+        document.getElementById('todo-tab-'+cat).setAttribute('aria-pressed',state.todoFilter===cat);
+      }
       let filtered;
       if (state.todoFilter === '已完成') {
         filtered = currentTasks.filter(t => t.completed);
@@ -1444,18 +1442,12 @@
         return;
       }
 
-      const badgeStyles = {
-        '預約': 'bg-amber-500/15 text-amber-300 border-amber-500/35',
-        '日常': 'bg-slate-700/60 text-slate-300 border-slate-600/60',
-        '其他': 'bg-purple-500/15 text-purple-300 border-purple-500/35'
-      };
-
       container.innerHTML = filtered.map(item => `
         <div class="dashboard-row flex items-center gap-2.5 cursor-pointer" onclick="openTodoDetail('${item.id}')">
           <input type="checkbox" ${item.completed ? 'checked' : ''} onclick="event.stopPropagation()"
             onchange="toggleTodoItem('${item.id}')" class="custom-cb" />
           <button type="button" class="flex flex-1 min-w-0 items-center gap-2 text-left">
-            <span class="px-2 py-0.5 rounded text-[11px] font-semibold border shrink-0 ${badgeStyles[item.category] || badgeStyles['日常']}">${item.category}</span>
+            <span class="tb-tag" data-cat="${item.category}">${item.category}</span>
             <span class="text-xs sm:text-[13px] ${item.completed ? 'line-through text-slate-500' : 'text-slate-200'} truncate"></span>
           </button>
         </div>
@@ -1483,7 +1475,7 @@
       const note = lead ? [lead.name,lead.phone,lead.volume,lead.items].join(' · ') + '\n' + lead.note : item.detail || details[item.origin||id];
       openModal('代辦排程詳情', `<div class="space-y-4" style="overflow-wrap:anywhere">
         <div class="flex flex-wrap gap-3 text-xs text-slate-300">
-          <span>${state.branches[item.branchKey].name}</span><span>${item.category}</span>
+          <span>${state.branches[item.branchKey].name}</span><span id="todo-detail-category">${item.category}</span>
           <strong id="todo-progress" class="${item.completed?'text-emerald-300':'text-amber-300'}">${item.completed?'已完成':item.started?'進行中':'待處理'}</strong>
         </div>
         <h3 id="todo-title" class="text-base font-semibold text-white"></h3>
@@ -1511,9 +1503,10 @@
         Object.assign(item,fields);
         item.managerNote = input.value.trim();
         schedule.remember(item);
-        renderTodos();
+        setTodoFilter(item.completed?'已完成':item.category);
         taskBoard.refresh();
         const saved=saveTodoChanges();
+        document.getElementById('todo-detail-category').textContent=item.category;
         document.getElementById('todo-progress').textContent=item.completed?'已完成':item.started?'進行中':'待處理';
         if(location.hash==='#tasks' && saved) {
           closeModal();
@@ -1647,11 +1640,6 @@
 
     function setTodoFilter(cat) {
       state.todoFilter = cat;
-      document.querySelectorAll('.todo-tab').forEach(btn => {
-        btn.className = 'todo-tab px-2.5 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-slate-200 transition';
-      });
-      const activeBtn = document.getElementById(`todo-tab-${cat}`);
-      activeBtn.className = 'todo-tab px-2.5 py-1 rounded-md text-xs font-semibold bg-sky-500/20 text-sky-300 border border-sky-400/40 transition';
       renderTodos();
     }
 
@@ -1662,7 +1650,7 @@
         item.modified = true;
         schedule.remember(item);
         saveTodoChanges();
-        renderTodos();
+        setTodoFilter(item.completed?state.todoFilter:item.category);
         if (item.completed) {
           showToast(`已完成項目，已移至「已完成」分頁`);
         } else {
@@ -3165,15 +3153,15 @@
       operations.todos.unshift({
         branchKey: lead.branchKey, leadId: lead.id,
         id: 'td-' + Date.now(), custom:true,
-        category: '預約',
+        category: '店務',
         text: `預約帶看 ${lead.volume} 倉位 - ${lead.name} (${lead.phone})`,
         completed: false
       });
       saveTodoChanges();
       scopeOperations(state.branch);
-      setTodoFilter('預約');
+      setTodoFilter('店務');
       closeModal();
-      showToast(`已將 ${lead.name} 加入「預約」代辦排程`);
+      showToast(`已將 ${lead.name} 加入「店務」代辦排程`);
     }
 
     // 9. Add Todo Modal
@@ -3183,9 +3171,7 @@
           <div>
             <label class="block text-xs font-semibold text-slate-300 mb-1.5">分類</label>
             <select id="new-todo-cat" class="w-full bg-[#0d1422] border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
-              <option value="預約">預約</option>
-              <option value="日常">日常</option>
-              <option value="其他">其他</option>
+              ${todoOptions}
             </select>
           </div>
           <div>
@@ -3203,6 +3189,7 @@
         <button onclick="submitNewTodo()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-sky-400 hover:bg-sky-300 text-slate-950 transition">新增排程</button>
       `;
       openModal('新增代辦排程', html, footer);
+      if(todoCategories.includes(state.todoFilter)) document.getElementById('new-todo-cat').value=state.todoFilter;
       taskBoard.fill({started});
     }
 

@@ -15,7 +15,7 @@
 .tb-summary progress{width:110px;height:6px;border:none;border-radius:12px;overflow:hidden;accent-color:#34d399}
 .tb-summary progress::-webkit-progress-bar{background:#293951}
 .tb-summary progress::-webkit-progress-value{background:#34d399}
-.tb-columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.tb-columns{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 .tb-columns>section{--dot:#87a3c7;padding:14px;background:#0e192b;border:1px solid #203048;border-radius:15px;min-width:0}
 .tb-columns>section:nth-child(2){--dot:#38bdf8}
 .tb-columns>section:last-child{--dot:#34d399}
@@ -34,8 +34,8 @@
 .tb-meta,.tb-person{flex-wrap:wrap;font-size:12px;color:#afc2db;margin-top:14px;gap:8px}
 .tb-meta span{padding:3px 8px;border-radius:6px}
 .tb-tag{color:#c9adff;background:#372c54}
-.tb-tag[data-cat="預約"]{background:#473724;color:#ffd382}
-.tb-tag[data-cat="日常"]{background:#183f53;color:#87dcff}
+.tb-tag[data-cat="主管交辦"]{background:#473724;color:#ffd382}
+.tb-tag[data-cat="店務"]{background:#183f53;color:#87dcff}
 .tb-priority{background:#4c293a;color:#ffadbf}
 .tb-person i{display:grid;place-items:center;border-radius:50%;width:24px;height:24px;background:#29526d;color:#c8edff;font-style:normal}
 .tb-person small{margin-left:auto;color:#92a8c4;font-size:12px}
@@ -100,3 +100,20 @@
  .sc-head h2{font-size:14px}
 }
 .sc-key{font-size:12px;color:#99b2cd;margin-top:7px}.sc-grid{margin-top:1px}
+#todo-tabs{display:flex;width:100%;background:#0d1422;border:1px solid #293951;border-radius:9px;padding:3px;gap:2px;flex-wrap:wrap}
+#todo-tabs button{flex:auto;font-size:12px;padding:6px 3px;color:#abbad0;border-radius:6px;white-space:nowrap}
+#todo-tabs button:hover{background:#1d3048}
+#todo-tabs [aria-pressed=true]{background:#153853;color:#87dcff;box-shadow:inset 0 0 0 1px #29739c}
+#todo-list-container .tb-tag{font-size:11px;flex:none;padding:3px 7px;border-radius:6px}
+.tb-tag[data-cat="開發"]{color:#6ee7cd;background:#123e42}
+.tb-columns>section:first-child{--dot:#7dd3fc}
+.tb-columns>section:nth-child(2){--dot:#c2a3ff}
+.tb-columns>section:nth-child(3){--dot:#5ad6ca}
+.tb-columns>section:nth-child(4){--dot:#ffc76a}
+@media(min-width:901px){
+ #other-page:has(#task-board){max-width:1750px;padding-inline:clamp(16px,2vw,34px)}
+ #task-board:not(.as-list) .tb-columns{overflow-x:auto;grid-template-columns:repeat(5,minmax(192px,1fr));padding-bottom:12px}
+ #task-board:not(.as-list) .tb-columns>section{padding:10px}
+ #task-board:not(.as-list) .tb-card{padding:13px 10px;gap:8px}
+ #task-board:not(.as-list) .tb-columns h2{font-size:15px;gap:6px}
+}
