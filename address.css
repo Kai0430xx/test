@@ -66,3 +66,4 @@ button[form="ar-detail"]{color:#082032;background:#7dd3fc;padding:9px 16px;borde
 .ar-company dt{flex:none;width:56px}
 .ar-company dd{color:#f0f6ff}
 @media(max-width:620px){.ar-company dl{grid-template-columns:1fr}}
+.ws-tabs strong .ws-current{font-size:14px;font-weight:500;vertical-align:middle}

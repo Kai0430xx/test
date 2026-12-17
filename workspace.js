@@ -175,18 +175,18 @@ const renderWorkspace=(()=>{
       rows.sort((a,b)=>meeting?a.start.localeCompare(b.start):a.end.localeCompare(b.end));
       const booked=rows.filter(r=>r.start.startsWith(today));
       const upcoming=rows.filter(r=>r.start>now);
-      const active=rows.filter(r=>r.end>=today);
+      const active=meeting?booked.filter(r=>r.start<=now&&now<=r.end):rows.filter(r=>r.end>=today);
       const overdue=rows.filter(r=>r.end<today);
       const unit=space==='shared'?'席':'間';
-      const summary=meeting?`今日預約 ${booked.length} 場 · 即將到來 ${upcoming.length} 場`:
-        `承租中 ${active.length} ${unit} · 已逾期 ${overdue.length} ${unit} · 可出租 ${total-rows.length} ${unit}`;
+      const summary=meeting?`共 ${total} 間 · 今日預約 ${booked.length} 場 · 即將到來 ${upcoming.length} 場`:
+        `共 ${total} ${unit} · 已逾期 ${overdue.length} ${unit} · 可出租 ${total-rows.length} ${unit}`;
       groups.push({space,label,total,unit,meeting,summary,booked,upcoming,active,overdue});
     }
     if(!groups.length){root.textContent='此據點未提供辦公室、共同工作空間或會議室。';return}
     const previous=root.querySelector('.ws-tabs [aria-pressed=true]')?.dataset.space;
     root.innerHTML=`<div class="ar-tabs ws-tabs">${groups.map(g=>`
       <button type="button" data-space="${g.space}">
-      <span>${g.label}</span><strong>${g.total} ${g.unit}</strong><small>${g.summary}</small></button>`).join('')}</div>
+      <span>${g.label}</span><strong><span class="ws-current">承租中</span> ${g.active.length} ${g.unit}</strong><small>${g.summary}</small></button>`).join('')}</div>
       <section class="address-page ws-list"><div class="ar-info">
       <div class="ar-days ws-status"></div><div class="ar-days ws-days" hidden></div></div>
       <div class="site-data"><table></table></div></section>
