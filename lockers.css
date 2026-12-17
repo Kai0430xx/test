@@ -32,3 +32,8 @@
  .lk-exits{grid-column:1/-1}
  .lk .lk-exits .lk-check{left:14px;bottom:11px}
 }
+.lk-id{font-size:12px;color:#aabed8;font-variant-numeric:tabular-nums;margin:4px 0;overflow-wrap:anywhere}
+.lk-refund{margin-top:10px;background:#193951;color:#a1e1ff;border:1px solid #39779b;padding:7px 12px;border-radius:8px;font-size:13px}
+.lk-refund:hover{background:#245170}
+.lk-detail{overflow-wrap:anywhere}
+.lk .lk-status{flex-wrap:wrap}
