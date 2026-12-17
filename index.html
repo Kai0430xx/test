@@ -174,7 +174,7 @@
     .tracking h4,.tracking label[for] { font-weight:600; color:white; }
     .tracking small { color:#aabbd2; font-size:12px; }
     #erp-note { color:#fcd58b; margin:8px 0 18px; white-space:pre-wrap; }
-    .tracking textarea,.tracking select { background:#16253b; border:1px solid #40516c; border-radius:8px; padding:8px; }
+    .tracking textarea { background:#16253b; border:1px solid #40516c; border-radius:8px; padding:8px; }
     .tracking textarea { width:100%; display:block; margin:10px 0 12px; font-size:16px; }
     .tracking-actions { display:flex; align-items:center; flex-wrap:wrap; gap:12px; margin:12px 0; }
     .tracking button { margin-left:auto; padding:8px 14px; border-radius:9px; background:#7dd3fc; color:#082032; font-weight:600; }
@@ -220,7 +220,6 @@
     }
     .tracking #tracking-form { padding:18px 0; border-block:1px solid #2c4059; margin-bottom:18px; }
     .tracking [role=status]:not(:empty) { margin-top:8px; }
-    .tracking-actions label { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
     body > .space-y-5 > section { margin-top:26px; row-gap:20px; }
     section [id$="-list-container"].space-y-2 > * + * { margin-top:12px; }
     #access-list-container > div, #waitlist-container > div { padding-block:14px; }
@@ -1939,7 +1938,7 @@
       'ld-6':['12/16 10:05','LINE','已寄半年與全年報價，約週五確認。']
     };
 
-    function trackingPanel(customer) {
+    function trackingPanel() {
       return `<section class="tracking">
         <h4>ERP 備註</h4>
         <p id="erp-note"></p>
@@ -1947,11 +1946,8 @@
           <label for="tracking-text">新增追蹤紀錄</label>
           <textarea id="tracking-text" required maxlength="1000" rows="3" placeholder="輸入聯繫結果、客戶需求或下次跟進時間"></textarea>
           <div class="tracking-actions">
-            ${customer.unit ? '<label>洽談付款方式 <select id="tracking-method"><option value="">未提及</option>' +
-              paymentMethods.map(m => `<option>${m}</option>`).join('') + '</select></label>' : ''}
             <button type="submit">新增紀錄</button>
           </div>
-          <small>僅儲存在此瀏覽器，請勿輸入真實個資。</small>
           <p role="status"></p>
         </form>
         <h4>店長追蹤紀錄</h4>
@@ -2001,14 +1997,13 @@
           input.focus();
           return;
         }
-        const method = form.querySelector('select')?.value || '';
         const at = new Date().toLocaleString('zh-TW', {timeZone:'Asia/Taipei',hour12:false, dateStyle:'short', timeStyle:'short'});
         try {
-          const rows = [{at,method,text}, ...read()];
+          const rows = [{at,text}, ...read()];
           localStorage.setItem(key, JSON.stringify(rows));
           render(rows);
           form.reset();
-          status.textContent = '已儲存至此瀏覽器。';
+          status.textContent = '已新增追蹤紀錄。';
         } catch {
           status.textContent = '未儲存，請先複製內容並檢查瀏覽器儲存設定。';
         }
@@ -2137,7 +2132,7 @@
               </span>
             </div>
           </div>
-          ${trackingPanel(item)}
+          ${trackingPanel()}
           ${rentalPanel(item)}
         </div>
       `;
@@ -2770,7 +2765,7 @@
             <span class="text-slate-400 block mb-1">預計存放物品</span>
             <p class="text-white font-medium">${lead.items}</p>
           </div>
-          ${trackingPanel(lead)}
+          ${trackingPanel()}
         </div>
       `;
       const footer = `
