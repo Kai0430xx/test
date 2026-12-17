@@ -10,6 +10,9 @@ const taskBoard = (() => {
       <label>負責人<input id="task-owner" placeholder="尚未指派" maxlength="30" list="task-people"></label>
       <datalist id="task-people"></datalist>
       <label>截止日期<input id="task-date" type="date"></label>
+      <label>循環<select id="task-repeat"><option value="">不重複</option><option>每天</option><option value="工作日">每週一至週五</option><option>每週</option><option>每月</option></select></label>
+      <label id="task-end-label">循環結束日（含當日，選填）<input type="date" id="task-end"></label>
+      <small id="task-rule"></small>
       <label>優先順序<select id="task-priority"><option>一般</option><option>優先</option></select></label>
       <label id="task-stage-label">工作進度<select id="task-stage"><option>待處理</option><option>進行中</option></select></label>
     </div>`;
@@ -24,14 +27,33 @@ const taskBoard = (() => {
       el('task-people').append(new Option(name,name));
     }
     el('task-owner').value=t.owner||'';
-    el('task-date').value=t.due||'';
+    const date=el('task-date'),repeat=el('task-repeat'),end=el('task-end');
+    date.value=t.due||(!t.id && location.hash==='#tasks'?schedule.selected:'');
+    repeat.value=t.repeat||'';
+    end.value=t.until||'';
+    date.disabled=repeat.disabled=!!t.origin;
+    function rule(){
+      const active=!!repeat.value;
+      date.required=active;
+      end.min=date.value;
+      el('task-end-label').hidden=!active;
+      el('task-rule').hidden=!active;
+      const hint=t.origin?'本次進度和備註獨立儲存。修改循環結束日會套用整個系列。要更改頻率，請回到 '+schedule.find(t.origin).due+' 的首筆任務。':'截止日期為首次執行日，循環結束日留空表示持續重複。';
+      el('task-rule').textContent=hint+(repeat.value==='每月'?' 當月沒有對應日期時，排在該月最後一天。':'');
+    }
+    date.oninput=repeat.onchange=rule;
+    rule();
     el('task-priority').value=t.priority||'一般';
     el('task-stage').selectedIndex=t.started?1:0;
     el('task-stage-label').hidden=!!t.completed;
   }
 
   function read(){
-    return {modified:true,owner:el('task-owner').value.trim(),due:el('task-date').value,
+    const date=el('task-date'),repeat=el('task-repeat').value,end=el('task-end');
+    date.setCustomValidity(repeat==='工作日' && date.value && new Date(date.value).getUTCDay()%6===0?'首次執行日請選週一至週五':'');
+    if(!date.reportValidity()||(repeat&&!end.reportValidity()))return null;
+    if(location.hash==='#tasks')schedule.select(date.value);
+    return {repeat,until:repeat?end.value:'',modified:true,owner:el('task-owner').value.trim(),due:el('task-date').value,
       priority:el('task-priority').value,started:el('task-stage').selectedIndex===1};
   }
 
@@ -52,6 +74,7 @@ const taskBoard = (() => {
         <label><input type="checkbox" id="tb-urgent"> 只看優先</label>
         <button class="tb-add">＋ 新增任務</button>
       </div>
+      <div class="sc-calendar"></div>
       <div class="tb-summary"><span></span><progress></progress></div>
       <div class="tb-columns"></div>
     </section>`;
@@ -68,6 +91,7 @@ const taskBoard = (() => {
     if(index!==2)t.started=index===1;
     t.completed=index===2;
     t.modified=true;
+    schedule.remember(t);
     if(!saveTodoChanges())showToast('無法儲存，請確認瀏覽器設定');
     renderTodos();
     refresh();
@@ -92,7 +116,7 @@ const taskBoard = (() => {
     get('.tb-tag').textContent=t.category;
     get('.tb-tag').dataset.cat=t.category;
     get('.tb-priority').hidden=t.priority!=='優先';
-    get('time').textContent=t.due?t.due.replaceAll('-','/'):'';
+    get('time').textContent=(t.due?t.due.replaceAll('-','/'):'')+(t.repeat?'　↻ '+t.repeat:'');
     get('i').textContent=t.owner?.[0]||'＋';
     get('.tb-person span').textContent=t.owner||'尚未指派';
     get('small').textContent=state.branches[t.branchKey].name;
@@ -111,11 +135,13 @@ const taskBoard = (() => {
     const query=el('tb-query'),cat=el('tb-cat'),urgent=el('tb-urgent');
     if(reset){query.value=cat.value='';urgent.checked=false}
     const term=query.value.trim().toLowerCase();
-    const rows=state.todos.filter(t=>(!cat.value||cat.value===t.category)
+    const matches=t=>(!cat.value||cat.value===t.category)
       &&(!urgent.checked||t.priority==='優先')
-      &&[t.text,t.owner,t.managerNote,t.detail,state.branches[t.branchKey].name].join(' ').toLowerCase().includes(term));
+      &&[t.text,t.owner,t.managerNote,t.detail,state.branches[t.branchKey].name].join(' ').toLowerCase().includes(term);
+    schedule.calendar(board.querySelector('.sc-calendar'),state.todos,refresh,move,add,matches);
+    const rows=state.todos.map(t=>schedule.current(t,schedule.selected)).filter(matches);
     const done=rows.filter(t=>t.completed).length;
-    board.querySelector('.tb-summary span').textContent=`共 ${rows.length} 項任務　·　已完成 ${done} 項`;
+    board.querySelector('.tb-summary span').textContent=`全部任務 ${rows.length} 項　·　已完成 ${done} 項`;
     const meter=board.querySelector('progress');
     meter.max=rows.length||1;meter.value=done;
     board.classList.toggle('as-list',list);

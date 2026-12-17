@@ -74,6 +74,7 @@ function buildOperations(state) {
     }
     for (const [category,text] of Object.entries({'預約':(10+i)+':30 帶看 · '+lead.name+'（'+items+'）','日常':task,'其他':'整理'+b.name+'本週續租及退倉單據'}))
       data.todos.push({id:key+category,branchKey:key,category,text,completed:false,
+        due:'2026-12-'+(category==='預約'?17+i:category==='日常'?16:20+i),repeat:category==='日常'?'每天':'',
         leadId:category==='預約'?key+'-waitlist':null,
         detail:category==='日常'?'請到現場確認處理狀況，拍照留存並記錄後續需追蹤的項目。':'請依倉號核對本週合約與點交單，註記缺件並交接。'});
     for (let day=9;day<=15;day++) {

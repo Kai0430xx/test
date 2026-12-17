@@ -309,6 +309,7 @@
   <link rel="stylesheet" href="./marketing.css">
   <script defer src="./marketing.js"></script>
   <link rel="stylesheet" href="./tasks.css">
+  <script defer src="./schedule.js"></script>
   <script defer src="./tasks.js"></script>
   <script defer src="./navigation.js"></script>
 </head>
@@ -1129,10 +1130,10 @@
       todos: [
         { id: 'td-1', category: '預約', text: '14:00 預約帶看 - 倉位 TD124 (林先生)', owner: '林子晴', due: '2026-12-16', priority: '優先', started: true, completed: false },
         { id: 'td-2', category: '預約', text: '16:30 簽約入倉 - 倉位 TU088 (周小姐)', owner: '陳柏翰', due: '2026-12-16', priority: '一般', started: false, completed: false },
-        { id: 'td-3', category: '日常', text: '每日倉區安全巡檢、門禁系統檢查', owner: '陳柏翰', due: '2026-12-16', priority: '一般', started: false, completed: true },
-        { id: 'td-4', category: '日常', text: '逾期客戶電話催收追蹤', owner: '林子晴', due: '2026-12-16', priority: '優先', started: true, completed: false },
+        { id: 'td-3', repeat:'每天', category: '日常', text: '每日倉區安全巡檢、門禁系統檢查', owner: '陳柏翰', due: '2026-12-16', priority: '一般', started: false, completed: true },
+        { id: 'td-4', repeat:'工作日', category: '日常', text: '逾期客戶電話催收追蹤', owner: '林子晴', due: '2026-12-17', priority: '優先', started: true, completed: false },
         { id: 'td-5', category: '日常', text: '清潔與環境消毒維護', owner: '許雅雯', due: '2026-12-16', priority: '一般', started: false, completed: true },
-        { id: 'td-6', category: '其他', text: '盤點 12 月份紙箱與鎖頭耗材庫存', owner: '許雅雯', due: '2026-12-18', priority: '一般', started: false, completed: false },
+        { id: 'td-6', repeat:'每月', category: '其他', text: '盤點紙箱與鎖頭耗材庫存', owner: '許雅雯', due: '2026-12-18', priority: '一般', started: false, completed: false },
         { id: 'td-7', category: '其他', text: '核對消防安檢年度申報文件', owner: '陳柏翰', due: '2026-12-21', priority: '優先', started: false, completed: false }
       ],
 
@@ -1161,7 +1162,7 @@
         const existing = operations.todos.find(row=>row.id===t.id && row.branchKey===t.branchKey);
         if (existing) {
           if(t.modified) {
-            for(const key of ['owner','due','priority','started','modified']) existing[key]=t[key];
+            for(const key of ['owner','due','priority','started','modified','repeat','until','instances']) existing[key]=t[key];
           }
           existing.managerNote = t.managerNote;
           existing.completed = Boolean(t.completed);
@@ -1427,11 +1428,12 @@
 
     function renderTodos() {
       const container = document.getElementById('todo-list-container');
+      const currentTasks=state.todos.map(t=>schedule.current(t));
       let filtered;
       if (state.todoFilter === '已完成') {
-        filtered = state.todos.filter(t => t.completed);
+        filtered = currentTasks.filter(t => t.completed);
       } else {
-        filtered = state.todos.filter(t => !t.completed && t.category === state.todoFilter);
+        filtered = currentTasks.filter(t => !t.completed && t.category === state.todoFilter);
       }
 
       if (filtered.length === 0) {
@@ -1466,7 +1468,7 @@
     }
 
     function openTodoDetail(id) {
-      const item = state.todos.find(t => t.id === id);
+      const item = schedule.find(id);
       if (!item) return;
       const lead = state.leadsList.find(l => l.id === item.leadId);
       const details = {
@@ -1478,7 +1480,7 @@
         'td-6':'核對現有紙箱尺寸、數量及鎖頭庫存，整理補貨清單。',
         'td-7':'核對本年度消防安檢報告與申報收件日期，確認缺失改善進度。'
       };
-      const note = lead ? [lead.name,lead.phone,lead.volume,lead.items].join(' · ') + '\n' + lead.note : item.detail || details[id];
+      const note = lead ? [lead.name,lead.phone,lead.volume,lead.items].join(' · ') + '\n' + lead.note : item.detail || details[item.origin||id];
       openModal('代辦排程詳情', `<div class="space-y-4" style="overflow-wrap:anywhere">
         <div class="flex flex-wrap gap-3 text-xs text-slate-300">
           <span>${state.branches[item.branchKey].name}</span><span>${item.category}</span>
@@ -1504,8 +1506,12 @@
       input.value = item.managerNote || '';
       input.oninput = () => { status.textContent = '尚未儲存'; };
       document.getElementById('save-note').onclick = () => {
-        Object.assign(item,taskBoard.read());
+        const fields=taskBoard.read();
+        if(!fields)return;
+        Object.assign(item,fields);
         item.managerNote = input.value.trim();
+        schedule.remember(item);
+        renderTodos();
         taskBoard.refresh();
         const saved=saveTodoChanges();
         document.getElementById('todo-progress').textContent=item.completed?'已完成':item.started?'進行中':'待處理';
@@ -1650,10 +1656,11 @@
     }
 
     function toggleTodoItem(id) {
-      const item = state.todos.find(t => t.id === id);
+      const item = schedule.find(id);
       if (item) {
         item.completed = !item.completed;
         item.modified = true;
+        schedule.remember(item);
         saveTodoChanges();
         renderTodos();
         if (item.completed) {
@@ -3203,9 +3210,11 @@
       const cat = document.getElementById('new-todo-cat').value;
       const text = document.getElementById('new-todo-text').value.trim();
       if (!text) return;
+      const fields=taskBoard.read();
+      if(!fields)return;
       operations.todos.unshift({
         branchKey: document.getElementById('task-site')?.value || state.branch,
-        ...taskBoard.read(),
+        ...fields,
         id: 'td-' + Date.now(), custom:true,
         category: cat,
         text: text, detail: document.getElementById("new-todo-detail").value.trim(),
