@@ -23,12 +23,16 @@ function buildOperations(state) {
         for (let j=0;j<count;j++) {
           const base=size===0 && j===0 && (layer==='下層'||i%2===0) ? {volume:'50 才',dim:'83 x 90 x 190 cm',m1:'$1,250'} : sizes[2*size+(i+j+Number(layer==='上層'))%2];
           const rent=Number(base.m1.replace(/[$,]/g,'')) + [0,250,-100,-150,-250,150,400,-50,200][i] + (layer==='下層'?150:0);
-          const price=n=>'$'+Math.round(rent*n).toLocaleString('en-US');
+          // Round the monthly rate before calculating the full term.
+          const price=(months,percent)=>{
+            const monthly=Math.round(rent*percent/1000)*10;
+            return '$'+(monthly*months).toLocaleString('en-US');
+          };
           const [width,depth] = base.dim.split(' x ').map(Number);
           const height = (layer==='上層'?[150,165,175]:[190,205,220])[(i+j+size)%3];
-          const dim = [width,Math.round(depth*190/height),height].join(' x ')+' cm';
+          const dim = [width,depth*190/height,height].map(cm=>Math.round(cm/5)*5).join(' x ')+' cm';
           data.vacantUnits.push({...base,dim,branchKey:key,layer,unit:prefix+(layer==='上層'?'U':'D')+(101+size*12+j+i),
-            m1:price(1),m3:price(2.85),m6:price(5.4),m12:price(10.2)});
+            m1:price(1,100),m3:price(3,95),m6:price(6,90),m12:price(12,85)});
         }
       }
     }
