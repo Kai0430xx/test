@@ -254,13 +254,16 @@
       .expiry-row > span:last-child { grid-area:1/2; }
       .expiry-row > span:nth-child(3) { text-align:right; }
     }
-    #kpi-vacant-breakdown { width:100%; text-align:center; font-variant-numeric:tabular-nums; white-space:nowrap; }
-    #kpi-vacant-breakdown th { font-size:11px; font-weight:500; color:#cbd5e1; padding:4px 0; }
-    #kpi-vacant-breakdown th:first-child { text-align:left; }
-    #kpi-vacant-breakdown tbody tr { border-top:1px solid #ffffff18; }
-    #kpi-vacant-breakdown td { font-size:14px; font-weight:600; color:#f8fafc; }
-    #kpi-vacant-breakdown td.empty { color:#8995a7; }
-    #kpi-vacant-breakdown tr > :last-child { color:#fcd34d; background:#fbbf2410; width:15%; }
+    #kpi-vacant-breakdown { display:grid; gap:8px; font-size:12px; color:#cbd5e1; }
+    .vac-level { display:grid; grid-template-columns:auto 1fr 36px auto; align-items:center; gap:10px; }
+    .vac-level i { height:6px; background:#ffffff15; border-radius:6px; }
+    .vac-level i span { display:block; height:100%; background:#fbbf24; border-radius:6px; }
+    .vac-level strong { text-align:right; color:white; font-size:14px; }
+    #vac-search { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+    #vac-search :is(input,select,button) { padding:8px; border-radius:8px; border:1px solid #40516c; background:#101b30; font-size:14px; }
+    #vac-search input { width:78px; }
+    #vac-search button { color:#7dd3fc; }
+    #vac-table { white-space:nowrap; }
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-sky-500/30 selection:text-sky-200">
@@ -464,10 +467,7 @@
           <span id="kpi-vacant-count" class="text-3xl sm:text-[34px] font-bold tracking-tight text-amber-400">—</span>
           <span class="text-sm text-slate-300">格</span>
         </div>
-        <table id="kpi-vacant-breakdown" aria-label="空倉數量依樓層與材積分布">
-          <thead><tr><th>材積</th><th>≤100 才</th><th>101–220 才</th><th>≥221 才</th><th>合計</th></tr></thead>
-          <tbody></tbody>
-        </table>
+        <div id="kpi-vacant-breakdown"></div>
       </div>
     </section>
 
@@ -665,7 +665,7 @@
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- ==================== APPLICATION LOGIC & STATE ==================== -->
-  <script src="./branches.js?v=4"></script>
+  <script src="./branches.js?v=5"></script>
   <script src="./kpi.js?v=5"></script>
   <script>
     // ---------- STATE DATA ----------
@@ -751,7 +751,7 @@
           occChange: 0.8, volChange: 1.1, growth: 3.2
         },
         kaohsiung: {
-          name: '高雄復興店', upper: [20, 0, 0, 1], lower: [24, 0, 2, 2],
+          name: '高雄復興店', upper: [0, 0, 0, 0], lower: [44, 1, 2, 2],
           filled: 270, volume: 346, received: 124700, amount: 189000,
           occChange: 1.6, volChange: 2.4, growth: 4.5
         },
@@ -1451,7 +1451,7 @@
 
       document.getElementById('kpi-occ-rate').textContent = b.occRate;
       document.getElementById('kpi-occ-sub1').textContent = b.occSub1;
-      document.getElementById('kpi-occ-sub2').innerHTML = `<span>${b.occSub2[0]}</span><span>${b.occSub2[1]}</span>`;
+      document.getElementById('kpi-occ-sub2').innerHTML = b.occSub2.slice(b.upper ? 0 : 1).map(v=>`<span>${v}</span>`).join("");
       document.getElementById('kpi-occ-trend').textContent = b.occTrend;
 
       document.getElementById('kpi-vol-rate').textContent = b.volRate;
@@ -1469,13 +1469,13 @@
       document.getElementById('kpi-cash-trend').textContent = b.cashTrend;
 
       document.getElementById('kpi-vacant-count').textContent = b.vacantTotal;
-      document.querySelector('#kpi-vacant-breakdown tbody').innerHTML =
-        [['上層', b.vacantUpper], ['下層', b.vacantLower]].map(([label,layer]) => {
-          const counts = [layer.u100,layer.u220,layer.o221];
-          return `<tr><th scope="row">${label}</th>
-            ${counts.map(n=>`<td class="${n?'':'empty'}">${n}</td>`).join('')}
-            <td>${counts.reduce((sum,n)=>sum+n,0)}</td></tr>`;
-        }).join('');
+      document.getElementById('kpi-vacant-breakdown').innerHTML = vacancyLayers(b).map(layer=>{
+        const units = state.vacantUnits.filter(u=>u.layer===layer);
+        const small = units.filter(u=>parseFloat(u.volume)<=50).length;
+        return `<div class="vac-level"><span>${layer}</span>
+          <i aria-hidden="true"><span style="width:${100*units.length/(b.vacantTotal||1)}%"></span></i>
+          <strong>${units.length} 格</strong><span>50 才以下 ${small} 格</span></div>`;
+      }).join('');
 
       updateEmergencyBadgeUI();
       updateHeaderSummary();
@@ -2027,26 +2027,36 @@
     }
 
     // 4. Vacant Units & Pricing Modal
+    function vacancyLayers(b) {
+      return [b.upper && '上層',b.total>b.upper && '下層'].filter(Boolean);
+    }
+
     function openVacantUnitsModal() {
-      const stores = Object.entries(state.branches)
-        .filter(([key]) => state.branch === 'all' ? key !== 'all' : key === state.branch);
-      const count = layer => layer.u100 + layer.u220 + layer.o221;
+      const branch = state.branches[state.branch];
+      const layers = vacancyLayers(branch);
       const html = `
         <div class="space-y-3">
-          <div class="annual">
-            <table>
-              <thead><tr><th>據點</th><th>上層</th><th>下層</th><th>可用空倉</th></tr></thead>
-              <tbody>${stores.map(([, b]) => `<tr><th>${b.name}</th><td>${count(b.vacantUpper)}</td><td>${count(b.vacantLower)}</td><td>${b.vacantTotal} 格</td></tr>`).join('')}</tbody>
-            </table>
-            <p class="mt-3">${state.branches[state.branch].name}合計 ${state.branches[state.branch].vacantTotal} 格</p>
-          </div>
-          <p class="text-xs text-slate-400">空倉租金明細 · 共 ${state.vacantUnits.length} 格</p>
+          <form id="vac-search">
+            <select name="layer" aria-label="倉位層別">
+              ${layers.length>1?'<option value="">全部層別</option>':''}
+              ${layers.map(layer=>`<option>${layer}</option>`).join('')}
+            </select>
+            <select name="sizeRange" aria-label="材積範圍">
+              <option value="">全部材積</option><option value="0,50">50 才以下</option>
+              <option value="51,100">51–100 才</option><option value="101,220">101–220 才</option>
+              <option value="221,">221 才以上</option><option value="custom">自訂材積</option>
+            </select>
+            <span id="vac-custom" hidden><input type="number" name="low" min="0" placeholder="最小" aria-label="最小材積"> ～ <input type="number" name="high" min="0" placeholder="最大" aria-label="最大材積"> 才</span>
+            <select name="order" aria-label="排序"><option value="volume">材積由小到大</option><option value="rent">月租由低到高</option></select>
+            <button type="reset">重設</button>
+          </form>
+          <p id="vac-count" role="status" class="text-sm text-sky-300"></p>
           <div class="overflow-x-auto rounded-xl border border-slate-800">
-            <table class="w-full text-left border-collapse text-xs">
+            <table id="vac-table" class="w-full text-left border-collapse text-xs">
               <thead>
                 <tr class="bg-slate-900/90 text-slate-400 border-b border-slate-800">
                   <th class="py-2.5 px-3 font-semibold">倉位號碼</th>
-                  <th class="py-2.5 px-3 font-semibold">樓層(上/下層)</th>
+                  <th class="py-2.5 px-3 font-semibold">層別</th>
                   <th class="py-2.5 px-3 font-semibold">材積(才)</th>
                   <th class="py-2.5 px-3 font-semibold">尺寸(cm)</th>
                   <th class="py-2.5 px-3 font-semibold">月繳</th>
@@ -2073,7 +2083,29 @@
           </div>
         </div>
       `;
-      openModal('空倉分布及價格範例', html);
+      openModal('空倉明細 · '+branch.name, html);
+      const form = document.getElementById('vac-search');
+      const {layer,sizeRange,order,low,high}=form.elements;
+      const table = document.getElementById('vac-table');
+      const body = table.tBodies[0];
+      const rows = state.vacantUnits.map((u,i)=>({row:body.rows[i],layer:u.layer,volume:parseFloat(u.volume),rent:Number(u.m1.replace(/[$,]/g,''))}));
+      function refresh() {
+        const custom = sizeRange.value==='custom';
+        document.getElementById('vac-custom').hidden = !custom;
+        const [min,max] = custom ? [low.value,high.value] : sizeRange.value.split(',');
+        const invalid = min<0 || max<0 || (max && Number(min)>Number(max));
+        const matches = rows.filter(u=>(!layer.value || u.layer===layer.value) &&
+          u.volume>=Number(min) && (!max || u.volume<=Number(max)))
+          .sort((a,b)=>a[order.value]-b[order.value]);
+        document.getElementById('vac-count').textContent = invalid ? '請確認材積上下限' :
+          matches.length ? `符合 ${matches.length} 格 ／ 共 ${branch.vacantTotal} 格` : '目前沒有符合條件的空倉';
+        table.hidden=Boolean(invalid || !matches.length);
+        body.replaceChildren(...matches.map(u=>u.row));
+      }
+      form.oninput=refresh;
+      form.onsubmit=e=>e.preventDefault();
+      form.onreset=()=>setTimeout(refresh,0);
+      refresh();
     }
 
     // Rental dates include the final covered day.

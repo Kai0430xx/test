@@ -21,7 +21,7 @@ function buildOperations(state) {
     for (const [layer,counts] of [['上層',b.vacantUpper],['下層',b.vacantLower]]) {
       for (const [size,count] of [counts.u100,counts.u220,counts.o221].entries()) {
         for (let j=0;j<count;j++) {
-          const base=sizes[2*size+(i+j+Number(layer==='上層'))%2];
+          const base=size===0 && j===0 && (layer==='下層'||i%2===0) ? {volume:'50 才',dim:'83 x 90 x 190 cm',m1:'$1,250'} : sizes[2*size+(i+j+Number(layer==='上層'))%2];
           const rent=Number(base.m1.replace(/[$,]/g,'')) + [0,250,-100,-150,-250,150,400,-50,200][i] + (layer==='下層'?150:0);
           const price=n=>'$'+Math.round(rent*n).toLocaleString('en-US');
           data.vacantUnits.push({...base,branchKey:key,layer,unit:prefix+(layer==='上層'?'U':'D')+(101+size*12+j+i),
@@ -35,7 +35,7 @@ function buildOperations(state) {
       const moveOutDate=new Date(Date.UTC(2026,10-j,26-n%21)).toISOString().slice(0,10).replaceAll('-','/');
       data.refundList.push({
         id:'past-'+key+'-'+j, branchKey:key, accountName, moveOutDate,
-        unit:prefix+(j%2?'U':'D')+String(65+j+i).padStart(3,'0'), completed:true,
+        unit:prefix+(j%2 && key!=='kaohsiung'?'U':'D')+String(65+j+i).padStart(3,'0'), completed:true,
         depositAmount:'$'+(2600+n%17*200).toLocaleString('en-US'),
         bankCode:['012','013','822'][n%3], branchName:['營業部','信義分行','民生分行'][n%3],
         accountNo:'DEMO'+String(501+n).padStart(8,'0'),hasEmptyPhoto:true,hasBankbookCopy:true,
@@ -44,7 +44,7 @@ function buildOperations(state) {
     });
     if (!i) continue;
     const people=names.split(' ').map((name,j)=>({
-      name,branchKey:key,unit:prefix+(j%2?'U':'D')+(12+i+j*3),phone:'09'+(10+i*7+j)+'-'+(311+i*23+j*41)+'-'+(853-i*37-j*31),
+      name,branchKey:key,unit:prefix+(j%2 && key!=='kaohsiung'?'U':'D')+(12+i+j*3),phone:'09'+(10+i*7+j)+'-'+(311+i*23+j*41)+'-'+(853-i*37-j*31),
       email:prefix.toLowerCase()+'.'+(372+i*32+j*19)+'@example.com'
     }));
     for (let j=0;j<late+due;j++) {
@@ -94,7 +94,7 @@ function buildOperations(state) {
       const n=i*4+j, termMonths=[1,3,6,12][j];
       const start=new Date(Date.UTC(2027,[0,0,1,4][j]-termMonths,[4,19,20,8][j]+i));
       const note=['希望於到期前一週以簡訊提醒。','請先寄續約報價至登記信箱。','平日下午方便接聽電話。','續約前需確認公司發票資料。'][j];
-      data.expiringList.push({id:'future-'+key+'-'+j,branchKey:key,name,unit:prefix+(j%2?'U':'D')+(51+j+i),
+      data.expiringList.push({id:'future-'+key+'-'+j,branchKey:key,name,unit:prefix+(j%2 && key!=='kaohsiung'?'U':'D')+(51+j+i),
         phone:'09'+(32+n)+'-'+(713-n*11)+'-'+(214+n*19),email:'member'+(528+n*73)+'@example.com',
         leaseStart:start.toISOString().slice(0,10),termMonths,checked:false,unpaid:0,erpNote:note,note,
         history:[termMonths,[8,3,2,1][j],1550+n%13*150,['轉帳','信用卡','中信分期','國泰分期'][j]],
