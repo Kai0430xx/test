@@ -30,3 +30,11 @@ site 為登記店，signedAt 為簽約店，使用現有據點代碼。capacity 
 ## 快存櫃退款資料
 
 公開展示僅使用虛擬資料。在受保護的部署中設定 `<meta name="locker-refund-api" content="/api/locker-refund">`。開啟有押金的訂單時以 GET 查詢，參數 order 可重複，包含同次連續承租的各期訂單編號。後端須驗證登入、據點與訂單存取權，再從非公開 Google 表單回覆試算表比對訂單。找不到回覆請回傳 JSON null，權限或讀取錯誤請回傳非 2xx。找到時回傳 JSON 物件，欄位為 orderId、submittedAt、accountName、bankCode、branchName、accountNo、note、bankImage。帳號及銀行代碼使用字串，帳戶影本為受權限保護的同源圖片路徑（以 / 開頭），缺少時留空。資料及圖片回應應使用 Cache-Control: no-store。不得將 Google 憑證或客戶資料存入公開網站。此介面唯讀，退租與押金標記仍為瀏覽器本機紀錄。
+
+## 客服轉介
+
+公開版使用虛擬詢問與同瀏覽器 localStorage。正式部署需使用有身分驗證的同源服務，在 head 加入 `<meta name="referrals-api" content="/api/referrals">`。啟用後每 30 秒讀取一次，讀取失敗不切回虛擬資料。請勿在公開網站填入真實個資。
+
+- 官網送出表單時由後端以表單唯一編號去重，依參觀據點代碼指派。無法辨識的據點由客服核對，不可預設至其他店。GET 回傳已授權的 JSON 陣列。branch 使用站內據點代碼，如 tucheng。若只有 visitSite，前端以完整店名精確比對。
+- POST 新增 0800 或 LINE@ 詢問，PUT 更新指派、狀態與紀錄。回傳單筆完整 JSON。後端應核對使用者權限及 version，拒絕未授權或過期寫入。
+- 欄位包含 id、version、source（官網／0800／LINE@）、branch、type（迷你倉庫／辦公室／共同工作空間／會議室／借址登記）、name、phone、at（台灣時間 YYYY/MM/DD HH:mm）、status（0 待聯繫、1 追蹤中、2 已完成）、logs（含 at 和 text 的物件陣列）。選填 email、line、city、visitSite、visit、size、budget、extra、items、when、note。

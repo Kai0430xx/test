@@ -32,6 +32,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     handleBranchChange(filter.value,false);
     if(location.hash==='#tasks') taskBoard.mount();
+    if(location.hash==='#referrals') referrals.mount();
     if(location.hash==='#marketing') renderMarketing();
     if (pages[location.hash.slice(1)]) renderOverview(location.hash.slice(1));
   };
@@ -46,7 +47,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if(pages[page]||page==='storage') menu.querySelector('details').open=true;
     home.hidden=page!=='storage';
     other.hidden=!home.hidden;
-    document.title=active.textContent.trim()+(pages[page]||page==='storage'?'儀表板':'');
+    document.title=page==='referrals'?'客服轉介':active.textContent.trim()+(pages[page]||page==='storage'?'儀表板':'');
     el('page-title').textContent=document.title;
     if(page==='lockers')lockerPanel.setup(filter);
     else {
@@ -54,6 +55,7 @@ document.addEventListener('DOMContentLoaded', () => {
       filter.value=state.branch;
     }
     if(page==='tasks') taskBoard.mount();
+    else if(page==='referrals') referrals.mount();
     else if(page==='marketing') renderMarketing();
     else if(home.hidden) renderOverview(page);
     window.scrollTo(0,0);
